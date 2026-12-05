@@ -3,7 +3,7 @@
 // The test manifest (episode IDs + sha256) is committed BEFORE the policy is run on test episodes.
 // Usage: npx tsx eval/generate.ts
 import { createHash } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 export type Episode = {
   id: string; split: "dev" | "test"; seed: number;
@@ -54,11 +54,39 @@ export function makeEpisode(i: number): Episode {
   };
 }
 
-if (process.argv[1]?.endsWith("generate.ts")) {
+if (process.argv[1]?.endsWith("generate.ts") && process.argv[2] !== "v2") {
   const episodes = Array.from({ length: 60 }, (_, i) => makeEpisode(i));
   writeFileSync("eval/episodes.json", JSON.stringify(episodes, null, 1) + "\n");
   const test = episodes.filter((e) => e.split === "test");
   const sha = createHash("sha256").update(JSON.stringify(test)).digest("hex");
   writeFileSync("eval/test-manifest.json", JSON.stringify({ frozenAt: new Date().toISOString(), generator: "eval/generate.ts", count: test.length, ids: test.map((e) => e.id), sha256: sha }, null, 2) + "\n");
   console.log(`episodes ${episodes.length} (dev 20, test ${test.length}); test sha256 ${sha}`);
+}
+
+// ---------- v2: real ETH price paths ----------
+// Same position and mandate generator as v1, but the 24-hour price path is a real hourly ETH-USD
+// window (Coinbase), rescaled so it starts at the episode's pool price. Dev windows come from the
+// first half of the year, test windows from the second half, so tuning never sees test-period prices.
+// Usage: npx tsx eval/generate.ts v2
+export function makeEpisodeV2(i: number, series: [number, number][]): Episode & { window: { startUnix: number; ethUsdStart: number; maxMovePct: number } } {
+  const base = makeEpisode(i);
+  const r = rng(5000 + i);
+  const half = Math.floor(series.length / 2);
+  const [lo, hi] = base.split === "dev" ? [0, half - 25] : [half, series.length - 25];
+  const k = lo + Math.floor(r() * (hi - lo));
+  const win = series.slice(k, k + 25);
+  const p0 = base.start.p;
+  const path = win.map(([, c]) => round((p0 * c) / win[0][1], 2));
+  const maxMovePct = round(Math.max(...win.map(([, c]) => Math.abs(c / win[0][1] - 1))) * 100, 2);
+  return { ...base, id: `v2-${String(i).padStart(2, "0")}`, path, jump: null, window: { startUnix: win[0][0], ethUsdStart: win[0][1], maxMovePct } };
+}
+
+if (process.argv[1]?.endsWith("generate.ts") && process.argv[2] === "v2") {
+  const { series } = JSON.parse(readFileSync("eval/data/eth-usd-1h.json", "utf8")) as { series: [number, number][] };
+  const episodes = Array.from({ length: 60 }, (_, i) => makeEpisodeV2(i, series));
+  writeFileSync("eval/episodes-v2.json", JSON.stringify(episodes, null, 1) + "\n");
+  const test = episodes.filter((e) => e.split === "test");
+  const sha = createHash("sha256").update(JSON.stringify(test)).digest("hex");
+  writeFileSync("eval/test-manifest-v2.json", JSON.stringify({ frozenAt: new Date().toISOString(), generator: "eval/generate.ts v2", priceData: "eval/data/eth-usd-1h.json", count: test.length, ids: test.map((e) => e.id), sha256: sha }, null, 2) + "\n");
+  console.log(`v2 episodes ${episodes.length}; test sha256 ${sha}; max 24h move ${Math.max(...episodes.map((e) => e.window.maxMovePct))}%`);
 }
