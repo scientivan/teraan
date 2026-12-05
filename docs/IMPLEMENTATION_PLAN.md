@@ -38,4 +38,4 @@
 
 | Tanggal/WIB | Paket kerja | Yang dicoba | Hasil, risiko, atau keputusan | Bukti dan dokumen yang diperbarui |
 |---|---|---|---|---|
-| — | — | — | Belum ada entri implementasi | — |
+| 6 Des 03:00–04:00 | M0 | Scaffold Next.js. Registrasi `teraan.eth`, lima listing, dan pemisahan izin di ENSv2 Sepolia. Setup akun Hedera, topic HCS, quote, dan swap SaucerSwap. | **[Fakta]** Ketiga langkah berhasil di testnet. Resolusi ENS dan swap Hedera sudah bisa diperiksa. Integrasi Uniswap belum. | [ENS.md](../ENS.md) · [HEDERA.md](../HEDERA.md) · commit `61de9b2` sampai commit terbaru |
