@@ -1,6 +1,6 @@
 # Mock TEE: What Is Real and What Is Simulated
 
-**Update, 6 Dec 2026.** Each session quote now also carries a real Intel TDX quote from a Phala Cloud CVM, checked by the buyer as a ninth check (`tdx_quote`). The harness still runs on the app server, so the gaps below about who can read seller code still apply. Details and evidence are in [PHALA_TEE.md](PHALA_TEE.md).
+**Update, 6 Dec 2026.** Each session quote now also carries a real Intel TDX quote from a Phala Cloud CVM, checked by the buyer as a ninth check (`tdx_quote`). A second mode (`TEE_MODE=cvm`) moves the whole seller gate, the sealed methods, the Gemini call and the x402 facilitator into the CVM, with every key derived inside it (`tee/harness/`). In that mode the gaps below no longer apply, except the one about model receipts. Which mode the live app uses, with evidence, is in [PHALA_TEE.md](PHALA_TEE.md). This page describes the mock mode, which stays as the local and fallback path.
 
 **[Fakta]** Teraan does not run inside a hardware TEE yet. We found no TEE service usable for free within the hackathon, so the harness runs on an ordinary server and a software key stands in for the hardware root of trust. Everything around that key is built to the shape of a real TEE flow, so replacing the mock means replacing one file (`lib/harness/attest.ts`).
 

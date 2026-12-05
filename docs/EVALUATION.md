@@ -26,15 +26,15 @@
 
 | Uji | Prosedur dan hasil yang diharapkan | Status | Bukti aktual |
 |---|---|---|---|
-| **U01 Mandat terpandu** | Baca portfolio, pilih tujuan, jawab pertanyaan lanjutan, dan edit anggaran. Cek mandat ambigu tanpa otorisasi dan persetujuan dana yang terpisah. | Belum diuji | — |
-| **U02 Nama, wewenang, dan pencabutan** | Resolve dua versi dari ENS. Uji penjual biasa mencoba menerbitkan status verifier. Cabut satu versi dan cek bahwa penawaran tersebut tidak lagi dipakai. | Belum diuji | — |
-| **U03 Mandiri versus membeli** | Gunakan snapshot publik yang cukup dan kasus sulit. Catat keputusan awal, dua kemungkinan, perbedaan aksi, pilihan jasa atau alasan tidak membeli, dan fee. | Belum diuji | — |
-| **U04 Fee setelah bukti** | Jalankan hasil sah dan bukti yang tidak sesuai. Cocokkan status pembayaran serta receipt atau riwayat saldo yang mendukung setiap kesimpulan. | Belum diuji | — |
-| **U05 Retry dan status ambigu** | Coba permintaan yang sama dua kali, uji reservasi bersamaan, lalu cek receipt sebelum retry saat status submission belum pasti. Periksa fee atau aksi ganda. | Belum diuji | — |
-| **U06 Persetujuan dan perubahan quote** | Ubah quote, ukuran, atau revisi mandat setelah preview. Cek bahwa wallet meminta persetujuan baru bila perlu dan menolak aksi di luar batas. | Belum diuji | — |
-| **U07 Tindakan Uniswap ke Hedera** | Gunakan hasil aktual Uniswap untuk menghitung ulang ukuran Hedera. Periksa receipt kedua tindakan pada kasus yang memakai dua jaringan. | Belum diuji | — |
-| **U08 Replay pembanding** | Jalankan ketiga mode, simpan hasil per episode, dan hitung ulang tiga metrik serta dua perbandingan. | Belum diuji | — |
-| **U09 Run demo** | Cocokkan katalog, proof, fee, persetujuan, transaksi, hasil uji, dan penutup partner dengan artefak yang dipakai dalam video. | Belum diuji | — |
+| **U01 Mandat terpandu** | Baca portfolio, pilih tujuan, jawab pertanyaan lanjutan, dan edit anggaran. Cek mandat ambigu tanpa otorisasi dan persetujuan dana yang terpisah. | ✅ Lolos | `app/app/mandate/page.tsx`: dua pertanyaan lanjutan (saat batas terancam: rencana atau hanya beri tahu; cakupan: semua atau Hedera saja), field kosong atau bertentangan ditandai dan tombol Confirm nonaktif, tombol End session. Mode "hanya beri tahu" diuji `scripts/test/guards.ts` (outcome `notify`, eksekusi ditolak guard `outcome`). Eksekusi dana butuh passcode terpisah (`/api/agent/execute` 401 tanpa passcode). |
+| **U02 Nama, wewenang, dan pencabutan** | Resolve dua versi dari ENS. Uji penjual biasa mencoba menerbitkan status verifier. Cabut satu versi dan cek bahwa penawaran tersebut tidak lagi dipakai. | ✅ Lolos | `scripts/ens/revoke.ts`, hasil di `deployments/sepolia-ens.json` `permissionTest`. Verifier mencabut stress-a ([tx](https://sepolia.etherscan.io/tx/0x140897b4e2dc5b3aeea4d95ed4989ba67adeb4d72ef8924344f59e444079d217)), agent menolak dengan alasan "ENS status revoked" dan memilih stress-b. Penjual mengubah endpoint tanpa proof baru ([tx](https://sepolia.etherscan.io/tx/0x62a26b93af14d14ad93e0b9d61e91e3adb46fcccaf39b121d20c11aee6c4bd30)), agent menolak dengan alasan "verifier proof missing or stale". Operator gagal menulis status verifier (uji negatif di [ENS.md](../ENS.md)). Repay naik ke v1.1.0 ([listing](https://sepolia.etherscan.io/tx/0x5e90ffa08ce68beb8e0a6c13bebd496b08d459f953b53b51ec3001094a36681e), [proof](https://sepolia.etherscan.io/tx/0x2cc6ec5184ffce5b08e8586e18ba99638b101ed3b00a9bf6d32df53e6c13dc7f)). |
+| **U03 Mandiri versus membeli** | Gunakan snapshot publik yang cukup dan kasus sulit. Catat keputusan awal, dua kemungkinan, perbedaan aksi, pilihan jasa atau alasan tidak membeli, dan fee. | ✅ Lolos | Preset "Demo, public data is enough" (batas 350): tahan, fee 0, tanpa pembelian. Preset "Demo, hard case" (batas 230): batas publik 157,72–328,25 mengapit batas, agent membeli stress-a 0,3 HBAR (HCS seq 33), puncak sebenarnya 240, rencana mengurangi 10 unit di Hedera (HCS seq 34). `scripts/demo/reset.ts --dry` memeriksa kedua cabang sebelum rekaman. |
+| **U04 Fee setelah bukti** | Jalankan hasil sah dan bukti yang tidak sesuai. Cocokkan status pembayaran serta receipt atau riwayat saldo yang mendukung setiap kesimpulan. | ✅ Lolos | Sah: settle setelah sembilan cek (lihat [HEDERA.md](../HEDERA.md), log 02:20). Tidak sesuai: `SELLER_B_MODEL_OVERRIDE` membuat cek `model_version` gagal, server mengembalikan 409 tanpa `settle` (HCS seq 3 dan 15 `purchase_rejected`). |
+| **U05 Retry dan status ambigu** | Coba permintaan yang sama dua kali, uji reservasi bersamaan, lalu cek receipt sebelum retry saat status submission belum pasti. Periksa fee atau aksi ganda. | ✅ Lolos | `TEST_DROP_FIRST_RESPONSE_MS` membuang respons pertama setelah pembayaran dikirim. Agent memeriksa mirror node, lalu mengirim ulang sesi dan pembayaran yang sama sekali. Mirror node menunjukkan tepat satu CryptoTransfer SUCCESS `0.0.7162784@1796507308.182524012` sebesar 0,3 HBAR ke `0.0.11749800`. Penjual menyimpan `settled` dan `inFlight` per `sessionId` (`lib/sellers/handler.ts`). Anggaran: harga dicadangkan sebelum tanda tangan, dilepas saat ditolak, tetap tertahan saat ambigu (`lib/agent/decide.ts`). |
+| **U06 Persetujuan dan perubahan quote** | Ubah quote, ukuran, atau revisi mandat setelah preview. Cek bahwa wallet meminta persetujuan baru bila perlu dan menolak aksi di luar batas. | ✅ Lolos | `scripts/test/guards.ts`: quote lebih tua dari `quoteMaxAgeSec` diblokir guard, penawaran yang ETA + 20 detik melewati tenggat keputusan ditolak `chooseSeller`, outcome `notify` diblokir. Rute eksekusi membandingkan `approvedRevision` dengan revisi mandat dan memverifikasi MAC keputusan. Rencana LP range dan repay kedaluwarsa setelah 600 detik. |
+| **U07 Tindakan Uniswap ke Hedera** | Gunakan hasil aktual Uniswap untuk menghitung ulang ukuran Hedera. Periksa receipt kedua tindakan pada kasus yang memakai dua jaringan. | ✅ Lolos | Run `dec-mxatiatw-14f8`: Uniswap remove + swap ([0x28c0…](https://sepolia.uniscan.xyz/tx/0x28c097026a3ff9c40db5f1e44708356735a953bcd84df312bfcaf175083c034a), [0xe686…](https://sepolia.uniscan.xyz/tx/0xe686432477e899b6c5eeb3be9874c157d15253ee324d2d1f983498b1cabc7729)), lalu SaucerSwap yang ukurannya dihitung dari hasil Uniswap ([0x0201…](https://hashscan.io/testnet/tx/0x0201d9c5773d8f35b0c9a89a7cfd3a091521f05a33ed97efbe98447d79167340)). |
+| **U08 Replay pembanding** | Jalankan ketiga mode, simpan hasil per episode, dan hitung ulang tiga metrik serta dua perbandingan. | ✅ Lolos, dengan catatan | `eval/results/v2-5b17ee2-test.json` (empat mode, 40 episode test). Biaya dengan gas terukur di `eval/results/v2-5b17ee2-test-gas.json`. Pemilihan penjual untuk mode Pembelian tetap di `eval/results/v2-pick-fixed-dev.json`. Klaim "membeli hanya bila perlu" belum terbukti (lihat bawah). |
+| **U09 Run demo** | Cocokkan katalog, proof, fee, persetujuan, transaksi, hasil uji, dan penutup partner dengan artefak yang dipakai dalam video. | ⏳ Menunggu rekaman | Tergantung video. Naskah di [DEMO.md](../DEMO.md). |
 
 ## Manifest Run
 
@@ -91,3 +91,28 @@
 | Tanggal/WIB | ID uji atau run | Hasil aktual | Ketidakpastian atau kegagalan | Bukti |
 |---|---|---|---|---|
 | 6 Des 03:55 | `eval-v2-test` | Tabel di atas | Rate limit Gemini terjadi 8 kali dan semuanya tertangani oleh pergantian model. Jawaban Gemini tidak deterministik, jadi run ulang bisa sedikit berbeda | `eval/results/v2-5b17ee2-test.json` |
+
+## Gas Terukur dan Pilihan Penjual Pembelian Tetap
+
+**[Fakta]** Biaya gas diukur dari receipt run `dec-mxatiatw-14f8` (6 Des 2026). Dua tx Uniswap memakai 318.618 gas pada 0,0015 gwei plus biaya data L1, sekitar 5,1e-7 ETH atau 0,015 unit. Swap SaucerSwap lewat relay JSON-RPC Hashio dikenai 1,667 HBAR (`charged_tx_fee` 166.696.347 tinybar di mirror node), karena Hedera menagih minimal 80% dari batas gas 1.000.000. Itu sekitar 2,67 unit pada 1,6 unit per HBAR.
+
+**[Fakta]** `npx tsx eval/rescore-gas.ts eval/results/v2-5b17ee2-test.json` mengganti asumsi gas (`GAS_UNITS` di `lib/agent/policy.ts`: Unichain 0,05, Hedera 0,02) dengan angka terukur. Rencana tidak dipilih ulang, jadi hanya kolom biaya yang berubah.
+
+| Mode | Biaya total sebelumnya, unit | Dengan gas terukur, unit | Rencana yang memakai Hedera |
+|---|---|---|---|
+| Mandiri | 3,67 | 48,00 | 17/40 |
+| Pembelian tetap | 22,81 | 64,43 | 16/40 |
+| Teraan | 30,49 | 72,11 | 16/40 |
+| Teraan + Gemini | 29,69 | 71,31 | 16/40 |
+
+**[Inferensi]** Gas Hedera lewat relay EVM jauh lebih mahal dari asumsi dan mendominasi biaya. Urutan mode tidak berubah karena rencana yang memakai Hedera hampir sama jumlahnya. Perbaikan yang masuk akal adalah batas gas yang lebih rapat untuk swap, atau memilih leg Uniswap saat ukurannya kecil. Keduanya belum dikerjakan.
+
+**[Fakta]** `npx tsx eval/run.ts pick-fixed` menjalankan mode Pembelian tetap dengan stress-a dan stress-b di 20 episode **dev** saja. Hasil di `eval/results/v2-pick-fixed-dev.json`:
+
+| Penjual tetap | Melampaui batas | Dikembalikan | Jawaban tanpa skenario wajib | Biaya total, unit |
+|---|---|---|---|---|
+| stress-a | 1/20 | 2/20 | 4 | 12,47 |
+| stress-b | 1/20 | 2/20 | 0 | 22,07 |
+
+**[Inferensi]** Pembanding Pembelian tetap tetap memakai stress-a. Hasil keamanannya sama dengan stress-b di dev, dan biayanya sekitar separuh. Kekurangannya (jawaban tanpa skenario wajib) justru yang ingin diukur terhadap Teraan. Karena pilihan tidak berubah, hasil test tidak dijalankan ulang.
+

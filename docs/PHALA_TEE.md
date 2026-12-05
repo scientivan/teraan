@@ -61,13 +61,22 @@ With this service deployed and the diff applied:
 
 Honest pitch wording: "The session quote is now signed by Intel TDX hardware on Phala Cloud; the harness itself moving into the CVM is the next step."
 
-## Full Harness in the CVM (Next Step)
+## Full Harness in the CVM (built, deploy pending)
 
-1. Package the harness (`lib/harness/*`, sealed methods, QuickJS, Gemini client) as a container and deploy it in the CVM instead of `server.cjs`.
-2. Derive the session X25519 key and the seal key inside the CVM with dstack `getKey`, so no operator holds `MOCK_SEAL_KEY`. Re-seal seller methods to the CVM-derived key.
-3. The CVM quotes `sha256(sessionPubKey || buyerNonce)` for its own key; the buyer encrypts input to that key. Vercel only relays ciphertext.
-4. Pin the measurement to the compose-hash (RTMR3) instead of `scripts/measure.ts`, and pin images by digest.
-5. Secrets the harness would need inside the CVM (as Phala encrypted env): `GEMINI_API_KEY`, `GEMINI_MODELS`, and the wallet key that calls the x402 facilitator if settlement moves too. That is a user decision.
+**[Fakta]** Built and tested locally in dev mode on 6 Dec 2026. The live deploy is run by the user because it carries the Gemini key. This section is updated with the CVM URL, compose-hash and a settlement from the CVM fee payer once that is done.
+
+| Step | How it is done | File |
+|---|---|---|
+| One service in one CVM | esbuild bundles `tee/harness/server.ts` with the same seller gate as the app (`lib/sellers/handler.ts`). `package.json` and `package-lock.json` (sha512 integrity) and the bundle are inlined into the compose file, which runs `npm ci` then the bundle on a digest-pinned `node:22-alpine`. The compose file is about 152 KB. | `tee/harness/build.mjs`, `tee/harness/docker-compose.yml` |
+| Keys from the TEE | dstack `GetKey("teraan/harness/v1")`, then HKDF into the seal key (`teraan/cvm/root`), the quote and receipt signer (`teraan/cvm/signer`), and the x402 fee payer (`teraan/cvm/fee-payer`). No operator holds them. | `tee/harness/server.ts` |
+| Methods sealed to the CVM | The seller fetches `/info`, then encrypts its methods to the CVM's X25519 key on its own laptop (`scripts/seal-cvm.ts`). Vercel stores and forwards only ciphertext (`tee/harness/sealed.cvm.json`). | `scripts/seal-cvm.ts`, `lib/sellers/cvm.ts` |
+| Quote binds the signer | `report_data = sha256(sessionPubKey ‖ buyerNonce ‖ signer)`. The buyer pins the compose-hash read from RTMR3 (`PHALA_COMPOSE_HASH`) and always verifies the TDX quote. | `lib/harness/attest.ts`, `lib/harness/verify.ts` |
+| Facilitator in the TEE | `x402Facilitator` + `ExactHederaScheme` with the CVM-derived fee payer. The CVM co-signs and submits the buyer's transfer only after the nine checks pass. The fee payer account is created by sending testnet HBAR to its EVM address. | `lib/x402/server.ts` |
+| Vercel becomes a relay | With `TEE_MODE=cvm`, `app/api/sellers/[name]/*` forward to `CVM_URL` and add the sealed method. | `lib/sellers/cvm.ts` |
+
+**[Fakta]** Local dev-mode test (no dstack socket): the gate verified the payment, ran the method, and the local facilitator settled `0.0.11749804@1796507026.773426980`. The buyer then refused the answer because the TDX quote was empty and the measurement was zero, which is the intended result outside a TEE.
+
+**[Fakta]** Still true in CVM mode: Gemini does not sign its responses, so the model receipt proves which model the attested harness asked for and what the API reported, not what Google ran.
 
 ## Proposed `lib/harness` Change
 
