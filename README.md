@@ -52,3 +52,7 @@
 | Bagian | Baru selama acara atau reused | Sumber, lisensi, commit, atau bukti |
 |---|---|---|
 | — | — | — |
+
+## Status TEE
+
+**[Fakta]** TEE di demo ini masih **mock**: kuncinya kunci software, bukan hardware. Alasannya biaya, karena kami tidak menemukan layanan TEE yang bisa dipakai gratis. Bentuk alurnya meniru TEE sungguhan, dan batasnya kami tulis terbuka di [docs/MOCK_TEE.md](docs/MOCK_TEE.md).
