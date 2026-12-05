@@ -156,7 +156,11 @@ export function exitQuestion(s: Snapshot, m: Mandate, peak: number, peakLp: numb
     return [split, hed].filter((p) => p.feasible).sort((a, b) => a.estCostUnits - b.estCostUnits)[0] ?? split;
   };
   const lo = planFor(capLo), hi = planFor(capHi);
-  const mat = materiality(lo, hi, m);
+  // If the cut is larger than the mandate lets the agent sell, no split can make it feasible: the
+  // agent escalates either way, so an exit answer cannot change the action. (Found on dev episodes.)
+  const mat = R > m.limits.maxSellUnits + m.limits.sizeToleranceUnits
+    ? { material: false, why: `cut ${round(R)} exceeds the ${m.limits.maxSellUnits}-unit sell limit, so the agent escalates whatever the split` }
+    : materiality(lo, hi, m);
   return {
     kind: "exit_plan",
     text: `How should ${round(R)} units be split between Uniswap and SaucerSwap, and in what order, given quotes at several sizes?`,

@@ -51,3 +51,10 @@ export async function runSealed(params: {
   const sealedOutput = encryptTo(params.buyerPubKey, priv, plain);
   return { output: { executedMethodHash, receipt, sealedOutput, outputSha256: sha256Hex(JSON.stringify(plain)) }, plain };
 }
+
+// Plaintext of a sealed method, for the offline eval replay only (needs MOCK_SEAL_KEY).
+export function methodSource(listing: string): string {
+  const entry = SEALED[listing];
+  if (!entry) throw new Error(`unknown listing ${listing}`);
+  return new TextDecoder().decode(open(deriveKey(`teraan/method/${listing}`), entry));
+}
