@@ -135,8 +135,8 @@ export default function Portfolio() {
             </Link>
             <div className="panel flex items-center gap-3 p-3 opacity-80">
               <Layers size={18} className="text-ink-3" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Seller listed on ENS, planner only</span></span>
-              <Chip>Preview</Chip>
+              <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Bought and executed on testnet from the command line</span></span>
+              <Chip>Script</Chip>
             </div>
             <div className="panel flex items-center gap-3 p-3 opacity-80">
               <Coins size={18} className="text-ink-3" aria-hidden />
