@@ -9,6 +9,7 @@ const NAV = [
   { href: "/app/market", label: "Market", icon: Store, text: "Sellers on ENS" },
   { href: "/app/agent", label: "Agent", icon: Bot, text: "Decide and act" },
   { href: "/app/receipts", label: "Receipts", icon: ReceiptText, text: "Fees and trades" },
+  { href: "/app/eval", label: "Evaluation", icon: FlaskConical, text: "60 replayed episodes" },
 ];
 
 export function Sidebar() {

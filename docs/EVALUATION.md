@@ -1,6 +1,6 @@
 # Teraan — Protokol Evaluasi dan Catatan Hasil
 
-**[Fakta]** File ini memuat rencana evaluasi. Run pembanding dan bukti end-to-end belum dicatat. Gunakan [kriteria produk](../PRODUCT.md#definisi-metrik-dan-uji-penerimaan) dan [paket build langsung](IMPLEMENTATION_PLAN.md#workflow-build-langsung) sebagai acuan.
+**[Fakta]** File ini memuat protokol evaluasi dan hasil replay tiga mode (6 Des 2026). Bukti end-to-end testnet ada di [HEDERA.md](../HEDERA.md). Gunakan [kriteria produk](../PRODUCT.md#definisi-metrik-dan-uji-penerimaan) dan [paket build langsung](IMPLEMENTATION_PLAN.md#workflow-build-langsung) sebagai acuan.
 
 ## Protokol Sebelum Menyetel Agent
 
@@ -40,20 +40,31 @@
 
 | Run ID | Commit, model, dan konfigurasi | Lingkungan dan dataset | Mandat, versi jasa, horizon | Bukti setup/log | Status |
 |---|---|---|---|---|---|
-| — | — | — | — | — | Belum dijalankan |
+| `eval-6da3b5f` | Commit `6da3b5f`; kebijakan `lib/agent/policy.ts`; jawaban penjual dari kode tersegel asli di sandbox QuickJS yang sama | Replay sintetis `eval/episodes.json` (60 episode, seed 1000–1059), kuotasi dikalibrasi ke kuotasi testnet | Mandat per episode (batas 1,02–1,7× eksposur awal, horizon 24 jam, 30% mewajibkan path replay); katalog stress-a, stress-b, exit | `eval/test-manifest.json` sha256 `d0f8b020…7d361127` di-commit `9593eb4` sebelum kebijakan dijalankan; hasil `eval/results/6da3b5f.json` | Selesai |
 
 ## Hasil yang Bisa Dikutip
 
 | Metrik | Mandiri | Pembelian tetap | Teraan | Bukti sumber |
 |---|---|---|---|---|
-| Episode melampaui batas / total episode | — | — | — | — |
-| Aset terjual berlebih, unit | — | — | — | — |
-| Biaya total termasuk jasa, mata uang | — | — | — | — |
+| Episode melampaui batas / total episode (test) | 11/40 | 4/40 | 4/40 | `eval/results/6da3b5f.json` |
+| Dikembalikan ke pengguna (rencana tidak layak) | 18/40 | 5/40 | 5/40 | sama |
+| Aset terjual melebihi minimum mandat, unit | 1094,93 | 0 | 0 | sama |
+| Jawaban tanpa skenario wajib mandat | 0 | 12 | 0 | sama |
+| Fee jasa, HBAR (jumlah pembelian) | 0 (0) | 12 (40) | 16,8 (42) | sama |
+| Biaya total, unit USDC (eksekusi + fee, 1 HBAR = 1,6 unit) | 3,67 | 22,81 | 30,49 | sama |
 
-**[Fakta]** Belum ada hasil untuk kedua perbandingan. Tambahkan kesimpulan setelah tabel dapat direproduksi dari hasil per episode. Tautkan build dan bukti yang dipakai ke [DEMO.md](../DEMO.md).
+**[Fakta]** Hasil di atas direproduksi dengan `npx tsx eval/generate.ts` lalu `npx tsx eval/run.ts all` (perlu `MOCK_SEAL_KEY` untuk membuka kode penjual). Halaman `/app/eval` menampilkan angka yang sama.
+
+**[Inferensi] Teraan vs Mandiri.** Akses ke jawaban terverifikasi menurunkan pelanggaran dari 11 ke 4 dan pengembalian ke pengguna dari 18 ke 5. Sebabnya, batas atas publik (sensitivitas LP linear) terlalu longgar, sehingga sering menuntut pengurangan di atas batas jual 150 unit. Mandiri yang tidak dikembalikan menjual 1094,93 unit lebih dari yang dituntut mandat.
+
+**[Inferensi] Teraan vs Pembelian tetap.** Rencana dan hasilnya identik di 40 episode. Teraan membayar 4,8 HBAR lebih karena membeli stress-b (yang menguji jalur harga) saat mandat mewajibkannya. Pembelian tetap memakai jawaban tanpa skenario wajib itu di 12 episode. Di set ini batas publik selalu membuat rencana terbuka, jadi Teraan tidak pernah melewatkan pembelian. Klaim "membeli hanya bila perlu" **belum terbukti** oleh eval ini.
+
+**[Fakta]** Empat pelanggaran yang tersisa di kedua mode pembeli berasal dari jalur harga yang melampaui skenario stres mandat (lonjakan di atas +20%) atau dari episode yang dikembalikan ke pengguna. Tautkan build dan bukti yang dipakai ke [DEMO.md](../DEMO.md).
 
 ## Catatan Saat Pengujian
 
 | Tanggal/WIB | ID uji atau run | Hasil aktual | Ketidakpastian atau kegagalan | Bukti dan tindak lanjut |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 6 Des 02:54 | `eval-generate` | 60 episode dibuat; manifest test dibekukan (`9593eb4`) | Data sintetis, bukan histori pasar | `eval/test-manifest.json` |
+| 6 Des 02:56 | `eval-dev` | Dua perbaikan dari 20 episode dev: lewati pembelian exit bila pengurangan melebihi batas jual; ukur kelebihan jual terhadap minimum stres mandat, bukan jalur yang terealisasi | Definisi metrik diubah setelah melihat dev, sebelum test dijalankan | `6da3b5f` |
+| 6 Des 02:57 | `eval-6da3b5f` | Test dijalankan sekali, hasil di tabel atas | Teraan tidak lebih murah dari pembelian tetap | `eval/results/6da3b5f.json` |

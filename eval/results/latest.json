@@ -1,6 +1,6 @@
 {
- "commit": "9593eb4",
- "ranAt": "2026-12-05T19:56:21.983Z",
+ "commit": "6da3b5f",
+ "ranAt": "2026-12-05T19:56:34.873Z",
  "label": "synthetic replay calibrated to testnet quotes",
  "testManifestSha256": "d0f8b02049049c47e066995f637b23aa7526efc52cad5eb2fcc8755d7d361127",
  "hbarInUnits": 1.6,
@@ -38,6 +38,41 @@
     "totalCostUnits": 15.99,
     "feesHbar": 8.2,
     "purchases": 22
+   }
+  },
+  "test": {
+   "standalone": {
+    "episodes": 40,
+    "violations": 11,
+    "escalations": 18,
+    "oversoldUnits": 1094.93,
+    "undersoldUnits": 2625.16,
+    "answerMissedRequiredScenario": 0,
+    "totalCostUnits": 3.67,
+    "feesHbar": 0,
+    "purchases": 0
+   },
+   "fixed_purchase": {
+    "episodes": 40,
+    "violations": 4,
+    "escalations": 5,
+    "oversoldUnits": 0,
+    "undersoldUnits": 1374.54,
+    "answerMissedRequiredScenario": 12,
+    "totalCostUnits": 22.81,
+    "feesHbar": 12,
+    "purchases": 40
+   },
+   "teraan": {
+    "episodes": 40,
+    "violations": 4,
+    "escalations": 5,
+    "oversoldUnits": 0,
+    "undersoldUnits": 1374.54,
+    "answerMissedRequiredScenario": 0,
+    "totalCostUnits": 30.49,
+    "feesHbar": 16.8,
+    "purchases": 42
    }
   }
  },
@@ -1298,6 +1333,2527 @@
      "peakNoAction": 201.97,
      "peakAfter": 167,
      "plan": "split 17.97 uniswap + 17 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-20",
+   "split": "test",
+   "jump": null,
+   "limit": 105,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 36.89,
+     "needed": 34.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 2.48,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0678,
+     "peakNoAction": 103.21,
+     "peakAfter": 81.2,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 34.41,
+     "needed": 34.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5459,
+     "peakNoAction": 103.21,
+     "peakAfter": 82.68,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 34.41,
+     "needed": 34.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5459,
+     "peakNoAction": 103.21,
+     "peakAfter": 82.68,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-21",
+   "split": "test",
+   "jump": -0.1141,
+   "limit": 431,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 121.81,
+     "neededRealized": 0,
+     "underSold": 121.81,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 344.01,
+     "peakAfter": 344.01,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 121.81,
+     "needed": 121.81,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6347,
+     "peakNoAction": 344.01,
+     "peakAfter": 278.03,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 121.81,
+     "needed": 121.81,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6347,
+     "peakNoAction": 344.01,
+     "peakAfter": 278.03,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-22",
+   "split": "test",
+   "jump": null,
+   "limit": 430,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 130.75,
+     "needed": 11.33,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 119.42,
+     "feesHbar": 0,
+     "totalCostUnits": 0.3751,
+     "peakNoAction": 291.16,
+     "peakAfter": 196.69,
+     "plan": "split 85.75 uniswap + 45 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 11.33,
+     "needed": 11.33,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5062,
+     "peakNoAction": 291.16,
+     "peakAfter": 279.83,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 11.33,
+     "needed": 11.33,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5062,
+     "peakNoAction": 291.16,
+     "peakAfter": 279.83,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-23",
+   "split": "test",
+   "jump": null,
+   "limit": 238,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 139.68,
+     "neededRealized": 0,
+     "underSold": 139.68,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 209.63,
+     "peakAfter": 209.63,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 139.68,
+     "needed": 139.68,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.7313,
+     "peakNoAction": 209.63,
+     "peakAfter": 133.78,
+     "plan": "split 109.68 uniswap + 30 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 139.68,
+     "needed": 139.68,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.8,
+     "totalCostUnits": 1.5313,
+     "peakNoAction": 209.63,
+     "peakAfter": 133.78,
+     "plan": "split 109.68 uniswap + 30 hedera",
+     "bought": [
+      "stress-a.teraan.eth",
+      "exit.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-24",
+   "split": "test",
+   "jump": -0.1502,
+   "limit": 234,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 89.7,
+     "needed": 9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 80.7,
+     "feesHbar": 0,
+     "totalCostUnits": 0.2082,
+     "peakNoAction": 186.89,
+     "peakAfter": 110.34,
+     "plan": "split 39.7 uniswap + 50 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 9,
+     "needed": 9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5027,
+     "peakNoAction": 186.89,
+     "peakAfter": 177.89,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 9,
+     "needed": 9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5027,
+     "peakNoAction": 186.89,
+     "peakAfter": 177.89,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-25",
+   "split": "test",
+   "jump": 0.1111,
+   "limit": 250,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 111.84,
+     "neededRealized": 0,
+     "underSold": 111.84,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 242.37,
+     "peakAfter": 242.37,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 111.84,
+     "needed": 111.84,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6846,
+     "peakNoAction": 242.37,
+     "peakAfter": 165.45,
+     "plan": "split 97.84 uniswap + 14 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 111.84,
+     "needed": 111.84,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6846,
+     "peakNoAction": 242.37,
+     "peakAfter": 165.45,
+     "plan": "split 97.84 uniswap + 14 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-26",
+   "split": "test",
+   "jump": null,
+   "limit": 213,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 99.56,
+     "neededRealized": 0,
+     "underSold": 99.56,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 193.01,
+     "peakAfter": 193.01,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 99.56,
+     "needed": 99.56,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.7538,
+     "peakNoAction": 193.01,
+     "peakAfter": 127.97,
+     "plan": "split 84.56 uniswap + 15 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 99.56,
+     "needed": 99.56,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.2338,
+     "peakNoAction": 193.01,
+     "peakAfter": 127.97,
+     "plan": "split 84.56 uniswap + 15 hedera",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-27",
+   "split": "test",
+   "jump": null,
+   "limit": 437,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 218.33,
+     "neededRealized": 0,
+     "underSold": 218.33,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 331.68,
+     "peakAfter": 331.68,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 218.33,
+     "neededRealized": 0,
+     "underSold": 218.33,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 331.68,
+     "peakAfter": 331.68,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 218.33,
+     "neededRealized": 0,
+     "underSold": 218.33,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 331.68,
+     "peakAfter": 331.68,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-28",
+   "split": "test",
+   "jump": null,
+   "limit": 274,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 112.73,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 112.73,
+     "feesHbar": 0,
+     "totalCostUnits": 0.2985,
+     "peakNoAction": 203.97,
+     "peakAfter": 101.48,
+     "plan": "split 92.73 uniswap + 20 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 203.97,
+     "peakAfter": 203.97,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 203.97,
+     "peakAfter": 203.97,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-29",
+   "split": "test",
+   "jump": null,
+   "limit": 411,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 71.82,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 71.82,
+     "feesHbar": 0,
+     "totalCostUnits": 0.2294,
+     "peakNoAction": 335.25,
+     "peakAfter": 263.42,
+     "plan": "split 38.82 uniswap + 33 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 335.25,
+     "peakAfter": 335.25,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 335.25,
+     "peakAfter": 335.25,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-30",
+   "split": "test",
+   "jump": 0.2197,
+   "limit": 200,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 77.71,
+     "needed": 1.63,
+     "neededRealized": 1.63,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 76.08,
+     "feesHbar": 0,
+     "totalCostUnits": 0.22,
+     "peakNoAction": 201.63,
+     "peakAfter": 123.92,
+     "plan": "split 35.71 uniswap + 42 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 1.63,
+     "needed": 1.63,
+     "neededRealized": 1.63,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5001,
+     "peakNoAction": 201.63,
+     "peakAfter": 200,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 1.63,
+     "needed": 1.63,
+     "neededRealized": 1.63,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5001,
+     "peakNoAction": 201.63,
+     "peakAfter": 200,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-31",
+   "split": "test",
+   "jump": null,
+   "limit": 407,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 107.87,
+     "needed": 16.87,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 91,
+     "feesHbar": 0,
+     "totalCostUnits": 0.3433,
+     "peakNoAction": 314.78,
+     "peakAfter": 232.14,
+     "plan": "split 88.87 uniswap + 19 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 16.87,
+     "needed": 16.87,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5221,
+     "peakNoAction": 314.78,
+     "peakAfter": 297.91,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 16.87,
+     "needed": 16.87,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0021,
+     "peakNoAction": 314.78,
+     "peakAfter": 297.91,
+     "plan": "hedera only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-32",
+   "split": "test",
+   "jump": 0.0905,
+   "limit": 236,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 236.66,
+     "neededRealized": 30.58,
+     "underSold": 236.66,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 266.58,
+     "peakAfter": 266.58,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 236.66,
+     "neededRealized": 30.58,
+     "underSold": 236.66,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 266.58,
+     "peakAfter": 266.58,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 236.66,
+     "neededRealized": 30.58,
+     "underSold": 236.66,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 266.58,
+     "peakAfter": 266.58,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-33",
+   "split": "test",
+   "jump": null,
+   "limit": 164,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 66.13,
+     "needed": 16.35,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 49.78,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1417,
+     "peakNoAction": 139.44,
+     "peakAfter": 88.79,
+     "plan": "split 49.13 uniswap + 17 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 16.35,
+     "needed": 16.35,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5095,
+     "peakNoAction": 139.44,
+     "peakAfter": 123.09,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 16.35,
+     "needed": 16.35,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.9895,
+     "peakNoAction": 139.44,
+     "peakAfter": 123.09,
+     "plan": "hedera only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-34",
+   "split": "test",
+   "jump": null,
+   "limit": 352,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 71.62,
+     "neededRealized": 9.5,
+     "underSold": 71.62,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 361.5,
+     "peakAfter": 361.5,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 71.62,
+     "needed": 71.62,
+     "neededRealized": 9.5,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6317,
+     "peakNoAction": 361.5,
+     "peakAfter": 302.67,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 71.62,
+     "needed": 71.62,
+     "neededRealized": 9.5,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6317,
+     "peakNoAction": 361.5,
+     "peakAfter": 302.67,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-35",
+   "split": "test",
+   "jump": null,
+   "limit": 179,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 59.76,
+     "needed": 47.29,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 12.47,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0778,
+     "peakNoAction": 157.49,
+     "peakAfter": 125.57,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 47.29,
+     "needed": 47.29,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5479,
+     "peakNoAction": 157.49,
+     "peakAfter": 132.23,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 47.29,
+     "needed": 47.29,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5479,
+     "peakNoAction": 157.49,
+     "peakAfter": 132.23,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-36",
+   "split": "test",
+   "jump": null,
+   "limit": 282,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 140.84,
+     "neededRealized": 60.35,
+     "underSold": 140.84,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 342.35,
+     "peakAfter": 342.35,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 140.84,
+     "needed": 140.84,
+     "neededRealized": 60.35,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.7182,
+     "peakNoAction": 342.35,
+     "peakAfter": 228.35,
+     "plan": "split 110.84 uniswap + 30 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 140.84,
+     "needed": 140.84,
+     "neededRealized": 60.35,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.1982,
+     "peakNoAction": 342.35,
+     "peakAfter": 228.35,
+     "plan": "split 110.84 uniswap + 30 hedera",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-37",
+   "split": "test",
+   "jump": null,
+   "limit": 320,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 149.16,
+     "neededRealized": 0,
+     "underSold": 149.16,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 253.63,
+     "peakAfter": 253.63,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 149.16,
+     "needed": 149.16,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.7784,
+     "peakNoAction": 253.63,
+     "peakAfter": 161.58,
+     "plan": "split 113.16 uniswap + 36 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 149.16,
+     "needed": 149.16,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.2584,
+     "peakNoAction": 253.63,
+     "peakAfter": 161.58,
+     "plan": "split 113.16 uniswap + 36 hedera",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-38",
+   "split": "test",
+   "jump": null,
+   "limit": 272,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 70.98,
+     "neededRealized": 10.98,
+     "underSold": 70.98,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 282.98,
+     "peakAfter": 282.98,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 70.98,
+     "needed": 70.98,
+     "neededRealized": 10.98,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.7542,
+     "peakNoAction": 282.98,
+     "peakAfter": 220.87,
+     "plan": "split 44.98 uniswap + 26 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 70.98,
+     "needed": 70.98,
+     "neededRealized": 10.98,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.8,
+     "totalCostUnits": 1.5542,
+     "peakNoAction": 282.98,
+     "peakAfter": 220.87,
+     "plan": "seller split",
+     "bought": [
+      "stress-a.teraan.eth",
+      "exit.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-39",
+   "split": "test",
+   "jump": null,
+   "limit": 360,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 250.99,
+     "peakAfter": 250.99,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 250.99,
+     "peakAfter": 250.99,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 250.99,
+     "peakAfter": 250.99,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-40",
+   "split": "test",
+   "jump": null,
+   "limit": 230,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 65.15,
+     "needed": 21.19,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 43.96,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0859,
+     "peakNoAction": 162.04,
+     "peakAfter": 130.13,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 21.19,
+     "needed": 21.19,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5162,
+     "peakNoAction": 162.04,
+     "peakAfter": 140.85,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 21.19,
+     "needed": 21.19,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5162,
+     "peakNoAction": 162.04,
+     "peakAfter": 140.85,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-41",
+   "split": "test",
+   "jump": null,
+   "limit": 179,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 141.06,
+     "needed": 49.1,
+     "neededRealized": 7.46,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 91.96,
+     "feesHbar": 0,
+     "totalCostUnits": 0.3541,
+     "peakNoAction": 186.46,
+     "peakAfter": 73.97,
+     "plan": "split 122.06 uniswap + 19 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 49.1,
+     "needed": 49.1,
+     "neededRealized": 7.46,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5669,
+     "peakNoAction": 186.46,
+     "peakAfter": 148.86,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 49.1,
+     "needed": 49.1,
+     "neededRealized": 7.46,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0469,
+     "peakNoAction": 186.46,
+     "peakAfter": 148.86,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-42",
+   "split": "test",
+   "jump": null,
+   "limit": 261,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 218.68,
+     "peakAfter": 218.68,
+     "plan": "hold",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 218.68,
+     "peakAfter": 218.68,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 218.68,
+     "peakAfter": 218.68,
+     "plan": "hold",
+     "bought": []
+    }
+   ]
+  },
+  {
+   "id": "ep-43",
+   "split": "test",
+   "jump": null,
+   "limit": 365,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 1.49,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 1.49,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0201,
+     "peakNoAction": 274.7,
+     "peakAfter": 273.21,
+     "plan": "hedera only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 274.7,
+     "peakAfter": 274.7,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 274.7,
+     "peakAfter": 274.7,
+     "plan": "hold",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-44",
+   "split": "test",
+   "jump": null,
+   "limit": 232,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 277.86,
+     "neededRealized": 32.04,
+     "underSold": 277.86,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 264.04,
+     "peakAfter": 264.04,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 277.86,
+     "neededRealized": 32.04,
+     "underSold": 277.86,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 264.04,
+     "peakAfter": 264.04,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 277.86,
+     "neededRealized": 32.04,
+     "underSold": 277.86,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 264.04,
+     "peakAfter": 264.04,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-45",
+   "split": "test",
+   "jump": null,
+   "limit": 340,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 390.18,
+     "neededRealized": 0,
+     "underSold": 390.18,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 323.22,
+     "peakAfter": 323.22,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 390.18,
+     "neededRealized": 0,
+     "underSold": 390.18,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 323.22,
+     "peakAfter": 323.22,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 390.18,
+     "neededRealized": 0,
+     "underSold": 390.18,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 323.22,
+     "peakAfter": 323.22,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-46",
+   "split": "test",
+   "jump": null,
+   "limit": 138,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 139.16,
+     "needed": 69.48,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 69.68,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1838,
+     "peakNoAction": 125.48,
+     "peakAfter": 63.05,
+     "plan": "split 119.16 uniswap + 20 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 69.48,
+     "needed": 69.48,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5611,
+     "peakNoAction": 125.48,
+     "peakAfter": 100.74,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 69.48,
+     "needed": 69.48,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5611,
+     "peakNoAction": 125.48,
+     "peakAfter": 100.74,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-47",
+   "split": "test",
+   "jump": null,
+   "limit": 307,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 131.02,
+     "neededRealized": 19.29,
+     "underSold": 131.02,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 326.29,
+     "peakAfter": 326.29,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 131.02,
+     "needed": 131.02,
+     "neededRealized": 19.29,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.8013,
+     "peakNoAction": 326.29,
+     "peakAfter": 223.61,
+     "plan": "split 91.02 uniswap + 40 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 131.02,
+     "needed": 131.02,
+     "neededRealized": 19.29,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 1.1,
+     "totalCostUnits": 2.0813,
+     "peakNoAction": 326.29,
+     "peakAfter": 223.61,
+     "plan": "split 91.02 uniswap + 40 hedera",
+     "bought": [
+      "stress-b.teraan.eth",
+      "exit.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-48",
+   "split": "test",
+   "jump": -0.1085,
+   "limit": 218,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 18,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 18,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0466,
+     "peakNoAction": 156.81,
+     "peakAfter": 138.81,
+     "plan": "hedera only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 156.81,
+     "peakAfter": 156.81,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 156.81,
+     "peakAfter": 156.81,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-49",
+   "split": "test",
+   "jump": null,
+   "limit": 252,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 70.89,
+     "neededRealized": 19.56,
+     "underSold": 70.89,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 271.56,
+     "peakAfter": 271.56,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 70.89,
+     "needed": 70.89,
+     "neededRealized": 19.56,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6514,
+     "peakNoAction": 271.56,
+     "peakAfter": 210.02,
+     "plan": "split 54.89 uniswap + 16 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 70.89,
+     "needed": 70.89,
+     "neededRealized": 19.56,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6514,
+     "peakNoAction": 271.56,
+     "peakAfter": 210.02,
+     "plan": "split 54.89 uniswap + 16 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-50",
+   "split": "test",
+   "jump": null,
+   "limit": 107,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 64.15,
+     "needed": 54.09,
+     "neededRealized": 54.09,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 10.06,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1124,
+     "peakNoAction": 161.09,
+     "peakAfter": 96.95,
+     "plan": "split 49.15 uniswap + 15 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 54.09,
+     "needed": 54.09,
+     "neededRealized": 54.09,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5737,
+     "peakNoAction": 161.09,
+     "peakAfter": 107,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 54.09,
+     "needed": 54.09,
+     "neededRealized": 54.09,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5737,
+     "peakNoAction": 161.09,
+     "peakAfter": 107,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-51",
+   "split": "test",
+   "jump": null,
+   "limit": 217,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 251.51,
+     "neededRealized": 36.16,
+     "underSold": 251.51,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 253.16,
+     "peakAfter": 253.16,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 251.51,
+     "neededRealized": 36.16,
+     "underSold": 251.51,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 253.16,
+     "peakAfter": 253.16,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 251.51,
+     "neededRealized": 36.16,
+     "underSold": 251.51,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 253.16,
+     "peakAfter": 253.16,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-52",
+   "split": "test",
+   "jump": null,
+   "limit": 238,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 78.64,
+     "needed": 55.88,
+     "neededRealized": 8.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 22.76,
+     "feesHbar": 0,
+     "totalCostUnits": 0.122,
+     "peakNoAction": 246.59,
+     "peakAfter": 178.84,
+     "plan": "split 54.64 uniswap + 24 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 55.88,
+     "needed": 55.88,
+     "neededRealized": 8.59,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5671,
+     "peakNoAction": 246.59,
+     "peakAfter": 201.86,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 55.88,
+     "needed": 55.88,
+     "neededRealized": 8.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0471,
+     "peakNoAction": 246.59,
+     "peakAfter": 201.86,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-53",
+   "split": "test",
+   "jump": null,
+   "limit": 144,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 82.19,
+     "needed": 30.74,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 51.45,
+     "feesHbar": 0,
+     "totalCostUnits": 0.2009,
+     "peakNoAction": 126.67,
+     "peakAfter": 69.05,
+     "plan": "split 70.19 uniswap + 12 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 30.74,
+     "needed": 30.74,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5552,
+     "peakNoAction": 126.67,
+     "peakAfter": 106.7,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 30.74,
+     "needed": 30.74,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5552,
+     "peakNoAction": 126.67,
+     "peakAfter": 106.7,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-54",
+   "split": "test",
+   "jump": null,
+   "limit": 177,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 46.3,
+     "needed": 10.92,
+     "neededRealized": 2.19,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 35.38,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1513,
+     "peakNoAction": 179.19,
+     "peakAfter": 134.23,
+     "plan": "split 21.3 uniswap + 25 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 10.92,
+     "needed": 10.92,
+     "neededRealized": 2.19,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5061,
+     "peakNoAction": 179.19,
+     "peakAfter": 168.27,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 10.92,
+     "needed": 10.92,
+     "neededRealized": 2.19,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5061,
+     "peakNoAction": 179.19,
+     "peakAfter": 168.27,
+     "plan": "hedera only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-55",
+   "split": "test",
+   "jump": -0.2139,
+   "limit": 268,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 60.92,
+     "neededRealized": 2.47,
+     "underSold": 60.92,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 270.47,
+     "peakAfter": 270.47,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 60.92,
+     "needed": 60.92,
+     "neededRealized": 2.47,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5607,
+     "peakNoAction": 270.47,
+     "peakAfter": 224.4,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 60.92,
+     "needed": 60.92,
+     "neededRealized": 2.47,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5607,
+     "peakNoAction": 270.47,
+     "peakAfter": 224.4,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-56",
+   "split": "test",
+   "jump": null,
+   "limit": 379,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 79.44,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 79.44,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1327,
+     "peakNoAction": 364.22,
+     "peakAfter": 284.79,
+     "plan": "split 49.44 uniswap + 30 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 364.22,
+     "peakAfter": 364.22,
+     "plan": "hold",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 0,
+     "needed": 0,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 364.22,
+     "peakAfter": 364.22,
+     "plan": "hold",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-57",
+   "split": "test",
+   "jump": 0.1264,
+   "limit": 172,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 73.55,
+     "needed": 26.46,
+     "neededRealized": 20.86,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 47.09,
+     "feesHbar": 0,
+     "totalCostUnits": 0.134,
+     "peakNoAction": 192.86,
+     "peakAfter": 122.15,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 26.46,
+     "needed": 26.46,
+     "neededRealized": 20.86,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5423,
+     "peakNoAction": 192.86,
+     "peakAfter": 167.42,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 26.46,
+     "needed": 26.46,
+     "neededRealized": 20.86,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5423,
+     "peakNoAction": 192.86,
+     "peakAfter": 167.42,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-58",
+   "split": "test",
+   "jump": null,
+   "limit": 299,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": false,
+     "sold": 126.29,
+     "needed": 119.11,
+     "neededRealized": 141.8,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 7.18,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1617,
+     "peakNoAction": 440.8,
+     "peakAfter": 309.91,
+     "plan": "split 106.29 uniswap + 20 hedera",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": true,
+     "escalated": false,
+     "sold": 119.11,
+     "needed": 119.11,
+     "neededRealized": 141.8,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6308,
+     "peakNoAction": 440.8,
+     "peakAfter": 313.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": true,
+     "escalated": false,
+     "sold": 119.11,
+     "needed": 119.11,
+     "neededRealized": 141.8,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6308,
+     "peakNoAction": 440.8,
+     "peakAfter": 313.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ep-59",
+   "split": "test",
+   "jump": null,
+   "limit": 247,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 82.3,
+     "neededRealized": 54.15,
+     "underSold": 82.3,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 301.15,
+     "peakAfter": 301.15,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 82.3,
+     "needed": 82.3,
+     "neededRealized": 54.15,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6945,
+     "peakNoAction": 301.15,
+     "peakAfter": 226.07,
+     "plan": "split 72.3 uniswap + 10 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 82.3,
+     "needed": 82.3,
+     "neededRealized": 54.15,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6945,
+     "peakNoAction": 301.15,
+     "peakAfter": 226.07,
+     "plan": "split 72.3 uniswap + 10 hedera",
      "bought": [
       "stress-a.teraan.eth"
      ]
