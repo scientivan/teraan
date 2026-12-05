@@ -15,6 +15,7 @@
     "@noble/ciphers": "^2.4.0",
     "@noble/curves": "^2.4.0",
     "@noble/hashes": "^2.4.0",
+    "@phala/dcap-qvl": "0.7.3",
     "@x402/core": "^2.33.0",
     "@x402/hedera": "^2.33.0",
     "dotenv": "^18.0.10",

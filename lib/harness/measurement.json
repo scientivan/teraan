@@ -1,10 +1,11 @@
 {
-  "measurement": "0x8e7a2a2144e41e99e2de6cc766580bd04c7361647aa7b02dae54f6607f382c86",
+  "measurement": "0x5ab677178b05ecb030ad2a77f72844fd1f5b71a1b11a0d9ec4f9122373e2f4e9",
   "files": [
     "attest.ts",
     "crypto.ts",
     "run.ts",
     "sandbox.ts",
+    "tdx.ts",
     "verify.ts"
   ]
 }

@@ -23,7 +23,7 @@ Teraan's UI is a weights-and-measures office for agent expertise: every purchase
 - **Row**: icon, label, value right-aligned with tabular numerals.
 - **Chip**: rounded pill for status. Blue for verified, red for refused, amber for honest notes.
 - **Note**: disclaimers live inside a panel with an icon tile and a bold first line. No floating paragraphs.
-- **Stamp**: the signature element. A blue round seal lands (`anim-stamp`) only when all eight proof checks pass; a dashed red ring marks a refused purchase.
+- **Stamp**: the signature element. A blue round seal lands (`anim-stamp`) only when every proof check passes (nine with the Phala TDX quote); a dashed red ring marks a refused purchase.
 
 ## Motion
 

@@ -1,9 +1,10 @@
 import { parseModels } from "../llm/models";
 // Checks that gate settlement. The harness runs them before calling /settle, and the buyer runs
 // them again on what it receives. Any failure means: do not use the result, do not pay.
+import { verifyTdx } from "./tdx";
 import { HARNESS_MEASUREMENT, MOCK_ATTEST_ROOT, quoteSigner, receiptSigner, reportDataFor, type MockQuote, type ModelReceipt } from "./attest";
 
-export type CheckId = "quote_signature" | "measurement" | "report_data" | "method_hash" | "model_receipt_signature" | "model_version" | "ens_status" | "ens_proof";
+export type CheckId = "quote_signature" | "measurement" | "report_data" | "method_hash" | "model_receipt_signature" | "model_version" | "ens_status" | "ens_proof" | "tdx_quote";
 export type Check = { id: CheckId; ok: boolean; detail: string };
 
 export async function verifyEvidence(e: {
@@ -22,5 +23,10 @@ export async function verifyEvidence(e: {
     { id: "ens_status", ok: e.ens.status === "active", detail: `ENS status ${e.ens.status}` },
     { id: "ens_proof", ok: e.ens.proofValid, detail: e.ens.proofValid ? "verifier signature matches records" : "verifier signature missing or stale" },
   ];
+  // Only when a hardware quote is attached (TEE_MODE=phala). A failed or forged quote blocks settlement.
+  // When this side runs with TEE_MODE=phala, a missing quote is a failure too, so a seller cannot
+  // silently downgrade to the software-only mock.
+  if (e.quote.tdx) checks.push({ id: "tdx_quote", ...(await verifyTdx(e.quote.tdx, e.quote.reportData)) });
+  else if (process.env.TEE_MODE === "phala") checks.push({ id: "tdx_quote", ok: false, detail: "no Intel TDX quote attached (downgrade to mock refused)" });
   return { ok: checks.every((c) => c.ok), checks };
 }

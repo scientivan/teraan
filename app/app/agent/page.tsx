@@ -24,6 +24,7 @@ const CHECK_LABEL: Record<string, string> = {
   model_version: "Model that answered matches the model on ENS",
   ens_status: "Listing is active on ENS",
   ens_proof: "Verifier signature matches the ENS records",
+  tdx_quote: "Intel TDX quote from the Phala CVM is genuine",
 };
 
 function PlanBox({ plan, title }: { plan: Plan; title: string }) {
@@ -116,7 +117,7 @@ function PurchaseCard({ p }: { p: Purchase }) {
       </div>
       <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "accepted and paid" : "refused before payment"}`}
         text={p.accepted
-          ? <>All eight checks passed, so the x402 payment settled. {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
+          ? <>All {p.checks.length} checks passed, so the x402 payment settled. {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
           : <>A check failed, so the signed payment was never submitted. The buyer keeps its HBAR.</>} />
       {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller's answer, explained by its model">{p.explanation}</Note></div>}
     </Card>

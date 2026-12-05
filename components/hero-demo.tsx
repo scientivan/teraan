@@ -1,26 +1,26 @@
 "use client";
-// Hero mechanism: one purchase plays out. The fee sits held while eight checks tick, then the
+// Hero mechanism: one purchase plays out. The fee sits held while nine checks tick, then the
 // tera stamp lands. Every second loop the seller swaps its model and the stamp never lands.
 import { useEffect, useState } from "react";
 import { BadgeCheck, Ban, Bot, Hourglass, Stamp, Store, XCircle } from "lucide-react";
 
 const CHECKS = [
   "Harness quote signed", "Harness code measured", "Session bound to buyer", "Method hash matches ENS",
-  "Model receipt signed", "Model matches ENS", "Listing active on ENS", "Verifier proof valid",
+  "Model receipt signed", "Model matches ENS", "Listing active on ENS", "Verifier proof valid", "Intel TDX quote genuine",
 ];
 
 export function HeroDemo() {
   const [tick, setTick] = useState(0);
   const [loop, setLoop] = useState(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setTick(12); return; }
-    const t = setInterval(() => setTick((x) => { if (x >= 15) { setLoop((l) => l + 1); return 0; } return x + 1; }), 520);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setTick(13); return; }
+    const t = setInterval(() => setTick((x) => { if (x >= 16) { setLoop((l) => l + 1); return 0; } return x + 1; }), 520);
     return () => clearInterval(t);
   }, []);
   const cheat = loop % 2 === 1;
-  const shown = Math.max(0, Math.min(8, tick - 2));
+  const shown = Math.max(0, Math.min(9, tick - 2));
   const failAt = 5; // "Model matches ENS"
-  const done = tick >= 11;
+  const done = tick >= 12;
   const failed = cheat && shown > failAt;
 
   return (
@@ -35,7 +35,7 @@ export function HeroDemo() {
           <p className="text-[14px] font-semibold">{cheat ? "stress-b.teraan.eth" : "stress-a.teraan.eth"}</p>
           <span className="ml-auto rounded-full border border-line px-2.5 py-0.5 text-[12.5px] font-semibold tnum">{cheat ? "0.6" : "0.3"} HBAR held</span>
         </div>
-        <div className="relative mt-2 grid grid-cols-1 gap-1 rounded-[10px] bg-card p-2 sm:grid-cols-2">
+        <div className="relative mt-2 grid grid-cols-1 gap-1 rounded-[10px] bg-card p-2 sm:grid-cols-3">
           {CHECKS.map((c, i) => {
             const visible = i < shown;
             const bad = cheat && i === failAt;

@@ -83,3 +83,12 @@ Side effects: each `verifyEvidence` call with a TDX quote fetches collateral fro
 
 - `npx -y phala` fails on this machine with `ERR_PACKAGE_PATH_NOT_EXPORTED` because `phala@1.2.9` resolves `@noble/curves`/`@noble/hashes` 2.x but imports 1.x paths. `tee/phala/package.json` pins them via `overrides`, so use `npx phala` from inside `tee/phala`.
 - Sources: docs.phala.com pages "Get Attestation", "Verify Your Application", "Deploy Your First CVM" (read with `phala docs read`), `@phala/dstack-sdk@0.6.0` source, `@phala/dcap-qvl@0.7.3` README and types.
+
+## Live Deployment (6 Dec 2026, 04:08 WIB)
+
+- **CVM:** `teraan-attest`, app id `7ba9afed390247916fa7625750f27d86b5dfe4ab`, instance `tdx.small` (1 vCPU, 2 GB), billed at `hourly_rate` 0.058 USD from `GET https://cloud-api.phala.com/api/v1/instance-types`. The charge is per hour of uptime, not per request.
+- **Endpoint:** `https://7ba9afed390247916fa7625750f27d86b5dfe4ab-8080.dstack-pha1-prod9.phala.network`
+- **Verification** (`npx tsx verify-quote.ts --url … --compose docker-compose.yml --phala-api`): Intel DCAP chain valid with TCB status UpToDate; report_data matches; RTMR3 replays from the event log; attested compose-hash `b8202106…7c920fd0` equals sha256 of `app_compose`, which embeds `docker-compose.yml` byte for byte; Phala's verification API returned `verified: true`.
+- **Harness integration applied** (`tee/phala/harness.diff`): with `TEE_MODE=phala` every session quote carries a TDX quote over the same report_data, and the buyer runs a ninth check, `tdx_quote`. A missing quote fails that check, so a seller cannot silently fall back to the mock.
+- **End-to-end:** a stress-a purchase passed all nine checks and settled on Hedera (`0.0.7162784@1796504863.623470591`).
+- **Still true:** the harness itself (seller code, buyer input, sandbox, model call) runs on Vercel. The TDX quote proves a genuine TDX machine running this exact compose attested the session's report_data. It does not prove the seller code ran inside the TEE.

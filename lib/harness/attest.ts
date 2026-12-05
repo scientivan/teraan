@@ -13,6 +13,11 @@ import { sha256Hex } from "./crypto";
 export const MOCK_ATTEST_ROOT = "0x267CDC21bEBB12C9151521f376d88B371e6E0B44" as const;
 export const HARNESS_MEASUREMENT: string = measurement.measurement;
 
+// Hardware evidence from the Phala CVM attestation service (tee/phala/server.cjs). Present only
+// when TEE_MODE=phala and the service answered. It is NOT covered by the mock signature; it is
+// checked on its own (Intel DCAP chain + report_data + RTMR3) in tdx.ts.
+export type TdxEvidence = { kind: "dstack-tdx-quote/v1"; reportData: string; quote: string; eventLog: string; issuedAt: string };
+
 export type MockQuote = {
   kind: "teraan-mock-tee-quote/v1";
   measurement: string;
@@ -22,6 +27,7 @@ export type MockQuote = {
   reportData: string;
   issuedAt: string;
   signature: Hex;
+  tdx?: TdxEvidence;
 };
 
 export type ModelReceipt = {
@@ -39,19 +45,40 @@ function root() {
   return privateKeyToAccount(key as Hex);
 }
 
-const quoteBody = (q: Omit<MockQuote, "signature">) =>
+const quoteBody = (q: Omit<MockQuote, "signature" | "tdx">) =>
   JSON.stringify([q.kind, q.measurement, q.sessionId, q.sessionPubKey, q.buyerNonce, q.reportData, q.issuedAt]);
 const receiptBody = (r: Omit<ModelReceipt, "signature">) =>
   JSON.stringify([r.kind, r.requestedModel, r.modelVersion, r.requestSha256, r.responseSha256]);
 
 export const reportDataFor = (sessionPubKey: string, buyerNonce: string) => sha256Hex(sessionPubKey + buyerNonce);
 
+// TEE_MODE=phala: also ask the Phala CVM for a real TDX quote over the same report_data.
+// Falls back to mock-only if the service is down, so the demo keeps working (the buyer then
+// sees no tdx_quote check). The harness itself still runs here, not in the CVM.
+async function phalaQuote(reportData: string): Promise<TdxEvidence | undefined> {
+  if (process.env.TEE_MODE !== "phala") return undefined;
+  const url = process.env.PHALA_ATTEST_URL;
+  if (!url) throw new Error("TEE_MODE=phala needs PHALA_ATTEST_URL");
+  try {
+    const r = await fetch(new URL("/quote", url), {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reportData }), signal: AbortSignal.timeout(10_000),
+    });
+    if (!r.ok) throw new Error(`attestation service ${r.status}`);
+    return (await r.json()) as TdxEvidence;
+  } catch (e) {
+    console.warn("[attest] Phala quote unavailable, mock quote only:", (e as Error).message);
+    return undefined;
+  }
+}
+
 export async function issueQuote(sessionId: string, sessionPubKey: string, buyerNonce: string): Promise<MockQuote> {
-  const body: Omit<MockQuote, "signature"> = {
+  const body: Omit<MockQuote, "signature" | "tdx"> = {
     kind: "teraan-mock-tee-quote/v1", measurement: HARNESS_MEASUREMENT, sessionId, sessionPubKey, buyerNonce,
     reportData: reportDataFor(sessionPubKey, buyerNonce), issuedAt: new Date().toISOString(),
   };
-  return { ...body, signature: await root().signMessage({ message: quoteBody(body) }) };
+  const tdx = await phalaQuote(body.reportData);
+  return { ...body, signature: await root().signMessage({ message: quoteBody(body) }), ...(tdx ? { tdx } : {}) };
 }
 
 export async function issueModelReceipt(requestedModel: string, modelVersion: string, request: string, response: string): Promise<ModelReceipt> {
@@ -63,7 +90,7 @@ export async function issueModelReceipt(requestedModel: string, modelVersion: st
 }
 
 export async function quoteSigner(q: MockQuote) {
-  const { signature, ...body } = q;
+  const { signature, tdx: _tdx, ...body } = q;
   return recoverMessageAddress({ message: quoteBody(body), signature });
 }
 export async function receiptSigner(r: ModelReceipt) {
