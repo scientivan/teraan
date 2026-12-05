@@ -38,16 +38,11 @@ Leave out anything the instruction does not say. Instruction: ${JSON.stringify(t
   return {
     ...base,
     revision: base.revision + 1,
-    goal: { ...base.goal, maxUnits: num("maxUnits", 1, 10000, base.goal.maxUnits), horizonHours: num("horizonHours", 1, 168, base.goal.horizonHours), stressShocksPct: shocks.length ? shocks : base.goal.stressShocksPct, requiredScenarios: j.requirePathReplay === true ? ["fixed_shock", "path_replay"] : j.requirePathReplay === false ? ["fixed_shock"] : base.goal.requiredScenarios },
+    goal: { ...base.goal, maxUnits: num("maxUnits", 1, 10000, base.goal.maxUnits), horizonHours: num("horizonHours", 1, 168, base.goal.horizonHours), stressShocksPct: [...new Set([...base.goal.stressShocksPct, ...shocks])].sort((a, b) => a - b), requiredScenarios: j.requirePathReplay === true ? ["fixed_shock", "path_replay"] : j.requirePathReplay === false ? ["fixed_shock"] : base.goal.requiredScenarios },
     limits: { ...base.limits, maxSellUnits: num("maxSellUnits", 0, 10000, base.limits.maxSellUnits), maxSlippageBps: num("maxSlippageBps", 1, 1000, base.limits.maxSlippageBps) },
     serviceBudget: { perCallHbar: num("perCallHbar", 0, 5, base.serviceBudget.perCallHbar), perSessionHbar: num("perSessionHbar", 0, 10, base.serviceBudget.perSessionHbar) },
     approvedAt: undefined,
   };
 }
 
-export const DEFAULT_MANDATE: Mandate = {
-  id: "demo-treasury", revision: 1,
-  goal: { asset: "USDC", maxUnits: 250, horizonHours: 24, stressShocksPct: [-20, -10, 10, 20], requiredScenarios: ["fixed_shock"] },
-  limits: { maxSellUnits: 150, maxSlippageBps: 100, sizeToleranceUnits: 3, allowedActions: ["uni_decrease_lp", "uni_swap", "saucer_swap"], quoteMaxAgeSec: 600 },
-  serviceBudget: { perCallHbar: 1, perSessionHbar: 1.5 },
-};
+export { DEFAULT_MANDATE } from "./defaults";

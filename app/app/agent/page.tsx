@@ -1,0 +1,223 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeftRight, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
+  Loader2, Play, Radio, Scale, ScrollText, ShieldCheck, Stamp, Store, Waves, XCircle,
+} from "lucide-react";
+import type { AgentEvent, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
+import type { Execution } from "@/lib/agent/execute";
+import { postSse } from "@/lib/ui/sse";
+import { saveRun, useMandate } from "@/lib/ui/store";
+import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, fmt } from "@/components/ui";
+
+const PHASE_ICON: Record<string, typeof Bot> = {
+  snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
+  fallback: ShieldCheck, plan: FileSearch, reasoner: Brain, guard: ShieldCheck, execute: ArrowLeftRight, recompute: Calculator,
+};
+const CHECK_LABEL: Record<string, string> = {
+  quote_signature: "Harness quote is signed by the attestation root",
+  measurement: "Harness code matches its published measurement",
+  report_data: "Session key is bound to this buyer's nonce",
+  method_hash: "Code that ran matches the hash on ENS",
+  model_receipt_signature: "Model receipt is signed by the harness",
+  model_version: "Model that answered matches the model on ENS",
+  ens_status: "Listing is active on ENS",
+  ens_proof: "Verifier signature matches the ENS records",
+};
+
+function PlanBox({ plan, title }: { plan: Plan; title: string }) {
+  const tone = !plan.feasible ? "red" : plan.steps.length ? "ink" : "blue";
+  return (
+    <div className="panel flex flex-1 flex-col p-3">
+      <div className="flex items-center gap-2"><span className="text-[12.5px] font-semibold text-ink-2">{title}</span><span className="ml-auto"><Chip tone={tone}>{plan.feasible ? plan.label : "escalate"}</Chip></span></div>
+      <p className="mt-2 text-[13px] text-ink-2">Peak <b className="text-ink tnum">{fmt(plan.peakExposure)}</b> units, after plan <b className="text-ink tnum">{fmt(plan.residualExposure)}</b></p>
+      {plan.steps.map((s) => (
+        <p key={s.chain} className="mt-1 flex items-center gap-2 text-[13px]">{s.chain === "unichain" ? <Waves size={14} className="text-blue" aria-hidden /> : <Landmark size={14} className="text-blue" aria-hidden />}<span className="font-semibold">{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"}</span><span className="ml-auto tnum">{fmt(s.reduceUnits)} units</span></p>
+      ))}
+      {!plan.feasible && plan.reason && <p className="mt-1 text-[12.5px] text-red">{plan.reason.split(";")[0]}</p>}
+    </div>
+  );
+}
+
+function QuestionCard({ q }: { q: Question }) {
+  return (
+    <Card>
+      <div className="m-1 flex flex-col gap-2 md:flex-row">
+        <PlanBox plan={q.planIfLo} title={`If ${q.unknown} is ${fmt(q.bounds.lo)}`} />
+        <PlanBox plan={q.planIfHi} title={`If ${q.unknown} is ${fmt(q.bounds.hi)}`} />
+      </div>
+      <CardHead icon={q.material ? HelpCircle : BadgeCheck} title={q.material ? "Worth paying for an answer" : "Public data is enough"}
+        text={<>{q.text} <span className="font-semibold text-ink">{q.material ? "The two cases lead to different actions." : "Both cases lead to the same action."}</span></>}
+        right={<Chip tone={q.material ? "blue" : "plain"}>{q.kind === "stress_test" ? "Stress test" : "Exit plan"}</Chip>} />
+    </Card>
+  );
+}
+
+function Offers({ v }: { v: OfferVerdict[] }) {
+  return (
+    <Card>
+      <div className="panel m-1">
+        {v.map((o) => (
+          <div key={o.name} className="anim-row flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+            {o.reason.startsWith("chosen") ? <BadgeCheck size={16} className="text-blue" aria-hidden /> : o.ok ? <CircleDashed size={16} className="text-ink-3" aria-hidden /> : <Ban size={16} className="text-red" aria-hidden />}
+            <span className="text-[13.5px] font-bold">{o.name}</span>
+            <span className="text-[12.5px] text-ink-2">{o.reason}</span>
+            <span className="ml-auto text-[13px] font-semibold tnum">{o.priceHbar} HBAR</span>
+          </div>
+        ))}
+      </div>
+      <CardHead icon={Store} title="Choosing a seller on ENS" text="Verified, covers the question, fits the budget. The cheapest such offer wins." />
+    </Card>
+  );
+}
+
+function PurchaseCard({ p }: { p: Purchase }) {
+  return (
+    <Card>
+      <div className="panel relative m-1 overflow-hidden">
+        {p.checks.map((c, i) => (
+          <div key={c.id} className="anim-tick flex items-center gap-3 border-b border-line-soft px-3 py-2 last:border-0" style={{ animationDelay: `${i * 140}ms` }}>
+            {c.ok ? <BadgeCheck size={16} className="shrink-0 text-blue" aria-label="passed" /> : <XCircle size={16} className="shrink-0 text-red" aria-label="failed" />}
+            <span className={`text-[13px] ${c.ok ? "text-ink" : "font-semibold text-red"}`}>{CHECK_LABEL[c.id] ?? c.id}</span>
+            {!c.ok && <span className="ml-auto text-[12px] text-red">{c.detail}</span>}
+          </div>
+        ))}
+        <div className="pointer-events-none absolute right-4 top-3" style={{ animationDelay: `${p.checks.length * 140 + 100}ms` }}>
+          {p.accepted ? (
+            <div className="anim-stamp grid size-24 place-items-center rounded-full border-[3px] border-blue bg-card/90 text-blue" style={{ animationDelay: `${p.checks.length * 140 + 100}ms` }}>
+              <div className="flex flex-col items-center text-center leading-tight"><Stamp size={22} aria-hidden /><span className="text-[11px] font-extrabold uppercase tracking-wide">Settled</span><span className="text-[11px] font-bold tnum">{p.priceHbar} HBAR</span></div>
+            </div>
+          ) : (
+            <div className="grid size-24 place-items-center rounded-full border-[3px] border-dashed border-red bg-card/90 text-red">
+              <div className="flex flex-col items-center text-center leading-tight"><Ban size={22} aria-hidden /><span className="text-[11px] font-extrabold uppercase tracking-wide">No fee</span><span className="text-[11px] font-bold">refused</span></div>
+            </div>
+          )}
+        </div>
+      </div>
+      <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "accepted and paid" : "refused before payment"}`}
+        text={p.accepted
+          ? <>All eight checks passed, so the x402 payment settled. {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
+          : <>A check failed, so the signed payment was never submitted. The buyer keeps its HBAR.</>} />
+      {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller's answer, explained by its model">{p.explanation}</Note></div>}
+    </Card>
+  );
+}
+
+export default function AgentPage() {
+  const [mandate] = useMandate();
+  const [events, setEvents] = useState<AgentEvent[]>([]);
+  const [run, setRun] = useState<{ decision: Decision; mac: string } | null>(null);
+  const [exec, setExec] = useState<Execution | null>(null);
+  const [state, setState] = useState<"idle" | "deciding" | "decided" | "executing" | "done">("idle");
+  const [err, setErr] = useState<string | null>(null);
+
+  const q1 = events.find((e) => e.phase === "public_plan")?.data as Question | undefined;
+  const offers = events.filter((e) => e.phase === "market" && Array.isArray(e.data)).map((e) => e.data as OfferVerdict[]);
+  const purchases = events.filter((e) => e.phase === "purchase" && e.data).map((e) => e.data as Purchase);
+  const d = run?.decision;
+
+  const start = async () => {
+    setEvents([]); setRun(null); setExec(null); setErr(null); setState("deciding");
+    try {
+      await postSse("/api/agent/decide", { mandate }, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "decision") { const r = data as { decision: Decision; mac: string }; setRun(r); saveRun({ ...r, savedAt: new Date().toISOString() }); }
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("decided");
+  };
+  const approve = async () => {
+    if (!run) return;
+    setState("executing"); setErr(null);
+    try {
+      await postSse("/api/agent/execute", { ...run, approvedRevision: mandate.revision }, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "execution") { setExec(data as Execution); saveRun({ ...run, execution: data as Execution, savedAt: new Date().toISOString() }); }
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("done");
+  };
+
+  if (!mandate.approvedAt) {
+    return (
+      <>
+        <PageHead title="Agent" text="The agent works only inside a confirmed mandate." />
+        <Card className="max-w-xl"><CardHead icon={ShieldCheck} title="Confirm a mandate first" text="Set the exposure cap, trading limits, and the budget for expertise, then confirm it." /><div className="px-3 pb-3"><ButtonLink href="/app/mandate">Open the mandate</ButtonLink></div></Card>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHead title="Agent" text={`Mandate revision ${mandate.revision}. Cap ${mandate.goal.maxUnits} units, budget ${mandate.serviceBudget.perSessionHbar} HBAR for expertise.`}
+        right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : events.length ? "Run again" : "Run the agent"}</Button>} />
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex flex-col gap-4">
+          {!events.length && (
+            <Card><CardHead icon={Bot} title="What happens when you press run" text="The agent reads both chains, tries to decide from public data, and pays for an expert answer only when that answer could change what it does. Payment settles only after the seller's proof checks pass." /></Card>
+          )}
+          {q1 && <QuestionCard q={q1} />}
+          {offers[0] && <Offers v={offers[0]} />}
+          {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
+          {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
+          {offers[1] && <Offers v={offers[1]} />}
+          {purchases.filter((p) => p.service === "exit_plan").map((p, i) => <PurchaseCard key={`e${i}`} p={p} />)}
+          {d && (
+            <Card>
+              <div className="m-1 flex flex-col gap-2 md:flex-row">
+                <PlanBox plan={d.planBefore} title="Before buying, safe on public data" />
+                <PlanBox plan={d.planAfter} title="After verified answers" />
+              </div>
+              <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : "Needs a human decision"}
+                text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
+              {d.outcome === "act" && (
+                <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "decided"}>{state === "executing" ? "Executing" : exec ? "Executed" : "Approve and execute"}</Button>
+                  <span className="text-[12.5px] text-ink-2">Uniswap runs first. Then the agent re-reads both chains and sizes the SaucerSwap trade again.</span>
+                </div>
+              )}
+            </Card>
+          )}
+          {exec && (
+            <Card>
+              <div className="panel m-1">
+                {exec.steps.map((s) => (
+                  <div key={s.chain + s.action} className="anim-row flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                    {s.chain === "unichain" ? <Waves size={16} className="text-blue" aria-hidden /> : <Landmark size={16} className="text-blue" aria-hidden />}
+                    <span className="text-[13.5px] font-bold">{s.chain === "unichain" ? "Uniswap on Unichain" : "SaucerSwap on Hedera"}</span>
+                    <Chip tone={s.status === "done" ? "blue" : s.status === "skipped" ? "plain" : "red"}>{s.status}</Chip>
+                    <span className="text-[12.5px] text-ink-2">{s.detail}</span>
+                    <span className="ml-auto flex gap-3 text-[12.5px]">{s.txs.map((t, i) => <ExtLink key={t.hash} href={t.url}>tx {i + 1}</ExtLink>)}</span>
+                  </div>
+                ))}
+              </div>
+              <CardHead icon={ArrowLeftRight} title="Executed in stages" text={<>Projected peak after trades {exec.residualAfter ?? "unknown"} units. <Link className="font-semibold text-blue-ink underline" href="/app/receipts">All receipts</Link></>} />
+            </Card>
+          )}
+        </div>
+
+        <Card className="xl:sticky xl:top-4">
+          <div className="panel m-1 max-h-[70vh] overflow-auto">
+            {events.length === 0 && <p className="p-3 text-[13px] text-ink-2">Steps appear here as the agent works.</p>}
+            {events.map((e, i) => {
+              const Icon = PHASE_ICON[e.phase] ?? Bot;
+              return (
+                <div key={i} className="anim-row flex gap-2.5 border-b border-line-soft px-3 py-2 last:border-0">
+                  <Icon size={15} className="mt-0.5 shrink-0 text-blue" aria-hidden />
+                  <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-semibold text-ink">{e.phase.replace("_", " ")}</span> {e.message}</p>
+                </div>
+              );
+            })}
+            {(state === "deciding" || state === "executing") && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
+          </div>
+          <CardHead icon={Radio} title="Live log" text="Every verdict also goes to a public Hedera topic, without the mandate or any private input." />
+        </Card>
+      </div>
+    </>
+  );
+}

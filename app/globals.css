@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
+/* Teraan design tokens. Light only, solid colors, one bold blue. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #f3f4f6;
+  --grid: #e4e7ec;
+  --card: #ffffff;
+  --ink: #0b0d12;
+  --ink-2: #333a48;
+  --ink-3: #4b5263;
+  --line: #c3c9d4;
+  --line-soft: #dde1e8;
+  --blue: #1f4bff;
+  --blue-ink: #1638c4;
+  --blue-soft: #e8edff;
+  --red: #b42318;
+  --red-soft: #fdecea;
+  --amber: #8a5a00;
+  --amber-soft: #fff4dc;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-grid: var(--grid);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-blue: var(--blue);
+  --color-blue-ink: var(--blue-ink);
+  --color-blue-soft: var(--blue-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { background: var(--paper); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-feature-settings: "cv11", "ss01";
+  /* 32px cell grid on the paper ground */
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+::selection { background: var(--blue); color: #fff; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+* { scrollbar-color: var(--line) transparent; }
+.tnum { font-variant-numeric: tabular-nums; }
+a { text-underline-offset: 3px; }
+
+/* Dashed white card, the base container */
+.card { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 6px 16px -10px rgba(11, 13, 18, 0.12); }
+.panel { background: var(--paper); border: 1px solid var(--line-soft); border-radius: 12px; }
+
+/* Motion: content is visible by default; motion only adds. */
+@keyframes stamp-in { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(0.94) rotate(-6deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@keyframes tick-in { from { transform: translateY(4px); opacity: 0.25; } to { transform: none; opacity: 1; } }
+@keyframes flow { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@keyframes row-in { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.anim-row { animation: row-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-tick { animation: tick-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-stamp { animation: stamp-in 620ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.flow-line { stroke-dasharray: 6 6; animation: flow 900ms linear infinite; }
+
+/* Scroll-driven reveal: steps of the purchase "settle" into place as they enter. */
+@supports (animation-timeline: view()) {
+  .reveal-step { animation: reveal-step linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  @keyframes reveal-step { from { opacity: 0.15; transform: translateY(24px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+  .reveal-line { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 60%; transform-origin: top; }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
