@@ -1,0 +1,41 @@
+# Teraan — Rencana Pengerjaan
+
+**[Fakta]** Dien memilih **build langsung tanpa workflow spec-driven**. Gunakan [PRODUCT.md](../PRODUCT.md) untuk tujuan produk, tabel di bawah untuk urutan pengerjaan, dan [EVALUATION.md](EVALUATION.md) untuk uji serta bukti aktual.
+
+## Paket Kerja
+
+| Paket | Pekerjaan | Kriteria selesai | Catatan yang diperbarui |
+|---|---|---|---|
+| **M0 — Fondasi dan jalur uji** | Siapkan repo, konfigurasi tanpa rahasia, dan lingkungan demo. Pastikan nama ENS Sepolia dapat di-resolve, satu posisi Uniswap dapat dibaca, dan pasangan dengan likuiditas uji tersedia di SaucerSwap. Bekukan pembagian data evaluasi sebelum menyetel agent. | Bukti baca untuk ketiga integrasi tersedia. Setup, versi, alamat publik, dan dependensi dapat diperiksa. | README, HEDERA, [ENS](../ENS.md), FEEDBACK, EVALUATION, AI_USAGE |
+| **M1 — Satu penawaran terbukti** | Buat manifest versi jasa dan uji status verifier. Coba harness TEE, verifikasi metode dan model, lalu penyelesaian fee x402 testnet. | Satu hasil sah punya receipt. Jalur bukti gagal atau versi dicabut sebelum settlement menahan fee. Retry diuji tanpa fee ganda. | HEDERA, ENS, README, EVALUATION, AI_USAGE |
+| **M2 — Mandat, agent, dan aksi dana** | Sambungkan keputusan mandiri versus membeli, persetujuan pengguna, serta adapter Uniswap dan SaucerSwap. | Agent mengusulkan dan menjalankan satu aksi DeFi Hedera setelah persetujuan. Dalam contoh dua jaringan, hasil Uniswap terkonfirmasi memengaruhi ukuran aksi Hedera. | README, HEDERA, FEEDBACK, EVALUATION, AI_USAGE |
+| **M3 — Marketplace dan perangkaian** | Susun lima listing, dua penyedia stress test, portfolio, mandat terpandu, review, dan kuitansi. Sambungkan jasa kedua pada kasus ketika hasilnya diperlukan. | Pengguna bisa mulai dari portfolio. Agent dapat membandingkan dua seller dan memakai output jasa pertama saat membeli jasa kedua. Status setiap listing jelas. | PRODUCT bila ada perubahan cakupan, README, ENS, FEEDBACK, DEMO, AI_USAGE |
+| **M4 — Evaluasi dan pengujian integrasi** | Jalankan tiga mode pada data uji yang sudah dibekukan. Uji penolakan bukti, perubahan quote, pemulihan aksi parsial, dan biaya sebenarnya. | Hasil mentah, hasil agregat, serta satu kasus demo yang dapat dijelaskan tersimpan. Catat juga hasil setara atau lebih buruk jika itu yang terjadi. | EVALUATION, HEDERA, FEEDBACK, DEMO, AI_USAGE |
+| **M5 — Rekam dan siapkan submission** | Buka live demo dari browser bersih, cek resolver aktual, cocokkan README dengan kode dan receipt, lalu rekam mengikuti storyboard. Isi checklist submission dan form Uniswap yang merujuk ke `FEEDBACK.md`. | Semua tautan yang ditampilkan dapat diperiksa. Video sesuai durasi, hasil uji dapat dihitung ulang, dan disclosure mencerminkan proses yang benar-benar dipakai. | README, DEMO, ENS, FEEDBACK, AI_USAGE, HEDERA |
+
+**[Inferensi]** Pekerjaan mitigasi paralel dapat dilakukan tanpa menunggu UI lengkap, seperti preflight ENS, uji quote, dan pembuktian pembayaran bersyarat. Saat bukti berbeda dari asumsi, catat batas yang ditemukan dan sesuaikan klaim demo. Purwarupa lokal dan fixture diberi labelnya sendiri.
+
+## Workflow Build Langsung
+
+**[Inferensi]** Untuk satu putaran pengerjaan, pilih pertanyaan yang bisa dijawab dengan percobaan kecil. Contoh M0: “Bisakah aplikasi membaca endpoint dan status versi jasa dari nama ENS Sepolia yang sebenarnya?” Jalankan percobaan, simpan input perangkat uji serta hasilnya, lalu ubah satu hal jika gagal agar penyebabnya bisa dilacak.
+
+1. **[Inferensi]** Pilih paket aktif dan tentukan hasil kecil yang ingin diperlihatkan.
+2. **[Inferensi]** Implementasikan jalur terkecil yang menjawab pertanyaan. Uji nominal dan transaksi di testnet untuk percobaan pembayaran serta aksi DeFi.
+3. **[Inferensi]** Periksa hasil berhasil dan gagal. Jika penyebabnya belum jelas, perkecil kasus uji atau ubah satu variabel sebelum mencoba lagi.
+4. **[Inferensi]** Catat hasil aktual, kegagalan, dan keputusan berikutnya di log. Tautkan commit, output, atau receipt saat tersedia. Perbarui catatan partner dan [AI_USAGE.md](../AI_USAGE.md) ketika kontribusinya terjadi.
+
+**[Fakta]** Disclosure AI tetap diminta oleh ETHGlobal. Ketentuan khusus menyertakan spesifikasi, prompt, dan artefak perencanaan berlaku ketika workflow spec-driven dipakai. Dokumen perancangan yang sudah ada disimpan sebagai rekam kerja. [Aturan ETHGlobal](https://ethglobal.com/events/agenticmarkets/info/details)
+
+## Riwayat Commit dan Repo GitHub
+
+**[Fakta]** Dien meminta nama produk dibahas sebelum repo GitHub dibuat. Repo `scientivan/teraan` dibuat lalu diubah menjadi **public** atas keputusan Dien pada 5 Desember 2026.
+
+**[Inferensi]** Setelah repo lokal siap, buat satu commit saat sebuah perubahan yang punya tujuan jelas selesai diperiksa. Contoh batas perubahan yang wajar adalah setup proyek, satu integrasi ENS yang berhasil dibaca, satu perbaikan wallet, atau hasil satu paket uji. Isi pesan commit dengan apa yang benar-benar berubah dan catat bukti uji yang tersedia.
+
+**[Inferensi]** Buat commit selama proses build dan sebelum beralih ke perubahan berikutnya. Saat remote tersedia, push commit lokal secara berkala dengan urutan aslinya sehingga riwayat GitHub menunjukkan perkembangan pekerjaan dari waktu ke waktu. Untuk submission, ikuti syarat visibilitas repo tiap track dan minta arahan Dien sebelum mengubahnya.
+
+## Log Pengerjaan
+
+| Tanggal/WIB | Paket kerja | Yang dicoba | Hasil, risiko, atau keputusan | Bukti dan dokumen yang diperbarui |
+|---|---|---|---|---|
+| — | — | — | Belum ada entri implementasi | — |
