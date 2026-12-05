@@ -72,7 +72,7 @@ export async function generateWithModel(model: string, prompt: string, opts: { j
   return { text: res.text ?? "", modelVersion: res.modelVersion ?? model, requestedModel: model };
 }
 
-async function tryInOrder(models: string[], prompt: string, opts: { json?: boolean }): Promise<LlmResult> {
+async function tryInOrder(models: string[], prompt: string, opts: { json?: boolean }, waited = false): Promise<LlmResult> {
   const now = Date.now();
   const ready = models.filter((m) => !dead.has(m) && (coolUntil.get(m) ?? 0) <= now);
   // If every model is cooling down, try them anyway rather than fail without asking.
@@ -88,6 +88,13 @@ async function tryInOrder(models: string[], prompt: string, opts: { json?: boole
       if (kind === "gone") dead.add(model); else coolUntil.set(model, Date.now() + COOL_MS);
       console.warn(`[gemini] ${model} ${kind === "gone" ? "unavailable to this key" : "rate limited"}, trying next model`);
     }
+  }
+  // Every model was busy. Wait once for the earliest cool-down to end (at most 30 s), then retry.
+  const live = models.filter((m) => !dead.has(m));
+  if (!waited && live.length) {
+    const wait = Math.min(30_000, Math.max(1_000, Math.min(...live.map((m) => (coolUntil.get(m) ?? 0) - Date.now()))));
+    await new Promise((r) => setTimeout(r, wait));
+    return tryInOrder(models, prompt, opts, true);
   }
   throw lastError;
 }

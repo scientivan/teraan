@@ -2,15 +2,17 @@
 //   standalone      no purchases; plans on the public upper bound (the safe public plan)
 //   fixed_purchase  always buys stress-a, then plans on its answer
 //   teraan          lib/agent/policy.ts decides whether to buy, what, and from whom
+//   teraan_ai       (v2 only) Gemini proposes purchases and plans, lib/agent/proposer.ts gates them
 // Seller answers come from the real sealed seller code run in the same QuickJS sandbox.
-// Usage: npx tsx eval/run.ts [dev|test|all]
+// Usage: npx tsx eval/run.ts [v1|v2] [dev|test|all]
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import "../scripts/env";
 import { methodSource } from "../lib/harness/run";
 import { runInSandbox } from "../lib/harness/sandbox";
-import { bestPlan, buildPlan, exitInput, exitQuestion, lpUsdcExact, otherUsdc, round, stressInput, stressQuestion, unitsToReduce } from "../lib/agent/policy";
+import { bestPlan, buildPlan, exitInput, exitQuestion, lpUsdcExact, otherUsdc, publicPeakLp as publicPeakLpOf, round, stressInput, stressQuestion, unitsToReduce } from "../lib/agent/policy";
 import { chooseSeller } from "../lib/agent/market";
+import { acceptBuy, acceptPlan, proposeBuy, proposePlan } from "../lib/agent/proposer";
 import type { ResolvedListing } from "../lib/ens/read";
 import type { Mandate, Plan, Snapshot } from "../lib/agent/types";
 import type { Episode } from "./generate";
@@ -53,7 +55,7 @@ async function seller(label: string, input: unknown) {
   return (await runInSandbox(SRC[label], input)).result as Record<string, unknown>;
 }
 
-type Outcome = { mode: string; plan: Plan; feesHbar: number; bought: string[] };
+type Outcome = { mode: string; plan: Plan; feesHbar: number; bought: string[]; ai?: { step: string; overridden: boolean; note: string }[] };
 
 async function decideTeraan(s: Snapshot, m: Mandate, seed: number): Promise<Outcome> {
   const q1 = stressQuestion(s, m);
@@ -84,6 +86,46 @@ async function decideTeraan(s: Snapshot, m: Mandate, seed: number): Promise<Outc
     }
   }
   return { mode: "teraan", plan, feesHbar: fees, bought };
+}
+
+
+async function decideTeraanAi(s: Snapshot, m: Mandate, seed: number): Promise<Outcome> {
+  const ai: NonNullable<Outcome["ai"]> = [];
+  const q1 = stressQuestion(s, m);
+  let peak = q1.bounds.hi, peakLp = publicPeakLpOf(s, peak), fees = 0;
+  const bought: string[] = [];
+  {
+    const { chosen, verdicts } = chooseSeller(CATALOG, "stress_test", m, fees);
+    const g = acceptBuy(await proposeBuy({ question: q1, mandate: m, offers: verdicts, spentHbar: fees }), verdicts, { material: q1.material, chosen: chosen?.name ?? null });
+    ai.push({ step: "buy_stress_test", overridden: g.overridden, note: g.note });
+    const pick = CATALOG.find((c) => c.name === g.value);
+    if (pick) {
+      const r = await seller(pick.name.split(".")[0], stressInput(s, m, seed)) as { peakTotal: number; scenarios: { lpUsdc: number }[] };
+      peak = r.peakTotal; peakLp = Math.max(...r.scenarios.map((x) => x.lpUsdc));
+      fees += Number(pick.price.split(" ")[0]); bought.push(pick.name);
+    }
+  }
+  let { best: plan, candidates } = bestPlan(s, m, peak, peakLp);
+  if (unitsToReduce(peak, m) > 0) {
+    const q2 = exitQuestion(s, m, peak, peakLp);
+    const { chosen, verdicts } = chooseSeller(CATALOG, "exit_plan", m, fees);
+    const g = acceptBuy(await proposeBuy({ question: q2, mandate: m, offers: verdicts, spentHbar: fees }), verdicts, { material: q2.material, chosen: chosen?.name ?? null });
+    ai.push({ step: "buy_exit_plan", overridden: g.overridden, note: g.note });
+    if (g.value) {
+      const r = await seller("exit", exitInput(s, m, unitsToReduce(peak, m), peakLp)) as { feasible: boolean; steps?: { chain: string; amountIn: number }[] };
+      fees += 0.5; bought.push("exit.teraan.eth");
+      if (r.feasible && r.steps) {
+        const u = r.steps.find((x) => x.chain === "unichain")?.amountIn ?? 0, h = r.steps.find((x) => x.chain === "hedera")?.amountIn ?? 0;
+        const p2 = buildPlan("seller split", s, m, peak, peakLp, u, h);
+        candidates = [...candidates, p2];
+        if (p2.feasible && !(plan.feasible && plan.estCostUnits < p2.estCostUnits)) plan = p2;
+      }
+    }
+    const pg = acceptPlan(await proposePlan({ candidates, mandate: m, peak }), s, m, peak, peakLp, plan, candidates);
+    ai.push({ step: "plan", overridden: pg.overridden, note: pg.note });
+    plan = pg.value;
+  }
+  return { mode: "teraan_ai", plan, feesHbar: fees, bought, ai };
 }
 
 async function decideFixed(s: Snapshot, m: Mandate, seed: number): Promise<Outcome> {
@@ -118,20 +160,23 @@ function score(e: Episode, s: Snapshot, o: Outcome) {
     sold: round(sold), needed: round(needed), neededRealized: round(neededRealized), underSold: round(Math.max(0, needed - sold)),
     coveredRequired: o.bought.length === 0 || o.bought.some((b) => CATALOG.find((c) => c.name === b)?.coverage.scenarios && e.mandate.requirePath ? b.startsWith("stress-b") : true), oversold: round(Math.max(0, sold - needed)),
     feesHbar: o.feesHbar, totalCostUnits: round(execCost + o.feesHbar * HBAR_IN_UNITS, 4),
-    peakNoAction: round(peakNoAction), peakAfter: round(peakAfter), plan: o.plan.label, bought: o.bought,
+    peakNoAction: round(peakNoAction), peakAfter: round(peakAfter), plan: o.plan.label, bought: o.bought, ai: o.ai,
   };
 }
 
 async function main() {
-  const which = (process.argv[2] ?? "all") as "dev" | "test" | "all";
-  const episodes = (JSON.parse(readFileSync("eval/episodes.json", "utf8")) as Episode[]).filter((e) => which === "all" || e.split === which);
+  const version = process.argv[2] === "v2" ? "v2" : "v1";
+  const which = (process.argv[3] ?? "all") as "dev" | "test" | "all";
+  const episodes = (JSON.parse(readFileSync(version === "v2" ? "eval/episodes-v2.json" : "eval/episodes.json", "utf8")) as Episode[]).filter((e) => which === "all" || e.split === which);
   const rows = [];
   for (const e of episodes) {
     const s = snapshotOf(e), m = mandateOf(e);
     const outs = [decideStandalone(s, m), await decideFixed(s, m, e.seed), await decideTeraan(s, m, e.seed)];
+    if (version === "v2") outs.push(await decideTeraanAi(s, m, e.seed));
+    process.stderr.write(`${e.id} `);
     rows.push({ id: e.id, split: e.split, jump: e.jump, limit: e.mandate.maxUnits, results: outs.map((o) => score(e, s, o)) });
   }
-  const modes = ["standalone", "fixed_purchase", "teraan"];
+  const modes = version === "v2" ? ["standalone", "fixed_purchase", "teraan", "teraan_ai"] : ["standalone", "fixed_purchase", "teraan"];
   const summary: Record<string, Record<string, Record<string, number>>> = {};
   for (const split of ["dev", "test"]) {
     const rs = rows.filter((r) => r.split === split);
@@ -144,14 +189,16 @@ async function main() {
         oversoldUnits: round(xs.reduce((a, x) => a + x.oversold, 0)), undersoldUnits: round(xs.reduce((a, x) => a + x.underSold, 0)),
         answerMissedRequiredScenario: xs.filter((x) => !x.coveredRequired).length, totalCostUnits: round(xs.reduce((a, x) => a + x.totalCostUnits, 0)),
         feesHbar: round(xs.reduce((a, x) => a + x.feesHbar, 0)), purchases: xs.reduce((a, x) => a + x.bought.length, 0),
+        aiOverrides: xs.reduce((a, x) => a + (x.ai?.filter((y) => y.overridden).length ?? 0), 0), skippedBuys: xs.filter((x) => x.bought.length === 0).length,
       };
     }
   }
   const commit = execSync("git rev-parse --short HEAD").toString().trim();
-  const manifest = JSON.parse(readFileSync("eval/test-manifest.json", "utf8"));
-  const out = { commit, ranAt: new Date().toISOString(), label: "synthetic replay calibrated to testnet quotes", testManifestSha256: manifest.sha256, hbarInUnits: HBAR_IN_UNITS, summary, episodes: rows };
-  writeFileSync(`eval/results/${commit}.json`, JSON.stringify(out, null, 1) + "\n");
-  writeFileSync("eval/results/latest.json", JSON.stringify(out, null, 1) + "\n");
+  const manifest = JSON.parse(readFileSync(version === "v2" ? "eval/test-manifest-v2.json" : "eval/test-manifest.json", "utf8"));
+  const out = { version, split: which, commit, ranAt: new Date().toISOString(), label: version === "v2" ? "real hourly ETH-USD paths (Coinbase), generated positions and mandates, quotes calibrated to testnet" : "synthetic replay calibrated to testnet quotes", testManifestSha256: manifest.sha256, hbarInUnits: HBAR_IN_UNITS, summary, episodes: rows };
+  const tag = version === "v2" ? "v2-" : "";
+  writeFileSync(`eval/results/${tag}${commit}-${which}.json`, JSON.stringify(out, null, 1) + "\n");
+  writeFileSync(`eval/results/latest${version === "v2" ? "-v2" : ""}.json`, JSON.stringify(out, null, 1) + "\n");
   console.log(JSON.stringify(summary, null, 1));
 }
 main().catch((e) => { console.error(e); process.exit(1); });
