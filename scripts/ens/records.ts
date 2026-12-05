@@ -68,7 +68,9 @@ async function main() {
   state.verifierRolesTx = (await grant(VERIFIER_KEYS, verifier.address, "grant verifier status/proof keys")) ?? state.verifierRolesTx;
 
   state.listings = state.listings ?? {};
-  for (const l of catalog) {
+  // Optional: npx tsx scripts/ens/records.ts repay.teraan.eth  (republish one listing only)
+  const only = process.argv[2];
+  for (const l of catalog.filter((x) => !only || x.name === only)) {
     const values: Record<(typeof LISTING_KEYS)[number], string> = {
       "agent-context": l.context,
       "agent-endpoint[x402]": l.endpoint,
@@ -97,6 +99,7 @@ async function main() {
     writeFileSync(OUT, JSON.stringify(state, null, 2) + "\n");
   }
 
+  if (only) return;
   // Negative test: the operator (seller side) must not be able to mark a listing as verified.
   const target = catalog[0].name;
   try {

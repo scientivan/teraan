@@ -133,18 +133,18 @@ export default function Portfolio() {
               <span className="flex-1"><span className="block text-[14px] font-bold">Limit stablecoin exposure</span><span className="block text-[12.5px] text-ink-2">Keep USDC on both chains under a cap, even if ETH moves</span></span>
               <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
-            <div className="panel flex items-center gap-3 p-3 opacity-80">
-              <Layers size={18} className="text-ink-3" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Bought and executed on testnet from the command line</span></span>
-              <Chip>Script</Chip>
-            </div>
-            <div className="panel flex items-center gap-3 p-3 opacity-80">
-              <Coins size={18} className="text-ink-3" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Prepare a loan repayment</span><span className="block text-[12.5px] text-ink-2">Seller listed on ENS, planner only</span></span>
-              <Chip>Preview</Chip>
-            </div>
+            <Link href="/app/agent?goal=lp" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
+              <Layers size={18} className="text-blue" aria-hidden />
+              <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Ask an expert for a safer range on a small test position</span></span>
+              <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+            <Link href="/app/agent?goal=repay" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
+              <Coins size={18} className="text-blue" aria-hidden />
+              <span className="flex-1"><span className="block text-[14px] font-bold">Prepare a loan repayment</span><span className="block text-[12.5px] text-ink-2">Get the USDC for a Hedera loan, paid with HBAR</span></span>
+              <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
           </div>
-          <CardHead title="Pick what you want done" text="Goals are offered from what the wallet found. The first one runs end to end today." />
+          <CardHead title="Pick what you want done" text="Goals are offered from what the wallet found. All three run on testnet from the Agent page." />
         </Card>
       </div>
     </>

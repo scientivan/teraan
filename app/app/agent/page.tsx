@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import type { RerangePlan } from "@/lib/agent/rerange";
+import type { RepayPlan } from "@/lib/agent/repay";
 import Link from "next/link";
 import {
   ArrowLeftRight, Bell, Wallet, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
@@ -7,6 +9,7 @@ import {
 } from "lucide-react";
 import type { AgentEvent, Budget, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
 import type { Execution } from "@/lib/agent/execute";
+import { Coins, Layers } from "lucide-react";
 import { postSse } from "@/lib/ui/sse";
 import { saveRun, useMandate } from "@/lib/ui/store";
 import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, fmt } from "@/components/ui";
@@ -145,7 +148,7 @@ function BudgetCard({ b }: { b: Budget }) {
   );
 }
 
-export default function AgentPage() {
+function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const [mandate] = useMandate();
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [run, setRun] = useState<{ decision: Decision; mac: string } | null>(null);
@@ -190,6 +193,7 @@ export default function AgentPage() {
     return (
       <>
         <PageHead title="Agent" text="The agent works only inside a confirmed mandate." />
+        {tabs}
         <Card className="max-w-xl"><CardHead icon={ShieldCheck} title="Confirm a mandate first" text="Set the exposure cap, trading limits, and the budget for expertise, then confirm it." /><div className="px-3 pb-3"><ButtonLink href="/app/mandate">Open the mandate</ButtonLink></div></Card>
       </>
     );
@@ -199,6 +203,7 @@ export default function AgentPage() {
     <>
       <PageHead title="Agent" text={`Mandate revision ${mandate.revision}. Cap ${mandate.goal.maxUnits} units, budget ${mandate.serviceBudget.perSessionHbar} HBAR for expertise.`}
         right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : events.length ? "Run again" : "Run the agent"}</Button>} />
+      {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -272,4 +277,224 @@ export default function AgentPage() {
       </div>
     </>
   );
+}
+
+function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
+  return (
+    <Card className="xl:sticky xl:top-4">
+      <div className="panel m-1 max-h-[70vh] overflow-auto">
+        {events.length === 0 && <p className="p-3 text-[13px] text-ink-2">Steps appear here as the agent works.</p>}
+        {events.map((e, i) => {
+          const Icon = PHASE_ICON[e.phase] ?? Bot;
+          return (
+            <div key={i} className="anim-row flex gap-2.5 border-b border-line-soft px-3 py-2 last:border-0">
+              <Icon size={15} className="mt-0.5 shrink-0 text-blue" aria-hidden />
+              <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-semibold text-ink">{e.phase.replace("_", " ")}</span> {e.message}</p>
+            </div>
+          );
+        })}
+        {busy && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
+      </div>
+      <CardHead icon={Radio} title="Live log" text="Every verdict also goes to a public Hedera topic, without any private input." />
+    </Card>
+  );
+}
+
+function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
+  const [events, setEvents] = useState<AgentEvent[]>([]);
+  const [signed, setSigned] = useState<{ plan: RerangePlan; mac: string } | null>(null);
+  const [result, setResult] = useState<{ newTokenId: string; txs: { hash: string; url: string }[]; hcsSeq?: string } | null>(null);
+  const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
+  const [err, setErr] = useState<string | null>(null);
+  const [passcode, setPasscode] = useState("");
+  const p = signed?.plan;
+  const purchaseEv = events.find((e) => e.phase === "purchase" && e.data)?.data as Purchase | undefined;
+  const plan = async () => {
+    setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
+    try {
+      await postSse("/api/agent/rerange", {}, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "plan") setSigned(data as { plan: RerangePlan; mac: string });
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("planned");
+  };
+  const approve = async () => {
+    if (!signed) return;
+    setState("executing"); setErr(null);
+    try {
+      await postSse("/api/agent/rerange/execute", { ...signed, passcode }, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "result") setResult(data as typeof result);
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("done");
+  };
+  return (
+    <>
+      <PageHead title="Agent" text="Reset the range of a small Uniswap test position. The main demo position is never touched."
+        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} />
+      {tabs}
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex flex-col gap-4">
+          {!events.length && <Card><CardHead icon={Layers} title="What happens when you press plan" text="The agent reads the position, buys one answer from lprange.teraan.eth, and checks the suggested range with its own math under the same ETH shocks. It offers the trade only if the worst case gets better." /></Card>}
+          {purchaseEv && <PurchaseCard p={purchaseEv} />}
+          {p && (
+            <Card>
+              <div className="m-1 grid gap-2 md:grid-cols-2">
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Now, #{p.tokenId}</p><p className="text-[17px] font-extrabold tnum">{fmt(p.current.pa, 0)} to {fmt(p.current.pb, 0)}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{fmt(p.current.worstUsdc)}</b></p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Suggested by the seller</p><p className="text-[17px] font-extrabold tnum">{p.recommended ? `${fmt(p.recommended.priceLower, 0)} to ${fmt(p.recommended.priceUpper, 0)}` : "No answer"}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{p.worstNewUsdc !== undefined ? fmt(p.worstNewUsdc) : "unknown"}</b></p></div>
+              </div>
+              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range ready for your approval" : "The wallet keeps the current range"} text={<>Wallet check: {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
+              {p.verdict === "approve" && !result && (
+                <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+                  <label htmlFor="lp-passcode" className="sr-only">Demo passcode</label>
+                  <input id="lp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and reset"}</Button>
+                  <span className="text-[12.5px] text-ink-2">Closes the position and mints the new range with a 1% slippage floor.</span>
+                </div>
+              )}
+            </Card>
+          )}
+          {result && (
+            <Card>
+              <div className="panel m-1">
+                {result.txs.map((t, i) => (
+                  <div key={t.hash} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0"><Waves size={16} className="text-blue" aria-hidden /><span className="text-[13.5px] font-bold">{i === 0 ? "Close the old range" : "Mint the new range"}</span><span className="ml-auto text-[12.5px]"><ExtLink href={t.url}>Uniscan</ExtLink></span></div>
+                ))}
+              </div>
+              <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
+              <CardHead icon={Layers} title={`New position #${result.newTokenId}`} text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+            </Card>
+          )}
+        </div>
+        <LiveLog events={events} busy={state === "planning" || state === "executing"} />
+      </div>
+    </>
+  );
+}
+
+function RepayAgent({ tabs }: { tabs: ReactNode }) {
+  const [events, setEvents] = useState<AgentEvent[]>([]);
+  const [signed, setSigned] = useState<{ plan: RepayPlan; mac: string } | null>(null);
+  const [result, setResult] = useState<{ steps: { step: string; status: string; detail: string; url: string }[]; hcsSeq?: string } | null>(null);
+  const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
+  const [err, setErr] = useState<string | null>(null);
+  const [passcode, setPasscode] = useState("");
+  const [debt, setDebt] = useState(1);
+  const p = signed?.plan;
+  const purchaseEv = events.find((e) => e.phase === "purchase" && e.data)?.data as Purchase | undefined;
+  const plan = async () => {
+    setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
+    try {
+      await postSse("/api/agent/repay", { debtUsdc: debt }, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("planned");
+  };
+  const approve = async () => {
+    if (!signed) return;
+    setState("executing"); setErr(null);
+    try {
+      await postSse("/api/agent/repay/execute", { ...signed, passcode }, (ev, data) => {
+        if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
+        if (ev === "result") setResult(data as typeof result);
+        if (ev === "error") setErr((data as { message: string }).message);
+      });
+    } catch (e) { setErr(String(e)); }
+    setState("done");
+  };
+  return (
+    <>
+      <PageHead title="Agent" text="Get the USDC to repay a loan on Hedera, paid with HBAR so the USDC the exposure mandate watches stays put."
+        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} />
+      {tabs}
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="flex flex-col gap-4">
+          <Card>
+            <div className="panel m-1 flex items-center gap-3 p-3">
+              <Coins size={16} className="text-ink-3" aria-hidden />
+              <label htmlFor="debt" className="flex-1"><span className="block text-[13.5px] font-semibold">Debt to repay</span><span className="block text-[12.5px] text-ink-2">Used when Bonzo shows no debt for this account. Between 0.1 and 5 USDC.</span></label>
+              <div className="flex h-[38px] items-center overflow-hidden rounded-[10px] border border-line bg-card focus-within:border-blue">
+                <input id="debt" type="number" step={0.1} min={0.1} max={5} value={debt} onChange={(e) => setDebt(Number(e.target.value))} className="h-full w-20 bg-transparent px-3 text-right text-[14px] font-semibold tnum outline-none" />
+                <span className="border-l border-line-soft px-2.5 text-[12.5px] font-semibold text-ink-3">USDC</span>
+              </div>
+            </div>
+            <CardHead icon={Landmark} title="Loan on Bonzo, Hedera testnet" text="The agent reads the debt from the Bonzo lending pool. This account cannot open a loan there because Bonzo testnet refuses its deposits, so the stated amount is planned and the repay call is skipped with that reason." />
+          </Card>
+          {purchaseEv && <PurchaseCard p={purchaseEv} />}
+          {p && (
+            <Card>
+              <div className="m-1 grid gap-2 md:grid-cols-3">
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Debt, {p.debtSource === "bonzo" ? "read from Bonzo" : "stated"}</p><p className="text-[17px] font-extrabold tnum">{fmt(p.debtUsdc, 4)} USDC</p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Seller says swap at most</p><p className="text-[17px] font-extrabold tnum">{p.answer?.swap ? `${fmt(p.answer.swap.amountInMax, 4)} HBAR` : "Nothing"}</p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Wallet quote for that HBAR</p><p className="text-[17px] font-extrabold tnum">{p.walletOutUsdc !== undefined ? `${fmt(p.walletOutUsdc, 4)} USDC` : "Unknown"}</p></div>
+              </div>
+              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
+              {p.verdict === "approve" && !result && (
+                <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+                  <label htmlFor="rp-passcode" className="sr-only">Demo passcode</label>
+                  <input id="rp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and swap"}</Button>
+                </div>
+              )}
+            </Card>
+          )}
+          {result && (
+            <Card>
+              <div className="panel m-1">
+                {result.steps.map((x) => (
+                  <div key={x.step} className="flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                    <Landmark size={16} className="text-blue" aria-hidden />
+                    <span className="text-[13.5px] font-bold">{x.step === "swap" ? "SaucerSwap on Hedera" : "Bonzo repay"}</span>
+                    <Chip tone={x.status === "done" ? "blue" : "plain"}>{x.status}</Chip>
+                    <span className="text-[12.5px] text-ink-2">{x.detail}</span>
+                    <span className="ml-auto text-[12.5px]"><ExtLink href={x.url}>HashScan</ExtLink></span>
+                  </div>
+                ))}
+              </div>
+              <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
+              <CardHead icon={Coins} title="Repayment steps" text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+            </Card>
+          )}
+        </div>
+        <LiveLog events={events} busy={state === "planning" || state === "executing"} />
+      </div>
+    </>
+  );
+}
+
+type Goal = "exposure" | "lp" | "repay";
+const GOALS: { id: Goal; label: string; icon: typeof Bot }[] = [
+  { id: "exposure", label: "Limit stablecoin exposure", icon: ShieldCheck },
+  { id: "lp", label: "Reset the LP range", icon: Layers },
+  { id: "repay", label: "Prepare a loan repayment", icon: Coins },
+];
+
+export default function AgentPage() {
+  const [goal, setGoal] = useState<Goal>("exposure");
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get("goal");
+    if (g === "lp" || g === "repay") setGoal(g);
+  }, []);
+  const tabs = (
+    <div role="tablist" aria-label="Goal" className="mb-4 flex flex-wrap gap-2">
+      {GOALS.map((g) => (
+        <button key={g.id} role="tab" aria-selected={goal === g.id} onClick={() => { setGoal(g.id); window.history.replaceState(null, "", g.id === "exposure" ? "/app/agent" : `/app/agent?goal=${g.id}`); }}
+          className={`inline-flex h-[38px] items-center gap-2 rounded-[10px] border px-3 text-[13.5px] font-semibold transition-colors ${goal === g.id ? "border-blue bg-blue-soft text-blue-ink" : "border-line bg-card text-ink-2 hover:border-ink-3"}`}>
+          <g.icon size={16} aria-hidden />{g.label}
+        </button>
+      ))}
+    </div>
+  );
+  if (goal === "lp") return <LpRangeAgent tabs={tabs} />;
+  if (goal === "repay") return <RepayAgent tabs={tabs} />;
+  return <ExposureAgent tabs={tabs} />;
 }
