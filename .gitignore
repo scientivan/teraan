@@ -18,3 +18,9 @@ sellers/*.js
 Transcript/
 
 .DS_Store
+
+# misc
+*.pem
+/coverage
+npm-debug.log*
+.pnpm-debug.log*
