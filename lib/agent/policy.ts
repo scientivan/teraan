@@ -15,6 +15,12 @@ export function lpUsdcExact(lp: Snapshot["unichain"]["lp"], price: number) {
   if (price >= lp.pb) return lp.L * (sb - sa);
   return lp.L * (s - sa);
 }
+// Scope "hedera": only the Hedera balance counts toward the cap, so the Unichain wallet and the
+// LP are left out of every estimate and plan.
+export function scopeSnapshot(s: Snapshot, m: Mandate): Snapshot {
+  if (m.goal.scope !== "hedera") return s;
+  return { ...s, unichain: { ...s.unichain, walletUsdc: 0, lpUsdc: 0, lpEth: 0, lp: { ...s.unichain.lp, L: 0 } } };
+}
 export const otherUsdc = (s: Snapshot) => s.hedera.usdc + s.unichain.walletUsdc;
 export const exposureNow = (s: Snapshot) => otherUsdc(s) + s.unichain.lpUsdc;
 

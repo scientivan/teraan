@@ -1,5 +1,5 @@
 // Runs one full agent decision from the command line against a running app.
-// Usage: npx tsx scripts/agent.ts [--execute] [--path] [--slip=50] [--base=http://localhost:3000]
+// Usage: npx tsx scripts/agent.ts [--execute] [--path] [--cap=230] [--notify] [--hedera-only] [--slip=50] [--base=http://localhost:3000]
 import { writeFileSync, mkdirSync } from "node:fs";
 import "./env";
 import { decide } from "../lib/agent/decide";
@@ -11,6 +11,9 @@ const arg = (k: string) => process.argv.find((a) => a.startsWith(`--${k}`));
 async function main() {
   const m: Mandate = structuredClone(DEFAULT_MANDATE);
   if (arg("path")) m.goal.requiredScenarios = ["fixed_shock", "path_replay"];
+  const cap = arg("cap"); if (cap) m.goal.maxUnits = Number(cap.split("=")[1]);
+  if (arg("notify")) m.goal.onBreach = "notify";
+  if (arg("hedera-only")) m.goal.scope = "hedera";
   const slip = arg("slip"); if (slip) m.limits.maxSlippageBps = Number(slip.split("=")[1]);
   const base = arg("base")?.split("=")[1] ?? "http://localhost:3000";
   const d = await decide({ mandate: m, baseUrl: base, emit: (e) => console.log(`[${e.phase}] ${e.message}`) });

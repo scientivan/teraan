@@ -6,7 +6,7 @@ import { quote, swapExactTokenForHbar, hederaTxIdFromHash } from "../hedera/sauc
 import { quoteUsdcToWeth, reduceUsdcOnUniswap } from "../uniswap/unichain";
 import { demoTokenId } from "./decide";
 import { guardPlan, type GuardCheck } from "./guard";
-import { otherUsdc, round } from "./policy";
+import { otherUsdc, round, scopeSnapshot } from "./policy";
 import { takeSnapshot } from "./snapshot";
 import type { AgentEvent, Decision } from "./types";
 
@@ -18,7 +18,10 @@ const key = (name: string) => ("0x" + (process.env[name] || "").replace(/^0x/, "
 export async function execute(d: Decision, approval: { approvedRevision: number; approvedAt: string }, emitFn?: (e: AgentEvent) => void): Promise<Execution> {
   const emit = (phase: string, message: string, data?: unknown) => emitFn?.({ at: new Date().toISOString(), phase, message, data });
   const m = d.mandate, plan = d.planAfter;
-  const guard = guardPlan(plan, m, d.snapshot, approval);
+  const guard = [
+    { id: "outcome", ok: d.outcome === "act", detail: d.outcome === "act" ? "plan was offered for approval" : `decision outcome is ${d.outcome}, nothing to execute` },
+    ...guardPlan(plan, m, d.snapshot, approval),
+  ];
   const out: Execution = { decisionId: d.id, guard, steps: [] };
   emit("guard", guard.every((g) => g.ok) ? "All guardrails passed" : `Guardrail failed: ${guard.filter((g) => !g.ok).map((g) => g.id).join(", ")}`, guard);
   if (!guard.every((g) => g.ok)) return out;
@@ -45,7 +48,7 @@ export async function execute(d: Decision, approval: { approvedRevision: number;
 
   // Re-read both chains and recompute what Hedera must still do.
   await new Promise((r) => setTimeout(r, 4000));
-  const s2 = await takeSnapshot({ buyerEvm: d.snapshot.hedera.evm as Hex, uniWallet: (process.env.EVM_WALLET || "") as Hex, tokenId: demoTokenId() });
+  const s2 = scopeSnapshot(await takeSnapshot({ buyerEvm: d.snapshot.hedera.evm as Hex, uniWallet: (process.env.EVM_WALLET || "") as Hex, tokenId: demoTokenId() }), m);
   const peakLpBase = uni ? peakLp0 : d.planAfter.peakExposure - otherUsdc(d.snapshot);
   const peakLp2 = d.snapshot.unichain.lp.L > 0 ? peakLpBase * (s2.unichain.lp.L / d.snapshot.unichain.lp.L) : 0;
   const peak2 = otherUsdc(s2) + peakLp2;

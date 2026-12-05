@@ -2,10 +2,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeftRight, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
+  ArrowLeftRight, Bell, Wallet, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
   Loader2, Play, Radio, Scale, ScrollText, ShieldCheck, Stamp, Store, Waves, XCircle,
 } from "lucide-react";
-import type { AgentEvent, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
+import type { AgentEvent, Budget, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
 import type { Execution } from "@/lib/agent/execute";
 import { postSse } from "@/lib/ui/sse";
 import { saveRun, useMandate } from "@/lib/ui/store";
@@ -13,7 +13,7 @@ import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, fmt 
 
 const PHASE_ICON: Record<string, typeof Bot> = {
   snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
-  fallback: ShieldCheck, plan: FileSearch, reasoner: Brain, ai: Brain, guard: ShieldCheck, execute: ArrowLeftRight, recompute: Calculator,
+  fallback: ShieldCheck, budget: Wallet, plan: FileSearch, reasoner: Brain, ai: Brain, guard: ShieldCheck, execute: ArrowLeftRight, recompute: Calculator,
 };
 const CHECK_LABEL: Record<string, string> = {
   quote_signature: "Harness quote is signed by the attestation root",
@@ -118,8 +118,29 @@ function PurchaseCard({ p }: { p: Purchase }) {
       <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "accepted and paid" : "refused before payment"}`}
         text={p.accepted
           ? <>All {p.checks.length} checks passed, so the x402 payment settled. {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
+          : p.status === "ambiguous" ? <>The response was lost after payment was signed. The agent checked Hedera and retried once with the same signed transfer, so it cannot be paid twice.</>
           : <>A check failed, so the signed payment was never submitted. The buyer keeps its HBAR.</>} />
       {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller's answer, explained by its model">{p.explanation}</Note></div>}
+    </Card>
+  );
+}
+
+function BudgetCard({ b }: { b: Budget }) {
+  const pct = (x: number) => `${Math.min(100, (x / Math.max(b.limitHbar, 1e-9)) * 100)}%`;
+  return (
+    <Card>
+      <div className="panel m-1 p-3">
+        <div className="flex h-3 overflow-hidden rounded-full bg-line-soft" role="img" aria-label={`Paid ${b.paidHbar}, reserved ${b.reservedHbar}, left ${b.leftHbar} of ${b.limitHbar} HBAR`}>
+          <div className="h-full bg-blue transition-[width] duration-500" style={{ width: pct(b.paidHbar) }} />
+          <div className="h-full bg-ink-3 transition-[width] duration-500" style={{ width: pct(b.reservedHbar) }} />
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[["Session limit", b.limitHbar], ["Reserved", b.reservedHbar], ["Paid", b.paidHbar], ["Left", b.leftHbar]].map(([k, v]) => (
+            <div key={k as string} className="rounded-lg bg-card px-2.5 py-2"><p className="text-[12px] font-semibold text-ink-2">{k}</p><p className="text-[17px] font-extrabold tnum">{v} <span className="text-[12px] font-semibold text-ink-3">HBAR</span></p></div>
+          ))}
+        </div>
+      </div>
+      <CardHead icon={Wallet} title="Budget for expertise" text="A price is reserved before the payment is signed. It counts as paid only after settlement, and is released if the seller is refused." />
     </Card>
   );
 }
@@ -138,6 +159,8 @@ export default function AgentPage() {
   const offers = events.filter((e) => e.phase === "market" && Array.isArray(e.data)).map((e) => e.data as OfferVerdict[]);
   const purchases = events.filter((e) => e.phase === "purchase" && e.data).map((e) => e.data as Purchase);
   const d = run?.decision;
+  const budgetEvents = events.filter((e) => e.phase === "budget" && e.data);
+  const budget = budgetEvents.length ? (budgetEvents[budgetEvents.length - 1].data as Budget) : null;
 
   const start = async () => {
     setEvents([]); setRun(null); setExec(null); setErr(null); setState("deciding");
@@ -183,8 +206,10 @@ export default function AgentPage() {
           {!events.length && (
             <Card><CardHead icon={Bot} title="What happens when you press run" text="The agent reads both chains, tries to decide from public data, and pays for an expert answer only when that answer could change what it does. Payment settles only after the seller's proof checks pass." /></Card>
           )}
+          {budget && <BudgetCard b={budget} />}
           {q1 && <QuestionCard q={q1} />}
           {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
+          {d?.outcome === "notify" && <Note icon={Bell} title="Notify only">Your mandate says to tell you and not to prepare trades. The plan above is what the agent would do. Change the answer on the Mandate page to allow it.</Note>}
           {offers[0] && <Offers v={offers[0]} />}
           {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
           {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
@@ -196,7 +221,7 @@ export default function AgentPage() {
                 <PlanBox plan={d.planBefore} title="Before buying, safe on public data" />
                 <PlanBox plan={d.planAfter} title="After verified answers" />
               </div>
-              <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : "Needs a human decision"}
+              <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : d.outcome === "notify" ? "The cap is at risk, as you asked to be told" : "Needs a human decision"}
                 text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
               {d.outcome === "act" && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
@@ -222,6 +247,7 @@ export default function AgentPage() {
                   </div>
                 ))}
               </div>
+              <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
               <CardHead icon={ArrowLeftRight} title="Executed in stages" text={<>Projected peak after trades {exec.residualAfter ?? "unknown"} units. <Link className="font-semibold text-blue-ink underline" href="/app/receipts">All receipts</Link></>} />
             </Card>
           )}

@@ -14,7 +14,11 @@ export async function resolveMarket(): Promise<ResolvedListing[]> {
   return Promise.all(LISTING_LABELS.map((l) => readListing(`${l}.teraan.eth`, verifier, ENS_RESOLVER)));
 }
 
-export function chooseSeller(market: ResolvedListing[], service: "stress_test" | "exit_plan", m: Mandate, spentHbar: number, exclude: string[] = []) {
+export const VERIFY_RESERVE_SEC = 20; // time to check the proof and re-quote after an answer arrives
+
+// spentHbar includes reserved (in-flight or unresolved) payments. secondsLeft is the time left
+// before the decision deadline; offers whose ETA cannot fit are not bought.
+export function chooseSeller(market: ResolvedListing[], service: "stress_test" | "exit_plan", m: Mandate, spentHbar: number, exclude: string[] = [], secondsLeft = Infinity) {
   const verdicts: OfferVerdict[] = [];
   const passing: ResolvedListing[] = [];
   const left = m.serviceBudget.perSessionHbar - spentHbar;
@@ -27,6 +31,7 @@ export function chooseSeller(market: ResolvedListing[], service: "stress_test" |
     else if (service === "stress_test" && !m.goal.requiredScenarios.every((sc) => l.coverage.scenarios.includes(sc))) reason = `does not cover ${m.goal.requiredScenarios.filter((sc) => !l.coverage.scenarios.includes(sc)).join(", ")}`;
     else if (price > m.serviceBudget.perCallHbar) reason = `price ${price} HBAR > per-call limit ${m.serviceBudget.perCallHbar}`;
     else if (price > left + 1e-9) reason = `price ${price} HBAR > session budget left ${left.toFixed(2)}`;
+    else if (l.etaSec + VERIFY_RESERVE_SEC > secondsLeft) reason = `answer in ${l.etaSec} s plus checks would miss the deadline (${Math.max(0, Math.floor(secondsLeft))} s left)`;
     const ok = reason === "eligible";
     verdicts.push({ name: l.name, service: l.service, priceHbar: price, ok, reason });
     if (ok) passing.push(l);

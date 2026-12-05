@@ -5,8 +5,17 @@ import type { Check } from "../harness/verify";
 export type Mandate = {
   id: string;
   revision: number;
-  goal: { asset: "USDC"; maxUnits: number; horizonHours: number; stressShocksPct: number[]; requiredScenarios: ("fixed_shock" | "path_replay")[] };
-  limits: { maxSellUnits: number; maxSlippageBps: number; sizeToleranceUnits: number; allowedActions: ("uni_decrease_lp" | "uni_swap" | "saucer_swap")[]; quoteMaxAgeSec: number };
+  goal: {
+    asset: "USDC"; maxUnits: number; horizonHours: number; stressShocksPct: number[]; requiredScenarios: ("fixed_shock" | "path_replay")[];
+    // What counts toward the cap: every place the wallet found USDC, or the Hedera balance only.
+    scope?: "all" | "hedera";
+    // When the cap is at risk: prepare a plan for approval, or only tell the user.
+    onBreach?: "plan" | "notify";
+  };
+  limits: {
+    maxSellUnits: number; maxSlippageBps: number; sizeToleranceUnits: number; allowedActions: ("uni_decrease_lp" | "uni_swap" | "saucer_swap")[]; quoteMaxAgeSec: number;
+    decisionDeadlineSec?: number; // an answer that cannot arrive and be checked before this is not bought
+  };
   serviceBudget: { perCallHbar: number; perSessionHbar: number };
   approvedAt?: string;
 };
@@ -49,6 +58,8 @@ export type Purchase = {
   result?: unknown;
   explanation?: string;
   hcsSeq?: string;
+  status?: "settled" | "refused" | "ambiguous";
+  paymentTxId?: string;
 };
 
 export type OfferVerdict = { name: string; service: string; priceHbar: number; ok: boolean; reason: string };
@@ -74,12 +85,15 @@ export type Decision = {
   purchases: Purchase[];
   planAfter: Plan;
   feesPaidHbar: number;
-  outcome: "hold" | "act" | "escalate";
+  outcome: "hold" | "act" | "escalate" | "notify";
+  budget?: Budget;
   narrative: string;
   reasonerAgreed: boolean;
   mode: "ai" | "policy";
   aiSteps: { step: string; source: "ai" | "policy"; overridden: boolean; note: string; model?: string }[];
   hcs: { kind: string; seq: string }[];
 };
+
+export type Budget = { limitHbar: number; reservedHbar: number; paidHbar: number; leftHbar: number };
 
 export type AgentEvent = { at: string; phase: string; message: string; data?: unknown };
