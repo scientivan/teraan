@@ -1,0 +1,85 @@
+# Phala Cloud TEE: Real TDX Quotes for the Teraan Session
+
+This replaces the software-signed session quote of `docs/MOCK_TEE.md` with a hardware quote from an Intel TDX confidential VM (CVM) on Phala Cloud, while keeping the mock as a fallback. Status on 2026-12-06: **code ready and tested against the local dstack simulator; not yet deployed**, because the Phala CLI on this machine is not logged in.
+
+## What Was Built
+
+| File | Purpose |
+|---|---|
+| `tee/phala/server.cjs` | Attestation service. `POST /quote {reportData}` returns the raw TDX quote and event log from the dstack guest agent; `GET /info` returns `tcb_info.app_compose`; `GET /health`. Zero npm dependencies. |
+| `tee/phala/make-compose.mjs` | Writes `docker-compose.yml` with `server.cjs` inlined into a public `node:22-alpine` image pinned by digest. No image build or registry push needed, and the service code is covered by the compose-hash. |
+| `tee/phala/docker-compose.yml` | Generated. Mounts `/var/run/dstack.sock`, exposes port 8080. |
+| `tee/phala/verify-quote.ts` | Offline verifier: Intel DCAP chain and TCB status (`@phala/dcap-qvl`), report_data match, RTMR3 event-log replay, compose-hash link to `app_compose` and to the local compose file. Optional cross-check with Phala's public verify API. |
+| `tee/phala/harness.diff` | Proposed, **not applied**, change to `lib/harness` (shown below). |
+| `tee/phala/package.json` | Local deps: `@phala/dcap-qvl@0.7.3`, `phala@1.2.9` CLI with a dependency fix (see Notes). |
+
+The service calls the same RPC the official `@phala/dstack-sdk` uses (`DstackClient.getQuote` sends `POST /GetQuote {"report_data": hex}` over `/var/run/dstack.sock`). It calls it directly so the code fits inside the compose file.
+
+## Evidence So Far
+
+Local run against `phala simulator start` (dstack simulator 0.5.3), report_data `sha256("teraan-test")`:
+
+| Check | Result | Meaning |
+|---|---|---|
+| `dcap` | fail: "ISV enclave report signature is invalid" | Expected. The simulator patches report_data into a recorded quote, so Intel's signature breaks. Shows the verifier rejects a forged quote. |
+| `report_data` | pass | Service passes report_data through correctly. |
+| `rtmr3` | pass | Event-log replay and the runtime event digest formula match the quote. |
+| `compose_hash` | fail | Expected with the simulator; its `/info` app_compose is not the one it hashed. |
+| Phala verify API | `verified: false` | Phala's server agrees the simulator quote is not genuine. |
+
+Not yet verified: the **positive** DCAP path. The genuine sample quote shipped with the simulator fails with "No matching TCB level found" because its platform is older than Intel's current TCB data. A pass needs a quote from a live CVM.
+
+## Deploy (User Runs These)
+
+Cost: `tdx.small` (1 vCPU, 2 GB) is **$0.058/hour** from the public `GET https://cloud-api.phala.com/api/v1/instance-types`. $5 covers about 86 hours, ignoring any disk or network charges (not checked). Stop the CVM after the demo.
+
+```bash
+cd tee/phala && npm i                        # once
+npx phala login                              # device flow in the browser; no key typed in chat
+npx phala deploy -n teraan-attest -c docker-compose.yml -t tdx.small --wait
+npx phala cvms get teraan-attest            # note app_id and the 8080 endpoint
+```
+
+The URL has the form `https://<app_id>-8080.<gateway-name>.phala.network`. Then verify with a fresh random challenge:
+
+```bash
+npx tsx verify-quote.ts --url https://<app_id>-8080.<gateway>.phala.network --compose docker-compose.yml --phala-api
+```
+
+`ok: true` with `dcap` status `UpToDate` (or `OutOfDate` with advisories, which still means a genuine chain) is the evidence to show. No secrets are sent to Phala: the compose file has no environment variables.
+
+To use it from the app, set `TEE_MODE=phala`, `PHALA_ATTEST_URL=<url>` and optionally `PHALA_COMPOSE_HASH=<compose-hash from the verifier>` (public values), apply the diff, and add `@phala/dcap-qvl` to the root `package.json`.
+
+## What Is and Is Not Proven
+
+With this service deployed and the diff applied:
+
+- **Proven:** a genuine Intel TDX CVM, whose RTMR3 commits to exactly this compose file, produced a quote over `sha256(sessionPubKey || buyerNonce)`. The buyer's fresh nonce rules out replay of an old quote.
+- **Not proven:** that the session key lives in the TEE. The service quotes any report_data it is sent, so the Vercel server (which still derives the session key from `MOCK_SEAL_KEY`) can obtain a quote for a key it holds. Seller methods, buyer inputs and the QuickJS sandbox **still run on Vercel**, and the Vercel operator can still read them. The hardware quote attests the attestation service, not the harness.
+- **Not checked:** MRTD and RTMR0 to RTMR2 against a published dstack OS image, and the KMS. Use `dstack-verifier` or Phala trust-center for those.
+- **Downgrade risk:** the proposed fallback silently drops to mock-only if the CVM is down. A buyer that expects a TEE should treat a missing `tdx_quote` check as a failure.
+
+Honest pitch wording: "The session quote is now signed by Intel TDX hardware on Phala Cloud; the harness itself moving into the CVM is the next step."
+
+## Full Harness in the CVM (Next Step)
+
+1. Package the harness (`lib/harness/*`, sealed methods, QuickJS, Gemini client) as a container and deploy it in the CVM instead of `server.cjs`.
+2. Derive the session X25519 key and the seal key inside the CVM with dstack `getKey`, so no operator holds `MOCK_SEAL_KEY`. Re-seal seller methods to the CVM-derived key.
+3. The CVM quotes `sha256(sessionPubKey || buyerNonce)` for its own key; the buyer encrypts input to that key. Vercel only relays ciphertext.
+4. Pin the measurement to the compose-hash (RTMR3) instead of `scripts/measure.ts`, and pin images by digest.
+5. Secrets the harness would need inside the CVM (as Phala encrypted env): `GEMINI_API_KEY`, `GEMINI_MODELS`, and the wallet key that calls the x402 facilitator if settlement moves too. That is a user decision.
+
+## Proposed `lib/harness` Change
+
+Typechecked in a scratch copy (`tsc --noEmit` clean) and dry-run applied with `patch -p1 --dry-run`. Apply with `patch -p1 < tee/phala/harness.diff`. Summary:
+
+- `attest.ts`: optional `tdx` field on `MockQuote`. When `TEE_MODE=phala`, `issueQuote` fetches `POST {PHALA_ATTEST_URL}/quote` with the same report_data; on failure it logs and returns the mock quote only. The mock signature does not cover `tdx`; `tdx` is verified on its own.
+- `verify.ts`: new check `tdx_quote`, added only when `quote.tdx` is present. A forged or mismatched quote blocks settlement.
+- `tdx.ts` (new): DCAP verify via `@phala/dcap-qvl`, report_data match, RTMR3 replay, optional `PHALA_COMPOSE_HASH` pin.
+
+Side effects: each `verifyEvidence` call with a TDX quote fetches collateral from Phala PCCS (network, roughly 1 to 3 s, not measured). The UI must render a ninth check id `tdx_quote`.
+
+## Notes
+
+- `npx -y phala` fails on this machine with `ERR_PACKAGE_PATH_NOT_EXPORTED` because `phala@1.2.9` resolves `@noble/curves`/`@noble/hashes` 2.x but imports 1.x paths. `tee/phala/package.json` pins them via `overrides`, so use `npx phala` from inside `tee/phala`.
+- Sources: docs.phala.com pages "Get Attestation", "Verify Your Application", "Deploy Your First CVM" (read with `phala docs read`), `@phala/dstack-sdk@0.6.0` source, `@phala/dcap-qvl@0.7.3` README and types.

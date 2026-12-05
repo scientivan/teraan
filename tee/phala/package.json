@@ -1,0 +1,23 @@
+{
+  "name": "teraan-phala-tee",
+  "private": true,
+  "description": "Phala Cloud (Intel TDX / dstack) attestation service and offline quote verifier for Teraan",
+  "scripts": {
+    "compose": "node make-compose.mjs",
+    "verify": "tsx verify-quote.ts",
+    "phala": "phala"
+  },
+  "dependencies": {
+    "@phala/dcap-qvl": "0.7.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "phala": "1.2.9"
+  },
+  "overrides": {
+    "phala": {
+      "@noble/curves": "1.9.7",
+      "@noble/hashes": "1.8.0"
+    }
+  }
+}
