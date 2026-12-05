@@ -10,25 +10,25 @@
   "verifierRolesTx": "0xe339b67724fdd7d73f18caf2e21d250d2857a6dc5b8806036919273b9a82e285",
   "listings": {
     "stress-a.teraan.eth": {
-      "listingTx": "0x0780015e46ba88542aa8e58ba64b6ce74f59a25760458a761dd95b45210ee707",
-      "verifierTx": "0x4faa3290950dffe452a79b48693a3f3c0af7dd370735a5c0bcd68a8a2862458b"
+      "listingTx": "0x62d7c2c5991b60ccef1ceb23b9840f1fd3ba2e8a1a82ba2613798f56d1f497c9",
+      "verifierTx": "0xc6ae61f79a1fd90f8fc6298e94531c113befb84fa66643a2d0896722eba335df"
     },
     "stress-b.teraan.eth": {
-      "listingTx": "0xbe4f8d8e93d47522b6eb2f0b21791312beaec7241ee035322665fcadd412a0e2",
-      "verifierTx": "0x781873180844915550f3741ca8ef60bfa9306d94f17ab17368d10799fb959dbc"
+      "listingTx": "0xa5bebef8ee652909fe3add15440733309f5a21a9746a1bf42d75e3862306a726",
+      "verifierTx": "0x853a2820ad209ec68854e86fa157911a753cb749bac20dbe909e71b0deddd6bd"
     },
     "exit.teraan.eth": {
-      "listingTx": "0xf93aaef2e8f000d2a56c0ea2aa4aa37d8238cb36075c0bb34011c379c813add0",
-      "verifierTx": "0xc2509b734c9f1908253db9f4912fcb9d85c93abe3cc24175eadd01c9211f1d12"
+      "listingTx": "0x8236567e3e5607c37b3709463adfbb963fb94e75c75842c04706e99a09574b51",
+      "verifierTx": "0x2f812cd9417dcf2353def943c82033ce9d9d77d672ec15db15b9048f3b7d0940"
     },
     "lprange.teraan.eth": {
-      "listingTx": "0x5f7df15b22fec48c13b013d4436c26cf00109eef4a128b8004c6979699d3dbe7",
-      "verifierTx": "0xda06b96ee6e663785b2873891986964089f9ee947d24584529b1f751dbb3c048"
+      "listingTx": "0x38c577970a66e37fe4b6b57b494a69df3651994aa6f9fa49a6bcee0b3e6e9cda",
+      "verifierTx": "0x390c6997cced4818275a5dfce4c7dd06f1821b0e6da095bb5fc20a1e1f83e081"
     },
     "repay.teraan.eth": {
-      "listingTx": "0x843dd84f29b9a50e475a6121ce463aee595f10f58808cf7a39b9d4b40a32b155",
-      "verifierTx": "0x09d3cfe9684575958c3a36c6bcb9cd8933a0f2a9251e84cfc674d3b6509fc84c"
+      "listingTx": "0xda3db42b212813a0414be6afde532538d4dbdbb13f31c37e6b734c041089b0ec",
+      "verifierTx": "0xecf69c0e53257e966078dbf79eb91726a0f88d9f9c3ad4a6e72deb3ad4686734"
     }
   },
-  "negativeTestTx": "0xa65f1913fa3ecdbe4157756cf8c03ea79e7f47df9b2d8d53df24b0a42be58d40"
+  "negativeTestTx": "0xa8e464affa5ad13777921ff43ab889cc287f9a39d682ea995710dca389d25bd0"
 }

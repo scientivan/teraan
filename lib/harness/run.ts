@@ -5,7 +5,8 @@ import sealed from "./sealed.generated.json";
 import { decryptFrom, deriveKey, encryptTo, open, sessionKeypair, sha256Hex, toHex, type Box } from "./crypto";
 import { issueModelReceipt, issueQuote, type MockQuote, type ModelReceipt } from "./attest";
 import { runInSandbox } from "./sandbox";
-import { generateWithModel } from "../llm/gemini";
+import { generateFromAllowed, generateWithModel } from "../llm/gemini";
+import { parseModels } from "../llm/models";
 
 type SealedEntry = { methodHash: string; nonce: string; ciphertext: string };
 const SEALED = sealed as Record<string, SealedEntry>;
@@ -28,7 +29,7 @@ export type HarnessOutput = {
 
 export async function runSealed(params: {
   listing: string; // e.g. "stress-a"
-  promisedModel: string; // model published on ENS
+  promisedModel: string; // models published on ENS, ordered and comma separated
   sessionId: string;
   buyerPubKey: string;
   encryptedInput: Box;
@@ -43,9 +44,11 @@ export async function runSealed(params: {
   const executedMethodHash = sha256Hex(source);
 
   const method = await runInSandbox(source, input);
-  const model = params.modelOverride || params.promisedModel;
-  const llm = await generateWithModel(model, method.explainPrompt);
-  const receipt = await issueModelReceipt(model, llm.modelVersion, method.explainPrompt, llm.text);
+  // The seller may fall back between the models it promised. A staged dishonest seller uses one it did not.
+  const llm = params.modelOverride
+    ? await generateWithModel(params.modelOverride, method.explainPrompt)
+    : await generateFromAllowed(parseModels(params.promisedModel), method.explainPrompt);
+  const receipt = await issueModelReceipt(llm.requestedModel, llm.modelVersion, method.explainPrompt, llm.text);
 
   const plain = { result: method.result, explanation: llm.text.trim() };
   const sealedOutput = encryptTo(params.buyerPubKey, priv, plain);

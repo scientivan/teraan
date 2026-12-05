@@ -14,31 +14,31 @@ type Draft = Omit<Listing, "endpoint" | "status" | "proof" | "context"> & { summ
 const drafts: Draft[] = [
   {
     name: "stress-a.teraan.eth", service: "stress_test", version: "1.0.0", methodHash: "pending",
-    model: "gemini-3.1-flash-lite", price: "0.3 HBAR", payTo: SELLER_A, etaSec: 20,
+    model: "gemini-3.1-flash-lite,gemini-3.5-flash-lite", price: "0.3 HBAR", payTo: SELLER_A, etaSec: 20,
     coverage: { chains: ["hedera-testnet", "unichain-sepolia"], assets: ["USDC"], scenarios: ["fixed_shock"] },
     summary: "Stablecoin exposure across a Hedera balance and a Uniswap v3 LP position under fixed price shocks.",
   },
   {
     name: "stress-b.teraan.eth", service: "stress_test", version: "1.0.0", methodHash: "pending",
-    model: "gemini-3.6-flash", price: "0.6 HBAR", payTo: SELLER_B, etaSec: 40,
+    model: "gemini-3.6-flash,gemini-3.5-flash-lite", price: "0.6 HBAR", payTo: SELLER_B, etaSec: 40,
     coverage: { chains: ["hedera-testnet", "unichain-sepolia"], assets: ["USDC"], scenarios: ["fixed_shock", "path_replay"] },
     summary: "Same output format as stress-a, computed by replaying price paths so LP range exits mid-path are captured.",
   },
   {
     name: "exit.teraan.eth", service: "exit_plan", version: "1.0.0", methodHash: "pending",
-    model: "gemini-3.6-flash", price: "0.5 HBAR", payTo: SELLER_A, etaSec: 30,
+    model: "gemini-3.6-flash,gemini-3.1-flash-lite", price: "0.5 HBAR", payTo: SELLER_A, etaSec: 30,
     coverage: { chains: ["hedera-testnet", "unichain-sepolia"], assets: ["USDC"], scenarios: ["multi_size_quotes"] },
     summary: "Splits a reduction target between SaucerSwap and Uniswap using quotes at several sizes, with minimum outputs.",
   },
   {
     name: "lprange.teraan.eth", service: "lp_range", version: "1.0.0", methodHash: "pending",
-    model: "gemini-3.5-flash-lite", price: "0.4 HBAR", payTo: SELLER_B, etaSec: 30,
+    model: "gemini-3.5-flash-lite,gemini-3.6-flash", price: "0.4 HBAR", payTo: SELLER_B, etaSec: 30,
     coverage: { chains: ["unichain-sepolia"], assets: ["USDC", "WETH"], scenarios: ["pool_state"] },
     summary: "Compares candidate Uniswap v3 ranges from current pool state.",
   },
   {
     name: "repay.teraan.eth", service: "debt_repay", version: "1.0.0", methodHash: "pending",
-    model: "gemini-3.5-flash-lite", price: "0.4 HBAR", payTo: SELLER_A, etaSec: 30,
+    model: "gemini-3.5-flash-lite,gemini-3.1-flash-lite", price: "0.4 HBAR", payTo: SELLER_A, etaSec: 30,
     coverage: { chains: ["unichain-sepolia"], assets: ["USDC"], scenarios: ["swap_plan"] },
     summary: "Plans a Uniswap swap to obtain the repayment asset for a lending position (preview).",
   },

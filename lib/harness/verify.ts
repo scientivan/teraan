@@ -1,3 +1,4 @@
+import { parseModels } from "../llm/models";
 // Checks that gate settlement. The harness runs them before calling /settle, and the buyer runs
 // them again on what it receives. Any failure means: do not use the result, do not pay.
 import { HARNESS_MEASUREMENT, MOCK_ATTEST_ROOT, quoteSigner, receiptSigner, reportDataFor, type MockQuote, type ModelReceipt } from "./attest";
@@ -17,7 +18,7 @@ export async function verifyEvidence(e: {
     { id: "report_data", ok: e.quote.buyerNonce === e.buyerNonce && e.quote.reportData === reportDataFor(e.quote.sessionPubKey, e.buyerNonce), detail: "session key bound to buyer nonce" },
     { id: "method_hash", ok: e.executedMethodHash === e.ens.methodHash, detail: `ran ${e.executedMethodHash.slice(0, 18)}…, ENS ${e.ens.methodHash.slice(0, 18)}…` },
     { id: "model_receipt_signature", ok: rSigner.toLowerCase() === MOCK_ATTEST_ROOT.toLowerCase(), detail: `signed by ${rSigner}` },
-    { id: "model_version", ok: e.receipt.modelVersion === e.ens.model, detail: `answered by ${e.receipt.modelVersion}, ENS promises ${e.ens.model}` },
+    { id: "model_version", ok: parseModels(e.ens.model).includes(e.receipt.modelVersion), detail: `answered by ${e.receipt.modelVersion}, ENS allows ${parseModels(e.ens.model).join(" or ")}` },
     { id: "ens_status", ok: e.ens.status === "active", detail: `ENS status ${e.ens.status}` },
     { id: "ens_proof", ok: e.ens.proofValid, detail: e.ens.proofValid ? "verifier signature matches records" : "verifier signature missing or stale" },
   ];
