@@ -68,3 +68,26 @@
 | 6 Des 02:54 | `eval-generate` | 60 episode dibuat; manifest test dibekukan (`9593eb4`) | Data sintetis, bukan histori pasar | `eval/test-manifest.json` |
 | 6 Des 02:56 | `eval-dev` | Dua perbaikan dari 20 episode dev: lewati pembelian exit bila pengurangan melebihi batas jual; ukur kelebihan jual terhadap minimum stres mandat, bukan jalur yang terealisasi | Definisi metrik diubah setelah melihat dev, sebelum test dijalankan | `6da3b5f` |
 | 6 Des 02:57 | `eval-6da3b5f` | Test dijalankan sekali, hasil di tabel atas | Teraan tidak lebih murah dari pembelian tetap | `eval/results/6da3b5f.json` |
+
+## Eval v2: Harga ETH Nyata dan Mode Gemini
+
+**[Fakta]** v2 mengganti jalur harga sintetis dengan candle ETH-USD per jam dari Coinbase (1 Des 2025 sampai 1 Des 2026, `eval/data/eth-usd-1h.json`). Posisi, mandat, dan kuotasi tetap dibangkitkan dengan seed yang sama seperti v1. Episode dev diambil dari paruh pertama tahun, episode test dari paruh kedua. Manifest test v2 (sha256 `e7a08a42…88ba6184`) di-commit `4a22142` sebelum kebijakan mana pun dijalankan. Mode baru **Teraan + Gemini** memakai `lib/agent/proposer.ts`: Gemini mengusulkan pembelian dan rencana, kode wallet menolaknya bila melanggar mandat.
+
+| Metrik, 40 episode test | Mandiri | Pembelian tetap | Teraan (aturan) | Teraan + Gemini |
+|---|---|---|---|---|
+| Melampaui batas | 4 | 2 | 2 | 2 |
+| Dikembalikan ke pengguna | 18 | 5 | 5 | 5 |
+| Jual melebihi minimum mandat, unit | 1094,93 | 0 | 0 | 0 |
+| Jawaban tanpa skenario wajib | 0 | 12 | 0 | 0 |
+| Fee jasa, HBAR (pembelian) | 0 (0) | 12 (40) | 16,8 (42) | 16,3 (41) |
+| Biaya total, unit | 3,67 | 22,81 | 30,49 | 29,69 |
+
+**[Fakta]** Sumber: `eval/results/v2-5b17ee2-test.json`, dijalankan sekali. Gemini menolak membeli exit plan pada 31 dari 33 pertanyaan dengan alasan kedua kemungkinan menghasilkan rencana yang sama. Lima "override" seluruhnya adalah episode tanpa rencana yang memenuhi mandat (dikembalikan ke pengguna), bukan usulan Gemini yang ditolak. Gemini dan mode aturan memilih rencana yang sama di 39 episode. Di v2-38, Gemini melewatkan exit plan dan mencapai batas yang sama dengan biaya 0,75 unit, sementara mode aturan 1,55 unit.
+
+**[Fakta]** Di v2-42, kedua mode Teraan tidak membeli apa pun karena puncak publik 246,76 sudah di bawah batas 261. Ini satu-satunya kasus "data publik cukup" di set test.
+
+**[Inferensi]** Dengan harga nyata, pergerakan 24 jam terbesar hanya 8,89%, jauh di bawah skenario stres ±20%. Karena itu pelanggaran semua mode lebih sedikit dibanding v1. Manfaat Gemini atas aturan masih kecil (hemat 0,5 HBAR di satu episode). Klaim yang bisa dipertahankan: Gemini mengambil keputusan sendiri tanpa sekali pun melanggar mandat, dan menghindari pembelian yang tidak mengubah tindakan.
+
+| Tanggal/WIB | ID uji atau run | Hasil aktual | Ketidakpastian atau kegagalan | Bukti |
+|---|---|---|---|---|
+| 6 Des 03:55 | `eval-v2-test` | Tabel di atas | Rate limit Gemini terjadi 8 kali dan semuanya tertangani oleh pergantian model. Jawaban Gemini tidak deterministik, jadi run ulang bisa sedikit berbeda | `eval/results/v2-5b17ee2-test.json` |

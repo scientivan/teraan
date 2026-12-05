@@ -20,7 +20,7 @@
   "quoteLadder": [
     {
       "in": 1,
-      "out": 3.4307312109259e-05
+      "out": 0.000034307312109259
     },
     {
       "in": 10,
@@ -47,5 +47,30 @@
       ],
       "note": "first run removed 10% liquidity (decrease+collect tx) then hit RPC lag on the swap; this run did the swap only"
     }
-  ]
+  ],
+  "rerange": {
+    "testTokenId": "418395",
+    "mintTx": "0xe47806c1421352110143a09c1b3dba05e5cf209d2978159d95f7446f72a3a815",
+    "currentTokenId": "418396",
+    "runs": [
+      {
+        "at": "2026-12-05T20:54:29.710Z",
+        "from": "418395",
+        "to": "418396",
+        "widthPct": 3,
+        "worstBefore": 20.97,
+        "worstAfter": 20.93,
+        "settlement": "0.0.7162784@1796503977.476430417",
+        "hcs": [
+          "26",
+          "27"
+        ],
+        "txs": [
+          "0xfeb351b5a71402b05e08d0e4696013ff7c176a5f97b514cf66edad7f702c3e9c",
+          "0x92141055f16828a866589ffb1bcf16d7dc6b5bde1dc3a806233c23cbfc7d24e7"
+        ],
+        "note": "mint resumed from the close tx after an RPC lag error"
+      }
+    ]
+  }
 }

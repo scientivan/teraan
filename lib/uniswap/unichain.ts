@@ -139,3 +139,59 @@ export async function reduceUsdcOnUniswap(key: Hex, tokenId: bigint, fraction: n
 }
 
 export { ensureAllowance };
+
+// LP range reset: close `tokenId` fully (decrease all liquidity + collect in one multicall), then
+// mint a new position over [priceLower, priceUpper] USDC per WETH with what came out. Ticks snap to
+// the 0.3% pool's spacing of 60. Returns the new token ID (read from the Transfer log) and tx hashes.
+const collectEvent = parseAbi(["event Collect(uint256 indexed tokenId, address recipient, uint256 amount0, uint256 amount1)"]);
+
+// Amounts collected, read from the Collect event in the close receipt (not from balances, which a
+// lagging RPC node may not have caught up on; seen: "Requested resource not found").
+async function collectedIn(closeTx: Hex, tokenId: bigint) {
+  const { parseEventLogs } = await import("viem");
+  const r = await uniPublic().waitForTransactionReceipt({ hash: closeTx });
+  const ev = parseEventLogs({ abi: collectEvent, logs: r.logs }).find((e) => e.args.tokenId === tokenId);
+  if (!ev) throw new Error(`no Collect event for ${tokenId} in ${closeTx}`);
+  return { usdc: ev.args.amount0, weth: ev.args.amount1 };
+}
+
+export async function rerangePosition(key: Hex, tokenId: bigint, priceLower: number, priceUpper: number, slippageBps = 100, resumeCloseTx?: Hex) {
+  const w = uniWallet(key), c = uniPublic(), me = w.account.address;
+  const { encodeFunctionData } = await import("viem");
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+  const txs: Hex[] = [];
+  let close = resumeCloseTx;
+  if (!close) {
+  const pos = await withLagRetry(() => c.readContract({ address: U.positionManager as Hex, abi: npmAbi, functionName: "positions", args: [tokenId] }));
+  const calls = [
+    ...(pos[7] > 0n ? [encodeFunctionData({ abi: npmAbi, functionName: "decreaseLiquidity", args: [{ tokenId, liquidity: pos[7], amount0Min: 0n, amount1Min: 0n, deadline }] })] : []),
+    encodeFunctionData({ abi: npmAbi, functionName: "collect", args: [{ tokenId, recipient: me, amount0Max: maxUint128, amount1Max: maxUint128 }] }),
+  ];
+  close = await w.writeContract({ address: U.positionManager as Hex, abi: npmAbi, functionName: "multicall", args: [calls], gas: 500_000n });
+  const closeR = await c.waitForTransactionReceipt({ hash: close });
+  if (closeR.status !== "success") throw new Error(`close reverted ${close}`);
+  }
+  txs.push(close);
+  const { usdc, weth } = await collectedIn(close, tokenId);
+  void me;
+  // token0 = USDC: a higher USDC-per-WETH price is a LOWER tick.
+  const tickLower = Math.floor(usdcPerEthToTick(priceUpper) / 60) * 60;
+  const tickUpper = Math.ceil(usdcPerEthToTick(priceLower) / 60) * 60;
+  for (const [t, amt] of [[U.usdc, usdc], [U.weth, weth]] as const) {
+    const a = await ensureAllowance(key, t as Hex, U.positionManager as Hex, amt);
+    if (a) txs.push(a);
+  }
+  const keep = BigInt(10_000 - slippageBps);
+  const params = { token0: U.usdc as Hex, token1: U.weth as Hex, fee: FEE, tickLower, tickUpper,
+    amount0Desired: usdc, amount1Desired: weth, amount0Min: 0n, amount1Min: 0n, recipient: me, deadline };
+  const sim = await withLagRetry(() => c.simulateContract({ account: w.account, address: U.positionManager as Hex, abi: npmAbi, functionName: "mint", args: [params] }));
+  // Minimums from the simulation: the real mint must use at least (1 - slippage) of what was simulated.
+  const [, , a0, a1] = sim.result;
+  const mint = await withLagRetry(() => w.writeContract({ address: U.positionManager as Hex, abi: npmAbi, functionName: "mint", args: [{ ...params, amount0Min: (a0 * keep) / 10_000n, amount1Min: (a1 * keep) / 10_000n }], gas: 600_000n }));
+  const mintR = await c.waitForTransactionReceipt({ hash: mint });
+  if (mintR.status !== "success") throw new Error(`mint reverted ${mint}`);
+  txs.push(mint);
+  const transfer = mintR.logs.find((l) => l.address.toLowerCase() === U.positionManager.toLowerCase() && l.topics[0]?.startsWith("0xddf252ad"));
+  const newTokenId = BigInt(transfer!.topics[3]!);
+  return { oldTokenId: tokenId, newTokenId, tickLower, tickUpper, collected: { usdc: Number(usdc) / 1e6, weth: Number(weth) / 1e18 }, used: { usdc: Number(a0) / 1e6, weth: Number(a1) / 1e18 }, txs };
+}

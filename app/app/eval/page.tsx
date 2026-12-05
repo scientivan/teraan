@@ -1,21 +1,22 @@
 import { AlertTriangle, Ban, Coins, FlaskConical, Hash, ShieldCheck, Store, TrendingDown } from "lucide-react";
-import results from "@/eval/results/latest.json";
-import manifest from "@/eval/test-manifest.json";
+import results from "@/eval/results/v2-5b17ee2-test.json";
+import manifest from "@/eval/test-manifest-v2.json";
 import { Card, CardHead, Chip, Note, PageHead, Row } from "@/components/ui";
 
 type M = { episodes: number; violations: number; escalations: number; oversoldUnits: number; undersoldUnits: number; answerMissedRequiredScenario: number; totalCostUnits: number; feesHbar: number; purchases: number };
 const MODES = [
   { key: "standalone", title: "Public data only", text: "Never buys. Plans for the worst case it can estimate from public data." },
   { key: "fixed_purchase", title: "Always buy one seller", text: "Buys the cheapest stress test every time, whatever the mandate asks." },
-  { key: "teraan", title: "Teraan", text: "Buys only when the answer could change the plan, from the cheapest verified seller that covers the mandate." },
+  { key: "teraan", title: "Teraan rules only", text: "Buys when its formula says the answer could change the plan, from the cheapest verified seller that covers the mandate." },
+  { key: "teraan_ai", title: "Teraan with Gemini", text: "Gemini decides whether to buy, from whom, and which plan to take. Wallet code checks every proposal against the mandate." },
 ] as const;
 
 export default function Eval() {
   const test = (results.summary as Record<string, Record<string, M>>).test;
   return (
     <>
-      <PageHead title="Evaluation" text="Three buying policies replayed on the same 40 frozen test episodes. Synthetic paths, calibrated to the testnet quotes." />
-      <div className="grid gap-4 xl:grid-cols-3">
+      <PageHead title="Evaluation" text="Four buying policies replayed on the same 40 frozen test episodes. Real hourly ETH prices from June to November 2026, with generated positions and mandates." />
+      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {MODES.map((m) => {
           const x = test[m.key];
           return (
@@ -27,14 +28,14 @@ export default function Eval() {
                 <Row icon={Store} label="Answers missing a required test" value={`${x.answerMissedRequiredScenario}`} />
                 <Row icon={Coins} label="Fees paid for answers" value={`${x.feesHbar} HBAR, ${x.purchases} buys`} />
               </div>
-              <CardHead icon={m.key === "teraan" ? ShieldCheck : FlaskConical} title={m.title} text={m.text} right={m.key === "teraan" ? <Chip tone="blue">This product</Chip> : undefined} />
+              <CardHead icon={m.key === "teraan_ai" ? ShieldCheck : FlaskConical} title={m.title} text={m.text} right={m.key === "teraan_ai" ? <Chip tone="blue">This product</Chip> : undefined} />
             </Card>
           );
         })}
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Note icon={ShieldCheck} title="Buying answers cut breaches from 11 to 4.">Public data alone overestimates the risk, so it often asks for a cut larger than the sell limit and hands the decision back. With a verified stress answer the agent cut only what the mandate needed.</Note>
-        <Note icon={AlertTriangle} title="Teraan matched the fixed buyer and paid more." tone="amber">Both reached the same plans. Teraan spent 4.8 HBAR more because it bought the path test when the mandate required one, which the fixed buyer skipped in 12 episodes. In this set the public estimate always left the plan open, so Teraan never skipped a purchase.</Note>
+        <Note icon={ShieldCheck} title="Buying answers halved breaches and cut needless hand-backs.">Public data alone breached the cap in 4 of 40 episodes and handed 18 back to you, because its risk estimate is too loose to act on. With a verified stress answer the agent breached in 2 and handed back 5, selling only what the mandate needed.</Note>
+        <Note icon={AlertTriangle} title="Gemini skipped one purchase that changed nothing." tone="amber">In 31 of 33 exit plan questions Gemini declined to buy because both outcomes led to the same plan. That saved 0.5 HBAR once. Overall it still paid 4.3 HBAR more than always buying one seller, because the mandate sometimes required the dearer path test.</Note>
       </div>
       <div className="mt-4">
         <Card>
@@ -42,7 +43,7 @@ export default function Eval() {
             <Row icon={Hash} label="Frozen test manifest" value={<span className="font-mono text-[12.5px]">{manifest.sha256.slice(0, 16)}…</span>} />
             <Row icon={FlaskConical} label="Run at commit" value={results.commit} />
           </div>
-          <CardHead title="How the run was kept honest" text="Episodes were generated from fixed seeds and the test list was committed before any policy ran on it. Policy fixes were made on the 20 dev episodes only. Seller answers come from the real sealed seller code in the same sandbox." />
+          <CardHead title="How the run was kept honest" text="Price paths are real ETH-USD hourly closes from Coinbase. Dev episodes use the first half of the year and test episodes the second half. The test list was committed before any policy ran on it, and seller answers come from the real sealed seller code." />
         </Card>
       </div>
     </>
