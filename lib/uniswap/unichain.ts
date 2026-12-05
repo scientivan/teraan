@@ -117,7 +117,8 @@ export async function reduceUsdcOnUniswap(key: Hex, tokenId: bigint, fraction: n
       encodeFunctionData({ abi: npmAbi, functionName: "decreaseLiquidity", args: [{ tokenId, liquidity: liq, amount0Min: 0n, amount1Min: 0n, deadline }] }),
       encodeFunctionData({ abi: npmAbi, functionName: "collect", args: [{ tokenId, recipient: me, amount0Max: maxUint128, amount1Max: maxUint128 }] }),
     ];
-    const h = await w.writeContract({ address: U.positionManager as Hex, abi: npmAbi, functionName: "multicall", args: [calls] });
+    // Explicit gas: estimates from a lagging RPC node can be far too low (seen: OutOfGas on swap).
+    const h = await w.writeContract({ address: U.positionManager as Hex, abi: npmAbi, functionName: "multicall", args: [calls], gas: 500_000n });
     await c.waitForTransactionReceipt({ hash: h });
     txs.push(h);
   }
@@ -128,6 +129,7 @@ export async function reduceUsdcOnUniswap(key: Hex, tokenId: bigint, fraction: n
     const h = await withLagRetry(() => w.writeContract({
       address: SWAP_ROUTER02, abi: routerAbi, functionName: "exactInputSingle",
       args: [{ tokenIn: U.usdc as Hex, tokenOut: U.weth as Hex, fee: FEE, recipient: me, amountIn, amountOutMinimum: BigInt(Math.floor(minWethOut * 1e18)), sqrtPriceLimitX96: 0n }],
+      gas: 400_000n,
     }));
     const r = await c.waitForTransactionReceipt({ hash: h });
     if (r.status !== "success") throw new Error(`uniswap swap reverted ${h}`);
