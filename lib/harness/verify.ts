@@ -1,0 +1,25 @@
+// Checks that gate settlement. The harness runs them before calling /settle, and the buyer runs
+// them again on what it receives. Any failure means: do not use the result, do not pay.
+import { HARNESS_MEASUREMENT, MOCK_ATTEST_ROOT, quoteSigner, receiptSigner, reportDataFor, type MockQuote, type ModelReceipt } from "./attest";
+
+export type CheckId = "quote_signature" | "measurement" | "report_data" | "method_hash" | "model_receipt_signature" | "model_version" | "ens_status" | "ens_proof";
+export type Check = { id: CheckId; ok: boolean; detail: string };
+
+export async function verifyEvidence(e: {
+  quote: MockQuote; buyerNonce: string; executedMethodHash: string; receipt: ModelReceipt;
+  ens: { methodHash: string; model: string; status: string; proofValid: boolean };
+}): Promise<{ ok: boolean; checks: Check[] }> {
+  const qSigner = await quoteSigner(e.quote).catch(() => "0x");
+  const rSigner = await receiptSigner(e.receipt).catch(() => "0x");
+  const checks: Check[] = [
+    { id: "quote_signature", ok: qSigner.toLowerCase() === MOCK_ATTEST_ROOT.toLowerCase(), detail: `signed by ${qSigner} (mock root ${MOCK_ATTEST_ROOT})` },
+    { id: "measurement", ok: e.quote.measurement === HARNESS_MEASUREMENT, detail: `harness ${e.quote.measurement.slice(0, 18)}…` },
+    { id: "report_data", ok: e.quote.buyerNonce === e.buyerNonce && e.quote.reportData === reportDataFor(e.quote.sessionPubKey, e.buyerNonce), detail: "session key bound to buyer nonce" },
+    { id: "method_hash", ok: e.executedMethodHash === e.ens.methodHash, detail: `ran ${e.executedMethodHash.slice(0, 18)}…, ENS ${e.ens.methodHash.slice(0, 18)}…` },
+    { id: "model_receipt_signature", ok: rSigner.toLowerCase() === MOCK_ATTEST_ROOT.toLowerCase(), detail: `signed by ${rSigner}` },
+    { id: "model_version", ok: e.receipt.modelVersion === e.ens.model, detail: `answered by ${e.receipt.modelVersion}, ENS promises ${e.ens.model}` },
+    { id: "ens_status", ok: e.ens.status === "active", detail: `ENS status ${e.ens.status}` },
+    { id: "ens_proof", ok: e.ens.proofValid, detail: e.ens.proofValid ? "verifier signature matches records" : "verifier signature missing or stale" },
+  ];
+  return { ok: checks.every((c) => c.ok), checks };
+}
