@@ -8,7 +8,11 @@ import { ExactHederaScheme } from "@x402/hedera/exact/client";
 
 export function buyerX402(accountId: string, privateKeyHex: string) {
   const signer = createClientHederaSigner(accountId, PrivateKey.fromStringECDSA(privateKeyHex.replace(/^0x/, "")), { network: "hedera:testnet" });
-  return new x402Client().register("hedera:testnet", new ExactHederaScheme(signer));
+  // HBAR is not a "default asset" in x402 spend controls, so allow it explicitly with a hard cap of
+  // 2 HBAR per payment. This cap is the buyer's last line of defence against an inflated price.
+  return new x402Client()
+    .register("hedera:testnet", new ExactHederaScheme(signer))
+    .setSpendControls({ allowedAssets: [{ network: "hedera:testnet", asset: "0.0.0", maxAmountPerPayment: "200000000" }] });
 }
 
 export async function pay(client: x402Client, required: PaymentRequired): Promise<PaymentPayload> {

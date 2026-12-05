@@ -48,12 +48,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ nam
 
   if (!evidence.ok) {
     // Refuse: no settlement, no output. The buyer keeps its money.
-    return Response.json({ settled: false, listing: listingRef, quote, evidence, receipt: output.receipt }, { status: 409 });
+    return Response.json({ settled: false, listing: listingRef, quote, evidence, receipt: output.receipt, executedMethodHash: output.executedMethodHash }, { status: 409 });
   }
   const settlement = await settle(payment, req);
   if (!settlement.success) return Response.json({ settled: false, error: "settlement failed", reason: settlement.errorReason, evidence }, { status: 502 });
   return Response.json(
-    { settled: true, listing: listingRef, quote, evidence, receipt: output.receipt, sealedOutput: output.sealedOutput, outputSha256: output.outputSha256, settlement },
+    { settled: true, listing: listingRef, quote, evidence, receipt: output.receipt, executedMethodHash: output.executedMethodHash, sealedOutput: output.sealedOutput, outputSha256: output.outputSha256, settlement },
     { headers: { "PAYMENT-RESPONSE": encodeHeader(settlement) } },
   );
 }
