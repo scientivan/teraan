@@ -28,6 +28,9 @@ export type MockQuote = {
   issuedAt: string;
   signature: Hex;
   tdx?: TdxEvidence;
+  // CVM mode: address of the signing key derived inside the CVM. It is part of report_data, so
+  // the TDX quote binds this key to the attested code. Absent for the software mock.
+  signer?: string;
 };
 
 export type ModelReceipt = {
@@ -38,6 +41,14 @@ export type ModelReceipt = {
   responseSha256: string;
   signature: Hex;
 };
+
+// Inside the CVM, tee/harness/server.ts registers a function that asks the local dstack socket
+// for a TDX quote, and sets MOCK_ATTEST_ROOT_KEY to a key derived inside the TEE.
+type LocalQuoter = (reportData: string) => Promise<TdxEvidence>;
+let localQuoter: LocalQuoter | null = null;
+let localMeasurement: string | null = null;
+export function useCvmAttestation(q: LocalQuoter, composeHash: string) { localQuoter = q; localMeasurement = "0x" + composeHash.replace(/^0x/, ""); }
+export const inCvm = () => localQuoter !== null;
 
 function root() {
   const key = process.env.MOCK_ATTEST_ROOT_KEY;
@@ -50,7 +61,8 @@ const quoteBody = (q: Omit<MockQuote, "signature" | "tdx">) =>
 const receiptBody = (r: Omit<ModelReceipt, "signature">) =>
   JSON.stringify([r.kind, r.requestedModel, r.modelVersion, r.requestSha256, r.responseSha256]);
 
-export const reportDataFor = (sessionPubKey: string, buyerNonce: string) => sha256Hex(sessionPubKey + buyerNonce);
+export const reportDataFor = (sessionPubKey: string, buyerNonce: string, signer?: string) =>
+  sha256Hex(sessionPubKey + buyerNonce + (signer ? signer.toLowerCase() : ""));
 
 // TEE_MODE=phala: also ask the Phala CVM for a real TDX quote over the same report_data.
 // Falls back to mock-only if the service is down, so the demo keeps working (the buyer then
@@ -73,6 +85,16 @@ async function phalaQuote(reportData: string): Promise<TdxEvidence | undefined> 
 }
 
 export async function issueQuote(sessionId: string, sessionPubKey: string, buyerNonce: string): Promise<MockQuote> {
+  if (localQuoter) {
+    // CVM mode: measurement is the attested compose-hash, and the signer key is bound in report_data.
+    const signer = root().address;
+    const body: Omit<MockQuote, "signature" | "tdx"> = {
+      kind: "teraan-mock-tee-quote/v1", measurement: localMeasurement!, sessionId, sessionPubKey, buyerNonce,
+      reportData: reportDataFor(sessionPubKey, buyerNonce, signer), issuedAt: new Date().toISOString(),
+    };
+    const tdx = await localQuoter(body.reportData);
+    return { ...body, signature: await root().signMessage({ message: quoteBody(body) }), tdx, signer };
+  }
   const body: Omit<MockQuote, "signature" | "tdx"> = {
     kind: "teraan-mock-tee-quote/v1", measurement: HARNESS_MEASUREMENT, sessionId, sessionPubKey, buyerNonce,
     reportData: reportDataFor(sessionPubKey, buyerNonce), issuedAt: new Date().toISOString(),
@@ -90,7 +112,7 @@ export async function issueModelReceipt(requestedModel: string, modelVersion: st
 }
 
 export async function quoteSigner(q: MockQuote) {
-  const { signature, tdx: _tdx, ...body } = q;
+  const { signature, tdx: _tdx, signer: _signer, ...body } = q;
   return recoverMessageAddress({ message: quoteBody(body), signature });
 }
 export async function receiptSigner(r: ModelReceipt) {

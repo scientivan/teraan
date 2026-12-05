@@ -2,12 +2,12 @@
 // method hash, and model they enforce are the ones the buyer can see on-chain.
 import type { Hex } from "viem";
 import { readListing, type ResolvedListing } from "../ens/read";
-import { sealedNames } from "../harness/run";
 
 export const ENS_RESOLVER = "0x294167d434Fd980d9520C974b274C1bf83bF9485" as Hex;
 
+export const LISTING_NAMES = ["stress-a", "stress-b", "exit", "lprange", "repay"];
 export function isListing(label: string) {
-  return sealedNames().includes(label);
+  return LISTING_NAMES.includes(label);
 }
 
 export async function listingFor(label: string): Promise<ResolvedListing> {
