@@ -131,6 +131,7 @@ export default function AgentPage() {
   const [exec, setExec] = useState<Execution | null>(null);
   const [state, setState] = useState<"idle" | "deciding" | "decided" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
+  const [passcode, setPasscode] = useState("");
 
   const q1 = events.find((e) => e.phase === "public_plan")?.data as Question | undefined;
   const aiSteps = events.filter((e) => e.phase === "ai" && e.data).map((e) => e.data as AiStep);
@@ -153,7 +154,7 @@ export default function AgentPage() {
     if (!run) return;
     setState("executing"); setErr(null);
     try {
-      await postSse("/api/agent/execute", { ...run, approvedRevision: mandate.revision }, (ev, data) => {
+      await postSse("/api/agent/execute", { ...run, approvedRevision: mandate.revision, passcode }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "execution") { setExec(data as Execution); saveRun({ ...run, execution: data as Execution, savedAt: new Date().toISOString() }); }
         if (ev === "error") setErr((data as { message: string }).message);
@@ -199,8 +200,11 @@ export default function AgentPage() {
                 text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
               {d.outcome === "act" && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+                  <label htmlFor="passcode" className="sr-only">Demo passcode</label>
+                  <input id="passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
+                    className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
                   <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "decided"}>{state === "executing" ? "Executing" : exec ? "Executed" : "Approve and execute"}</Button>
-                  <span className="text-[12.5px] text-ink-2">Uniswap runs first. Then the agent re-reads both chains and sizes the SaucerSwap trade again.</span>
+                  <span className="text-[12.5px] text-ink-2">Trades move testnet funds, so the public demo asks for a passcode. Uniswap runs first. Then the agent re-reads both chains and sizes the SaucerSwap trade again.</span>
                 </div>
               )}
             </Card>
