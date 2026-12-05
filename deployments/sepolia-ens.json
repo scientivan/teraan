@@ -30,5 +30,41 @@
       "verifierTx": "0xecf69c0e53257e966078dbf79eb91726a0f88d9f9c3ad4a6e72deb3ad4686734"
     }
   },
-  "negativeTestTx": "0xa8e464affa5ad13777921ff43ab889cc287f9a39d682ea995710dca389d25bd0"
+  "negativeTestTx": "0xa8e464affa5ad13777921ff43ab889cc287f9a39d682ea995710dca389d25bd0",
+  "permissionTest": {
+    "ranAt": "2026-12-05T21:35:30.894Z",
+    "listing": "stress-a.teraan.eth",
+    "steps": [
+      {
+        "step": "1. verifier revokes stress-a",
+        "tx": "0x140897b4e2dc5b3aeea4d95ed4989ba67adeb4d72ef8924344f59e444079d217",
+        "chosen": "stress-b.teraan.eth",
+        "stressA": "ENS status revoked"
+      },
+      {
+        "step": "2. verifier restores stress-a",
+        "tx": "0xbdf03d2837d8714ffa246edf620974e97ae68dbaab31bc4d5f1364421b2ec852",
+        "chosen": "stress-a.teraan.eth",
+        "stressA": "chosen: cheapest eligible offer"
+      },
+      {
+        "step": "3. seller changes stress-a endpoint, proof not renewed",
+        "tx": "0x62a26b93af14d14ad93e0b9d61e91e3adb46fcccaf39b121d20c11aee6c4bd30",
+        "chosen": "stress-b.teraan.eth",
+        "stressA": "verifier proof missing or stale"
+      },
+      {
+        "step": "4. verifier signs the new endpoint",
+        "tx": "0xe1b5e5113928d073c093d2e449935b737653da8ee4f8ac1288d7a31f0310adbf",
+        "chosen": "stress-a.teraan.eth",
+        "stressA": "chosen: cheapest eligible offer"
+      },
+      {
+        "step": "5. original endpoint restored (seller tx 0xfaa9f377c88a7edd206325456ab6fef1e7f64b28e190f6fbce7382376bfa3fd8)",
+        "tx": "0x231886347683d710774866f978b7c931e71d5a4cc2bd23255e7a551a142a825b",
+        "chosen": "stress-a.teraan.eth",
+        "stressA": "chosen: cheapest eligible offer"
+      }
+    ]
+  }
 }
