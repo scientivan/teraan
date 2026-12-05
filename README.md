@@ -28,7 +28,7 @@
 |---|---|---|
 | **Hedera Smartest DeFi Agent** | — | Keputusan agent, aksi DeFi Hedera dan receipt, settlement x402, bukti penolakan, serta log HCS. [Catatan Hedera](HEDERA.md) |
 | **ENSv2** | — | Nama Sepolia yang resolve dari data aktual, versi jasa, hasil perubahan status, dan tautan live demo. [Ketentuan dan catatan bukti ENS](ENS.md) |
-| **Uniswap Build with Uniswap** | — | Lokasi file dan baris kode atau kontrak yang membaca posisi, memperoleh quote, menyusun atau mengeksekusi aksi, dan memakai hasilnya. [Feedback](FEEDBACK.md) |
+| **Uniswap Build with Uniswap** | Posisi LP v3 #418394 di Unichain Sepolia dibaca lewat `positions()` + `slot0()` (`lib/uniswap/unichain.ts` `readPosition`), quote bertingkat lewat QuoterV2 (`quoteUsdcToWeth`), dan aksi remove liquidity + swap dengan minimum hasil (`reduceUsdcOnUniswap`). [mint](https://sepolia.uniscan.xyz/tx/0x8e0bb69be342702f99899194ec9d094b5347fc8400955838bfd09d482f47135c) · [swap](https://sepolia.uniscan.xyz/tx/0x02b20afc5930deb4575cd981c025664e0f1c89f60e6da5fe45a160fc4d1664a4) | Lokasi file dan baris kode atau kontrak yang membaca posisi, memperoleh quote, menyusun atau mengeksekusi aksi, dan memakai hasilnya. [Feedback](FEEDBACK.md) |
 
 ## Dokumen Pengerjaan dan Submission
 
