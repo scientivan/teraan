@@ -13,7 +13,7 @@ import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, fmt 
 
 const PHASE_ICON: Record<string, typeof Bot> = {
   snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
-  fallback: ShieldCheck, plan: FileSearch, reasoner: Brain, guard: ShieldCheck, execute: ArrowLeftRight, recompute: Calculator,
+  fallback: ShieldCheck, plan: FileSearch, reasoner: Brain, ai: Brain, guard: ShieldCheck, execute: ArrowLeftRight, recompute: Calculator,
 };
 const CHECK_LABEL: Record<string, string> = {
   quote_signature: "Harness quote is signed by the attestation root",
@@ -37,6 +37,25 @@ function PlanBox({ plan, title }: { plan: Plan; title: string }) {
       ))}
       {!plan.feasible && plan.reason && <p className="mt-1 text-[12.5px] text-red">{plan.reason.split(";")[0]}</p>}
     </div>
+  );
+}
+
+type AiStep = { step: string; source: "ai" | "policy"; overridden: boolean; note: string; model?: string };
+function AiCard({ steps }: { steps: AiStep[] }) {
+  const label = (x: string) => x === "buy_stress_test" ? "Buy a stress test?" : x === "buy_exit_plan" ? "Buy an exit plan?" : "Which plan?";
+  return (
+    <Card>
+      <div className="panel m-1">
+        {steps.map((a, i) => (
+          <div key={i} className="anim-row flex items-start gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+            <Brain size={16} className="mt-0.5 shrink-0 text-blue" aria-hidden />
+            <span className="flex-1"><span className="block text-[13.5px] font-bold">{label(a.step)}</span><span className="block text-[12.5px] text-ink-2">{a.note}</span></span>
+            {a.overridden ? <Chip tone="amber" icon={ShieldCheck}>Policy overrode</Chip> : <Chip tone="blue" icon={BadgeCheck}>Passed wallet checks</Chip>}
+          </div>
+        ))}
+      </div>
+      <CardHead icon={Brain} title="Gemini proposes, the wallet checks" text="The model decides whether to buy, from whom, and which plan to take. Wallet code recomputes every number and overrides anything outside the mandate." />
+    </Card>
   );
 }
 
@@ -113,6 +132,7 @@ export default function AgentPage() {
   const [err, setErr] = useState<string | null>(null);
 
   const q1 = events.find((e) => e.phase === "public_plan")?.data as Question | undefined;
+  const aiSteps = events.filter((e) => e.phase === "ai" && e.data).map((e) => e.data as AiStep);
   const offers = events.filter((e) => e.phase === "market" && Array.isArray(e.data)).map((e) => e.data as OfferVerdict[]);
   const purchases = events.filter((e) => e.phase === "purchase" && e.data).map((e) => e.data as Purchase);
   const d = run?.decision;
@@ -162,6 +182,7 @@ export default function AgentPage() {
             <Card><CardHead icon={Bot} title="What happens when you press run" text="The agent reads both chains, tries to decide from public data, and pays for an expert answer only when that answer could change what it does. Payment settles only after the seller's proof checks pass." /></Card>
           )}
           {q1 && <QuestionCard q={q1} />}
+          {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
           {offers[0] && <Offers v={offers[0]} />}
           {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
           {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}

@@ -8,6 +8,7 @@ import type { ResolvedListing } from "../ens/read";
 import { chooseSeller, hbarOf, resolveMarket } from "./market";
 import { bestPlan, buildPlan, exitInput, exitQuestion, round, stressInput, stressQuestion, unitsToReduce } from "./policy";
 import { explain } from "./reasoner";
+import { acceptBuy, acceptPlan, proposeBuy, proposePlan } from "./proposer";
 import { takeSnapshot } from "./snapshot";
 import type { AgentEvent, Decision, Mandate, OfferVerdict, Plan, Purchase, Question, Snapshot } from "./types";
 
@@ -16,6 +17,7 @@ export type DecideOptions = {
   baseUrl?: string; // rewrite seller endpoints (local dev); production uses the ENS endpoint as-is
   emit?: (e: AgentEvent) => void;
   seed?: number;
+  mode?: "ai" | "policy"; // ai: Gemini proposes, code gates. policy: deterministic only. Default AGENT_MODE or ai.
 };
 
 type StressResult = { peakTotal: number; unitsToReduce: number; scenarios: { lpUsdc: number; total: number }[] };
@@ -56,6 +58,23 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   let peakLp = Math.max(0, peak - (s.hedera.usdc + s.unichain.walletUsdc));
   let stressKnown = false;
   let policyChoice: string | null = null;
+  const mode = opts.mode ?? (process.env.AGENT_MODE === "policy" ? "policy" : "ai");
+  const aiSteps: Decision["aiSteps"] = [];
+  const gateNote = (step: string, g: { source: "ai" | "policy"; overridden: boolean; note: string }, model?: string) => {
+    aiSteps.push({ step, source: g.source, overridden: g.overridden, note: g.note, model });
+    emit("ai", g.note, { step, ...g, model });
+  };
+  // Who picks the listing for a question: the AI (gated) or the policy.
+  const pick = async (q: Question, service: "stress_test" | "exit_plan", exclude: string[] = []) => {
+    if (!market.length) market = await resolveMarket();
+    const { chosen, verdicts } = chooseSeller(market, service, m, spent, exclude);
+    offers.push(verdicts);
+    if (mode === "policy") return { listing: q.material ? chosen : null, verdicts, policyChosen: chosen };
+    const prop = await proposeBuy({ question: q, mandate: m, offers: verdicts, spentHbar: spent });
+    const g = acceptBuy(prop, verdicts, { material: q.material, chosen: chosen?.name ?? null });
+    gateNote(`buy_${service}`, g, prop.model);
+    return { listing: g.value ? market.find((l) => l.name === g.value) ?? null : null, verdicts, policyChosen: chosen };
+  };
 
   const buy = async (listing: ResolvedListing, input: unknown): Promise<Purchase> => {
     if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
@@ -75,29 +94,24 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   };
 
   // ---- question 1: stress test ----
-  if (!q1.material) {
-    emit("decide_buy", `No purchase: ${q1.why}. Public data is enough.`);
-  } else {
-    emit("decide_buy", `Worth asking: ${q1.why}. Question: ${q1.text}`);
-    market = await resolveMarket();
-    const tried: string[] = [];
-    for (let attempt = 0; attempt < 2 && !stressKnown; attempt++) {
-      const { chosen, verdicts } = chooseSeller(market, "stress_test", m, spent, tried);
-      offers.push(verdicts);
-      emit("market", chosen ? `Chose ${chosen.name} (${chosen.price})` : "No eligible stress-test offer", verdicts);
-      if (!chosen) break;
-      policyChoice ??= chosen.name;
-      tried.push(chosen.name);
-      const p = await buy(chosen, stressInput(s, m, opts.seed ?? 7));
-      if (p.accepted) {
-        const res = p.result as StressResult;
-        peak = res.peakTotal;
-        peakLp = Math.max(...res.scenarios.map((x) => x.lpUsdc));
-        stressKnown = true;
-      }
+  emit("decide_buy", q1.material ? `Policy view: worth asking (${q1.why}). Question: ${q1.text}` : `Policy view: ${q1.why}. Public data is enough.`);
+  const tried: string[] = [];
+  for (let attempt = 0; attempt < 2 && !stressKnown; attempt++) {
+    // First attempt: the AI decides (gated). A retry after a refused seller follows the policy.
+    const r = attempt === 0 ? await pick(q1, "stress_test") : await (async () => { const c = chooseSeller(market, "stress_test", m, spent, tried); offers.push(c.verdicts); return { listing: c.chosen, verdicts: c.verdicts, policyChosen: c.chosen }; })();
+    if (!r.listing) { emit("market", attempt === 0 ? "No stress test bought" : "No other eligible stress-test offer", r.verdicts); break; }
+    emit("market", `Chose ${r.listing.name} (${r.listing.price})`, r.verdicts);
+    policyChoice ??= r.listing.name;
+    tried.push(r.listing.name);
+    const p = await buy(r.listing, stressInput(s, m, opts.seed ?? 7));
+    if (p.accepted) {
+      const res = p.result as StressResult;
+      peak = res.peakTotal;
+      peakLp = Math.max(...res.scenarios.map((x) => x.lpUsdc));
+      stressKnown = true;
     }
-    if (!stressKnown) emit("fallback", `No verified stress test. Using the conservative public bound of ${round(peak)} units.`);
   }
+  if (!stressKnown) emit("fallback", `No verified stress test. Using the conservative public bound of ${round(peak)} units.`);
 
   let plan: Plan = bestPlan(s, m, peak, peakLp).best;
 
@@ -105,14 +119,10 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   if (unitsToReduce(peak, m) > 0) {
     const q2 = exitQuestion(s, m, peak, peakLp);
     questions.push(q2);
-    if (!q2.material) {
-      emit("decide_buy", `No exit-plan purchase: ${q2.why}.`);
-    } else {
-      emit("decide_buy", `Worth asking: ${q2.why}. Question: ${q2.text}`);
-      if (!market.length) market = await resolveMarket();
-      const { chosen, verdicts } = chooseSeller(market, "exit_plan", m, spent);
-      offers.push(verdicts);
-      emit("market", chosen ? `Chose ${chosen.name} (${chosen.price})` : "No eligible exit-plan offer", verdicts);
+    emit("decide_buy", q2.material ? `Policy view: worth asking (${q2.why}). Question: ${q2.text}` : `Policy view: no exit-plan purchase needed (${q2.why}).`);
+    {
+      const { listing: chosen, verdicts } = await pick(q2, "exit_plan");
+      emit("market", chosen ? `Chose ${chosen.name} (${chosen.price})` : "No exit plan bought", verdicts);
       if (chosen) {
         policyChoice ??= chosen.name;
         const p = await buy(chosen, exitInput(s, m, unitsToReduce(peak, m), peakLp));
@@ -131,11 +141,22 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
     }
   }
 
+  if (mode === "ai" && unitsToReduce(peak, m) > 0) {
+    const { best, candidates } = bestPlan(s, m, peak, peakLp);
+    if (plan.label.startsWith("seller split")) candidates.push(plan);
+    const policyBest = plan.feasible && plan.estCostUnits <= best.estCostUnits ? plan : best;
+    const prop = await proposePlan({ candidates, mandate: m, peak });
+    const g = acceptPlan(prop, s, m, peak, peakLp, policyBest, candidates);
+    gateNote("plan", g, prop.model);
+    plan = g.value;
+  }
+
   const outcome: Decision["outcome"] = !plan.feasible ? "escalate" : plan.steps.length ? "act" : "hold";
   emit("plan", `Final plan: ${plan.label} (peak ${plan.peakExposure}, after ${plan.residualExposure}, est. cost ${plan.estCostUnits} units)`, plan);
 
   const summary = {
     limit: m.goal.maxUnits, publicBounds: q1.bounds, planBefore: planBefore.label,
+    aiDecisions: aiSteps.map((a) => `${a.step}: ${a.note}`),
     questions: questions.map((q) => ({ kind: q.kind, material: q.material, why: q.why, bought: purchases.some((p) => p.service === (q.kind === "stress_test" ? "stress_test" : "exit_plan")) })),
     purchases: purchases.map((p) => ({ listing: p.listing, accepted: p.accepted, priceHbar: p.priceHbar, failed: p.checks.filter((c) => !c.ok).map((c) => c.id) })),
     planAfter: { label: plan.label, peak: plan.peakExposure, residual: plan.residualExposure, steps: plan.steps.map((x) => `${x.chain} ${x.reduceUnits} units`) },
@@ -148,6 +169,6 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
 
   return {
     id, mandate: m, snapshot: s, planBefore, questions, offers, purchases, planAfter: plan,
-    feesPaidHbar: round(spent, 2), outcome, narrative: why.narrative, reasonerAgreed: why.agreed, hcs,
+    feesPaidHbar: round(spent, 2), outcome, narrative: why.narrative, reasonerAgreed: why.agreed, hcs, mode, aiSteps,
   };
 }

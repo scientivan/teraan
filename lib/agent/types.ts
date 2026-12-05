@@ -77,6 +77,8 @@ export type Decision = {
   outcome: "hold" | "act" | "escalate";
   narrative: string;
   reasonerAgreed: boolean;
+  mode: "ai" | "policy";
+  aiSteps: { step: string; source: "ai" | "policy"; overridden: boolean; note: string; model?: string }[];
   hcs: { kind: string; seq: string }[];
 };
 
