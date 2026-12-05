@@ -1,0 +1,83 @@
+// Shared agent types. Units: 1 USDC = 1 exposure unit on both chains (testnet tokens differ by
+// issuer; see HEDERA.md). Prices in USDC per WETH. Fees in HBAR.
+import type { Check } from "../harness/verify";
+
+export type Mandate = {
+  id: string;
+  revision: number;
+  goal: { asset: "USDC"; maxUnits: number; horizonHours: number; stressShocksPct: number[]; requiredScenarios: ("fixed_shock" | "path_replay")[] };
+  limits: { maxSellUnits: number; maxSlippageBps: number; sizeToleranceUnits: number; allowedActions: ("uni_decrease_lp" | "uni_swap" | "saucer_swap")[]; quoteMaxAgeSec: number };
+  serviceBudget: { perCallHbar: number; perSessionHbar: number };
+  approvedAt?: string;
+};
+
+export type Ladder = { in: number; out: number }[];
+
+export type Snapshot = {
+  id: string;
+  takenAt: string;
+  hedera: { account: string; evm: string; usdc: number; hbar: number; usdcToHbar: Ladder; hbarPerUsdc: number };
+  unichain: {
+    block: string; tokenId: string; walletUsdc: number;
+    lp: { L: number; pa: number; pb: number; p: number }; lpUsdc: number; lpEth: number;
+    usdcToWeth: Ladder;
+  };
+};
+
+export type Step =
+  | { chain: "unichain"; action: "remove_lp_and_swap"; reduceUnits: number; fraction: number; swapUsdc: number; minOutWeth: number }
+  | { chain: "hedera"; action: "swap_usdc_hbar"; reduceUnits: number; amountUsdc: number; minOutHbar: number };
+
+export type Plan = {
+  label: string;
+  steps: Step[];
+  peakExposure: number;
+  residualExposure: number;
+  estCostUnits: number;
+  feasible: boolean;
+  reason?: string;
+};
+
+export type Purchase = {
+  listing: string;
+  service: string;
+  priceHbar: number;
+  accepted: boolean;
+  refusedBy: string;
+  checks: Check[];
+  settlementTx?: string;
+  result?: unknown;
+  explanation?: string;
+  hcsSeq?: string;
+};
+
+export type OfferVerdict = { name: string; service: string; priceHbar: number; ok: boolean; reason: string };
+
+export type Question = {
+  kind: "stress_test" | "exit_plan";
+  text: string;
+  unknown: string;
+  bounds: { lo: number; hi: number; source: string };
+  planIfLo: Plan;
+  planIfHi: Plan;
+  material: boolean;
+  why: string;
+};
+
+export type Decision = {
+  id: string;
+  mandate: Mandate;
+  snapshot: Snapshot;
+  planBefore: Plan;
+  questions: Question[];
+  offers: OfferVerdict[][];
+  purchases: Purchase[];
+  planAfter: Plan;
+  feesPaidHbar: number;
+  outcome: "hold" | "act" | "escalate";
+  narrative: string;
+  reasonerAgreed: boolean;
+  hcs: { kind: string; seq: string }[];
+};
+
+export type AgentEvent = { at: string; phase: string; message: string; data?: unknown };
