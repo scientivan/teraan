@@ -1,0 +1,51 @@
+{
+  "wrapTx": "0x310a3f9d0b97430eb50b2b7f3f99884548b6dfacf421e300dace57def7ee049d",
+  "buyUsdcTx": "0x96f265e37d7992d0e612f11a969b02d097213b78133c516108b81d269df3cc09",
+  "tokenId": "418394",
+  "mintTx": "0x8e0bb69be342702f99899194ec9d094b5347fc8400955838bfd09d482f47135c",
+  "position": {
+    "lp": {
+      "L": 19.15353147534,
+      "pa": 26001.106082018276,
+      "pb": 32076.65732377512,
+      "p": 29058.864486231385
+    },
+    "amounts": {
+      "eth": 0.00541595441121958,
+      "usdc": 176.55770099702346
+    },
+    "tickLower": 172560,
+    "tickUpper": 174660
+  },
+  "quoteLadder": [
+    {
+      "in": 1,
+      "out": 3.4307312109259e-05
+    },
+    {
+      "in": 10,
+      "out": 0.000342861214714134
+    },
+    {
+      "in": 50,
+      "out": 0.001709612835472419
+    },
+    {
+      "in": 100,
+      "out": 0.003407564602756326
+    }
+  ],
+  "reduceRuns": [
+    {
+      "at": "2026-12-05T19:30:30.732Z",
+      "fraction": 0,
+      "swapUsdc": 5,
+      "minOut": 0.00016977321865975086,
+      "txs": [
+        "0x69d4ccafdef07a23f846978ce3ed62a49831e3da540d9da7a75983df23f0bc1b",
+        "0x02b20afc5930deb4575cd981c025664e0f1c89f60e6da5fe45a160fc4d1664a4"
+      ],
+      "note": "first run removed 10% liquidity (decrease+collect tx) then hit RPC lag on the swap; this run did the swap only"
+    }
+  ]
+}
