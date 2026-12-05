@@ -1,0 +1,20 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets
+.env
+.env*.local
+
+# seller methods are sealed; only encrypted versions are published
+sellers/*.js
+!sellers/*.enc
+
+# third-party workshop transcripts (not our work)
+Transcript/
+
+.DS_Store
