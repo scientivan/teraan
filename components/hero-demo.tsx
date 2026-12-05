@@ -61,7 +61,7 @@ export function HeroDemo() {
       </div>
       <div className="px-3 pb-2 pt-3">
         <p className="text-[16px] font-bold">{failed && done ? "The seller swapped its model. Payment never moved." : done ? "Every check passed. Payment settled on Hedera." : "Payment waits while the proof is checked."}</p>
-        <p className="mt-0.5 text-[13.5px] text-ink-2">Replays a real testnet purchase. The proof key is a mock TEE today.</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-2"><span className="rounded-full border border-line px-2 py-0.5 text-[12px] font-bold text-ink">Illustration</span>An animated replay of a real testnet purchase, not a live run.</p>
       </div>
     </div>
   );

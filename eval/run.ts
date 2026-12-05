@@ -128,10 +128,29 @@ async function decideTeraanAi(s: Snapshot, m: Mandate, seed: number): Promise<Ou
   return { mode: "teraan_ai", plan, feesHbar: fees, bought, ai };
 }
 
-async function decideFixed(s: Snapshot, m: Mandate, seed: number): Promise<Outcome> {
-  const r = await seller("stress-a", stressInput(s, m, seed)) as { peakTotal: number; scenarios: { lpUsdc: number }[] };
+// The fixed seller was picked on the dev split only (see `pick-fixed` below and docs/EVALUATION.md).
+async function decideFixed(s: Snapshot, m: Mandate, seed: number, label = "stress-a"): Promise<Outcome> {
+  const r = await seller(label, stressInput(s, m, seed)) as { peakTotal: number; scenarios: { lpUsdc: number }[] };
   const plan = bestPlan(s, m, r.peakTotal, Math.max(...r.scenarios.map((x) => x.lpUsdc))).best;
-  return { mode: "fixed_purchase", plan, feesHbar: 0.3, bought: ["stress-a.teraan.eth"] };
+  const price = Number(CATALOG.find((c) => c.name === `${label}.teraan.eth`)!.price.replace(" HBAR", ""));
+  return { mode: "fixed_purchase", plan, feesHbar: price, bought: [`${label}.teraan.eth`] };
+}
+
+// Dev split only: score the fixed-purchase mode with each stress seller to justify the lock.
+async function pickFixed() {
+  const episodes = (JSON.parse(readFileSync("eval/episodes-v2.json", "utf8")) as Episode[]).filter((e) => e.split === "dev");
+  const out: Record<string, Record<string, number>> = {};
+  for (const label of ["stress-a", "stress-b"]) {
+    const xs = [];
+    for (const e of episodes) xs.push(score(e, snapshotOf(e), await decideFixed(snapshotOf(e), mandateOf(e), e.seed, label)));
+    out[label] = {
+      episodes: xs.length, violations: xs.filter((x) => x.violation).length, escalations: xs.filter((x) => x.escalated).length,
+      oversoldUnits: round(xs.reduce((a, x) => a + x.oversold, 0)), missedRequiredScenario: xs.filter((x) => !x.coveredRequired).length,
+      totalCostUnits: round(xs.reduce((a, x) => a + x.totalCostUnits, 0)),
+    };
+  }
+  writeFileSync("eval/results/v2-pick-fixed-dev.json", JSON.stringify({ split: "dev", ranAt: new Date().toISOString(), commit: execSync("git rev-parse --short HEAD").toString().trim(), sellers: out }, null, 1) + "\n");
+  console.log(JSON.stringify(out, null, 1));
 }
 
 function decideStandalone(s: Snapshot, m: Mandate): Outcome {
@@ -165,6 +184,7 @@ function score(e: Episode, s: Snapshot, o: Outcome) {
 }
 
 async function main() {
+  if (process.argv[2] === "pick-fixed") return pickFixed();
   const version = process.argv[2] === "v2" ? "v2" : "v1";
   const which = (process.argv[3] ?? "all") as "dev" | "test" | "all";
   const episodes = (JSON.parse(readFileSync(version === "v2" ? "eval/episodes-v2.json" : "eval/episodes.json", "utf8")) as Episode[]).filter((e) => which === "all" || e.split === which);

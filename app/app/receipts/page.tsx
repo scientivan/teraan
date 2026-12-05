@@ -10,7 +10,7 @@ export default function Receipts() {
   return (
     <>
       <PageHead title="Receipts" text="Fees for expertise and trades on each chain, kept apart. Saved in this browser only."
-        right={<ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink>} />
+        right={<span className="flex items-center gap-3"><Chip tone="blue">Testnet execution</Chip><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>} />
       {ready && runs.length === 0 && (
         <Card className="max-w-xl"><CardHead icon={ReceiptText} title="No runs yet" text="Run the agent once and its fees, refusals, and trades show up here." /><div className="px-3 pb-3"><ButtonLink href="/app/agent">Open the agent</ButtonLink></div></Card>
       )}

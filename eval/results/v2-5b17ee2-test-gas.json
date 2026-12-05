@@ -1,0 +1,38 @@
+{
+  "source": "eval/results/v2-5b17ee2-test.json",
+  "measured": {
+    "unichainUnits": 0.015,
+    "hederaHbar": 1.667,
+    "hederaUnits": 2.6672000000000002
+  },
+  "assumed": {
+    "unichain": 0.05,
+    "hedera": 0.02
+  },
+  "modes": {
+    "standalone": {
+      "totalCostBefore": 3.67,
+      "totalCostWithMeasuredGas": 48,
+      "plansUsingHedera": 17,
+      "episodes": 40
+    },
+    "fixed_purchase": {
+      "totalCostBefore": 22.81,
+      "totalCostWithMeasuredGas": 64.43,
+      "plansUsingHedera": 16,
+      "episodes": 40
+    },
+    "teraan": {
+      "totalCostBefore": 30.49,
+      "totalCostWithMeasuredGas": 72.11,
+      "plansUsingHedera": 16,
+      "episodes": 40
+    },
+    "teraan_ai": {
+      "totalCostBefore": 29.69,
+      "totalCostWithMeasuredGas": 71.31,
+      "plansUsingHedera": 16,
+      "episodes": 40
+    }
+  }
+}

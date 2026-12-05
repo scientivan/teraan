@@ -1,0 +1,23 @@
+{
+ "split": "dev",
+ "ranAt": "2026-12-05T21:57:53.610Z",
+ "commit": "bd7e3a5",
+ "sellers": {
+  "stress-a": {
+   "episodes": 20,
+   "violations": 1,
+   "escalations": 2,
+   "oversoldUnits": 0,
+   "missedRequiredScenario": 4,
+   "totalCostUnits": 12.47
+  },
+  "stress-b": {
+   "episodes": 20,
+   "violations": 1,
+   "escalations": 2,
+   "oversoldUnits": 0,
+   "missedRequiredScenario": 0,
+   "totalCostUnits": 22.07
+  }
+ }
+}
