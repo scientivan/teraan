@@ -18,6 +18,12 @@ const routerAbi = parseAbi([
   "function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum) params) payable returns (uint256 amountOut)",
   "function multicall(bytes[] data) payable returns (bytes[] results)",
   "function refundETH() payable",
+  "function unwrapWHBAR(uint256 amountMinimum, address recipient) payable",
+]);
+const erc20Abi = parseAbi([
+  "function approve(address spender, uint256 amount) returns (bool)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function balanceOf(address) view returns (uint256)",
 ]);
 
 export type TokenSymbol = keyof typeof HEDERA_TESTNET.tokens;
@@ -64,6 +70,38 @@ export async function swapExactHbarIn(params: {
   });
   const receipt = await hederaPublic.waitForTransactionReceipt({ hash });
   return { hash, status: receipt.status };
+}
+
+// Swaps a token (e.g. USDC) into native HBAR: exactInput to the router, then unwrapWHBAR to the
+// recipient, so the buyer does not need to associate WHBAR. minOutTinybar is in 8 decimals.
+export async function swapExactTokenForHbar(params: {
+  privateKey: Hex; tokenIn: TokenSymbol; amountIn: bigint; minOutTinybar: bigint; recipient: Hex;
+}) {
+  const account = privateKeyToAccount(params.privateKey);
+  const wallet = createWalletClient({ chain: hederaTestnet, transport, account });
+  const router = HEDERA_TESTNET.saucerswapV2.swapRouter.evm as Hex;
+  const token = HEDERA_TESTNET.tokens[params.tokenIn].evm as Hex;
+  const hashes: Hex[] = [];
+  const allowance = await hederaPublic.readContract({ address: token, abi: erc20Abi, functionName: "allowance", args: [account.address, router] });
+  if (allowance < params.amountIn) {
+    const h = await wallet.writeContract({ address: token, abi: erc20Abi, functionName: "approve", args: [router, 10n ** 15n], gas: 1_000_000n });
+    await hederaPublic.waitForTransactionReceipt({ hash: h });
+    hashes.push(h);
+  }
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 300);
+  const swap = encodeFunctionData({
+    abi: routerAbi, functionName: "exactInput",
+    args: [{ path: path(params.tokenIn, "WHBAR"), recipient: router, deadline, amountIn: params.amountIn, amountOutMinimum: params.minOutTinybar }],
+  });
+  const unwrap = encodeFunctionData({ abi: routerAbi, functionName: "unwrapWHBAR", args: [params.minOutTinybar, params.recipient] });
+  const hash = await wallet.writeContract({ address: router, abi: routerAbi, functionName: "multicall", args: [[swap, unwrap]], gas: 1_500_000n });
+  const receipt = await hederaPublic.waitForTransactionReceipt({ hash });
+  hashes.push(hash);
+  return { hash, hashes, status: receipt.status };
+}
+
+export async function tokenBalance(token: TokenSymbol, owner: Hex): Promise<bigint> {
+  return hederaPublic.readContract({ address: HEDERA_TESTNET.tokens[token].evm as Hex, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
 }
 
 export async function hederaTxIdFromHash(hash: Hex): Promise<string | null> {
