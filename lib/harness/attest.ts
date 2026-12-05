@@ -1,0 +1,72 @@
+// MOCK TEE ATTESTATION. This module stands in for a hardware quote (Intel TDX via Phala dstack)
+// and for a confidential-AI model receipt (Phala Private AI). The shapes mirror the real ones:
+//   quote   = sign(measurement, reportData = sha256(sessionPubKey || buyerNonce), sessionPubKey)
+//   receipt = sign(modelVersion, sha256(request), sha256(response))
+// The signer is a software key (MOCK_ATTEST_ROOT_KEY), NOT a hardware root of trust.
+// Swapping in a real TEE means replacing this file; the checks in verify.ts stay the same.
+import { privateKeyToAccount } from "viem/accounts";
+import { recoverMessageAddress, type Hex } from "viem";
+import measurement from "./measurement.json";
+import { sha256Hex } from "./crypto";
+
+// Public address of the mock attestation root. Published in the README and shown in the UI.
+export const MOCK_ATTEST_ROOT = "0x267CDC21bEBB12C9151521f376d88B371e6E0B44" as const;
+export const HARNESS_MEASUREMENT: string = measurement.measurement;
+
+export type MockQuote = {
+  kind: "teraan-mock-tee-quote/v1";
+  measurement: string;
+  sessionId: string;
+  sessionPubKey: string;
+  buyerNonce: string;
+  reportData: string;
+  issuedAt: string;
+  signature: Hex;
+};
+
+export type ModelReceipt = {
+  kind: "teraan-mock-model-receipt/v1";
+  requestedModel: string;
+  modelVersion: string;
+  requestSha256: string;
+  responseSha256: string;
+  signature: Hex;
+};
+
+function root() {
+  const key = process.env.MOCK_ATTEST_ROOT_KEY;
+  if (!key) throw new Error("Missing MOCK_ATTEST_ROOT_KEY");
+  return privateKeyToAccount(key as Hex);
+}
+
+const quoteBody = (q: Omit<MockQuote, "signature">) =>
+  JSON.stringify([q.kind, q.measurement, q.sessionId, q.sessionPubKey, q.buyerNonce, q.reportData, q.issuedAt]);
+const receiptBody = (r: Omit<ModelReceipt, "signature">) =>
+  JSON.stringify([r.kind, r.requestedModel, r.modelVersion, r.requestSha256, r.responseSha256]);
+
+export const reportDataFor = (sessionPubKey: string, buyerNonce: string) => sha256Hex(sessionPubKey + buyerNonce);
+
+export async function issueQuote(sessionId: string, sessionPubKey: string, buyerNonce: string): Promise<MockQuote> {
+  const body: Omit<MockQuote, "signature"> = {
+    kind: "teraan-mock-tee-quote/v1", measurement: HARNESS_MEASUREMENT, sessionId, sessionPubKey, buyerNonce,
+    reportData: reportDataFor(sessionPubKey, buyerNonce), issuedAt: new Date().toISOString(),
+  };
+  return { ...body, signature: await root().signMessage({ message: quoteBody(body) }) };
+}
+
+export async function issueModelReceipt(requestedModel: string, modelVersion: string, request: string, response: string): Promise<ModelReceipt> {
+  const body: Omit<ModelReceipt, "signature"> = {
+    kind: "teraan-mock-model-receipt/v1", requestedModel, modelVersion,
+    requestSha256: sha256Hex(request), responseSha256: sha256Hex(response),
+  };
+  return { ...body, signature: await root().signMessage({ message: receiptBody(body) }) };
+}
+
+export async function quoteSigner(q: MockQuote) {
+  const { signature, ...body } = q;
+  return recoverMessageAddress({ message: quoteBody(body), signature });
+}
+export async function receiptSigner(r: ModelReceipt) {
+  const { signature, ...body } = r;
+  return recoverMessageAddress({ message: receiptBody(body), signature });
+}

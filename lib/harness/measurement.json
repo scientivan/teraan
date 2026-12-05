@@ -1,0 +1,8 @@
+{
+  "measurement": "0x14720b92eb170b2c9ee3ba63b4614b9fd3c2be881be683a7fe4669262dbe840f",
+  "files": [
+    "attest.ts",
+    "crypto.ts",
+    "sandbox.ts"
+  ]
+}
