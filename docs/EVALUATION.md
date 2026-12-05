@@ -59,7 +59,7 @@
 
 **[Inferensi] Teraan vs Pembelian tetap.** Rencana dan hasilnya identik di 40 episode. Teraan membayar 4,8 HBAR lebih karena membeli stress-b (yang menguji jalur harga) saat mandat mewajibkannya. Pembelian tetap memakai jawaban tanpa skenario wajib itu di 12 episode. Di set ini batas publik selalu membuat rencana terbuka, jadi Teraan tidak pernah melewatkan pembelian. Klaim "membeli hanya bila perlu" **belum terbukti** oleh eval ini.
 
-**[Fakta]** Empat pelanggaran yang tersisa di kedua mode pembeli berasal dari jalur harga yang melampaui skenario stres mandat (lonjakan di atas +20%) atau dari episode yang dikembalikan ke pengguna. Tautkan build dan bukti yang dipakai ke [DEMO.md](../DEMO.md).
+**[Fakta]** Dari empat pelanggaran Teraan, tiga (ep-32, ep-44, ep-51) adalah episode yang dikembalikan ke pengguna karena pengurangan yang dituntut (236–278 unit) melebihi batas jual 150, jadi agent tidak bertindak. Satu (ep-58) menjual tepat minimum stres (119,11 unit), tetapi jalur terealisasi menuntut 141,8 unit, yaitu di luar skenario stres mandat. Tautkan build dan bukti yang dipakai ke [DEMO.md](../DEMO.md).
 
 ## Catatan Saat Pengujian
 
