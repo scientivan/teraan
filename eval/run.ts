@@ -185,18 +185,18 @@ function score(e: Episode, s: Snapshot, o: Outcome) {
 
 async function main() {
   if (process.argv[2] === "pick-fixed") return pickFixed();
-  const version = process.argv[2] === "v2" ? "v2" : "v1";
+  const version = process.argv[2] === "v3" ? "v3" : process.argv[2] === "v2" ? "v2" : "v1";
   const which = (process.argv[3] ?? "all") as "dev" | "test" | "all";
-  const episodes = (JSON.parse(readFileSync(version === "v2" ? "eval/episodes-v2.json" : "eval/episodes.json", "utf8")) as Episode[]).filter((e) => which === "all" || e.split === which);
+  const episodes = (JSON.parse(readFileSync(version === "v1" ? "eval/episodes.json" : `eval/episodes-${version}.json`, "utf8")) as Episode[]).filter((e) => which === "all" || e.split === which);
   const rows = [];
   for (const e of episodes) {
     const s = snapshotOf(e), m = mandateOf(e);
     const outs = [decideStandalone(s, m), await decideFixed(s, m, e.seed), await decideTeraan(s, m, e.seed)];
-    if (version === "v2") outs.push(await decideTeraanAi(s, m, e.seed));
+    if (version !== "v1") outs.push(await decideTeraanAi(s, m, e.seed));
     process.stderr.write(`${e.id} `);
     rows.push({ id: e.id, split: e.split, jump: e.jump, limit: e.mandate.maxUnits, results: outs.map((o) => score(e, s, o)) });
   }
-  const modes = version === "v2" ? ["standalone", "fixed_purchase", "teraan", "teraan_ai"] : ["standalone", "fixed_purchase", "teraan"];
+  const modes = version !== "v1" ? ["standalone", "fixed_purchase", "teraan", "teraan_ai"] : ["standalone", "fixed_purchase", "teraan"];
   const summary: Record<string, Record<string, Record<string, number>>> = {};
   for (const split of ["dev", "test"]) {
     const rs = rows.filter((r) => r.split === split);
@@ -214,11 +214,11 @@ async function main() {
     }
   }
   const commit = execSync("git rev-parse --short HEAD").toString().trim();
-  const manifest = JSON.parse(readFileSync(version === "v2" ? "eval/test-manifest-v2.json" : "eval/test-manifest.json", "utf8"));
-  const out = { version, split: which, commit, ranAt: new Date().toISOString(), label: version === "v2" ? "real hourly ETH-USD paths (Coinbase), generated positions and mandates, quotes calibrated to testnet" : "synthetic replay calibrated to testnet quotes", testManifestSha256: manifest.sha256, hbarInUnits: HBAR_IN_UNITS, summary, episodes: rows };
-  const tag = version === "v2" ? "v2-" : "";
+  const manifest = JSON.parse(readFileSync(version === "v1" ? "eval/test-manifest.json" : `eval/test-manifest-${version}.json`, "utf8"));
+  const out = { version, split: which, commit, ranAt: new Date().toISOString(), label: version !== "v1" ? "real hourly ETH-USD paths (Coinbase), generated positions and mandates, quotes calibrated to testnet" : "synthetic replay calibrated to testnet quotes", testManifestSha256: manifest.sha256, hbarInUnits: HBAR_IN_UNITS, summary, episodes: rows };
+  const tag = version === "v1" ? "" : `${version}-`;
   writeFileSync(`eval/results/${tag}${commit}-${which}.json`, JSON.stringify(out, null, 1) + "\n");
-  writeFileSync(`eval/results/latest${version === "v2" ? "-v2" : ""}.json`, JSON.stringify(out, null, 1) + "\n");
+  writeFileSync(`eval/results/latest${version === "v1" ? "" : `-${version}`}.json`, JSON.stringify(out, null, 1) + "\n");
   console.log(JSON.stringify(summary, null, 1));
 }
 main().catch((e) => { console.error(e); process.exit(1); });

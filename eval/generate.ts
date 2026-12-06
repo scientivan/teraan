@@ -54,7 +54,7 @@ export function makeEpisode(i: number): Episode {
   };
 }
 
-if (process.argv[1]?.endsWith("generate.ts") && process.argv[2] !== "v2") {
+if (process.argv[1]?.endsWith("generate.ts") && !["v2", "v3"].includes(process.argv[2] ?? "")) {
   const episodes = Array.from({ length: 60 }, (_, i) => makeEpisode(i));
   writeFileSync("eval/episodes.json", JSON.stringify(episodes, null, 1) + "\n");
   const test = episodes.filter((e) => e.split === "test");
@@ -89,4 +89,19 @@ if (process.argv[1]?.endsWith("generate.ts") && process.argv[2] === "v2") {
   const sha = createHash("sha256").update(JSON.stringify(test)).digest("hex");
   writeFileSync("eval/test-manifest-v2.json", JSON.stringify({ frozenAt: new Date().toISOString(), generator: "eval/generate.ts v2", priceData: "eval/data/eth-usd-1h.json", count: test.length, ids: test.map((e) => e.id), sha256: sha }, null, 2) + "\n");
   console.log(`v2 episodes ${episodes.length}; test sha256 ${sha}; max 24h move ${Math.max(...episodes.map((e) => e.window.maxMovePct))}%`);
+}
+
+// ---------- v3: fresh test split ----------
+// The v2 test split was seen when the gas-aware policy was designed (6 Dec 2026), so a new test
+// split is frozen BEFORE any tuning: 40 new episodes (indices 100-139, new seeds, test-half price
+// windows). Dev episodes are the v2 dev episodes unchanged. Tune on dev only, run test once.
+// Usage: npx tsx eval/generate.ts v3
+if (process.argv[1]?.endsWith("generate.ts") && process.argv[2] === "v3") {
+  const { series } = JSON.parse(readFileSync("eval/data/eth-usd-1h.json", "utf8")) as { series: [number, number][] };
+  const dev = Array.from({ length: 20 }, (_, i) => makeEpisodeV2(i, series));
+  const test = Array.from({ length: 40 }, (_, j) => { const e = makeEpisodeV2(100 + j, series); return { ...e, id: `v3-${100 + j}` }; });
+  writeFileSync("eval/episodes-v3.json", JSON.stringify([...dev, ...test], null, 1) + "\n");
+  const sha = createHash("sha256").update(JSON.stringify(test)).digest("hex");
+  writeFileSync("eval/test-manifest-v3.json", JSON.stringify({ frozenAt: new Date().toISOString(), generator: "eval/generate.ts v3", priceData: "eval/data/eth-usd-1h.json", count: test.length, ids: test.map((e) => e.id), sha256: sha, note: "frozen before the gas-aware, value-of-information policy was tuned" }, null, 2) + "\n");
+  console.log(`v3 episodes ${dev.length + test.length} (dev ${dev.length}, test ${test.length}); test sha256 ${sha}`);
 }
