@@ -44,7 +44,7 @@ export function OpeningFrame({ frame, still = false, compact = false }: { frame:
           <span className="stamp"><Stamp size={50} strokeWidth={2} /></span>
           <h1>Teraan</h1>
         </div>
-        <span className="gloss"><i>tanda tera</i> · a stamp certifying a scale</span>
+        <span className="gloss"><i>tanda tera</i>, a stamp certifying a scale</span>
         {!compact && <>
           <h2>Verified expertise for AI agents.</h2>
           <p className="intro-line">Sealed methods and encrypted inputs, with hardware-backed verification.</p>
@@ -80,7 +80,7 @@ export function EvaluationFrame({ frame, still = false }: { frame: number; still
       <ProofTag label="Replay" />
       <div className="slide evaluation">
         <h1>{showMethod ? "How we replayed the test" : "Three ways to buy expertise"}</h1>
-        <p className="intro-line">40 frozen test episodes · 24-hour horizons</p>
+        <p className="intro-line">40 frozen test episodes with a 24-hour horizon</p>
         <p className="method">Same ETH price paths, portfolios, and mandates. Only the buying policy varied.</p>
         {showMethod ? (
           <div className="partner-grid">
@@ -104,9 +104,9 @@ export function EvaluationFrame({ frame, still = false }: { frame: number; still
           </table>
         )}
         {showEpisode ? (
-          <p className="replay-note"><b>Episode v3-136</b> · Stress test + exit plan moved a 10-unit Hedera trade to Uniswap. Cost fell from 2.96 to 1.46 units in this episode.</p>
+          <p className="replay-note"><span><b>Episode v3-136.</b> A stress test and exit plan moved a 10-unit Hedera trade to Uniswap. Cost fell from 2.96 to 1.46 units.</span></p>
         ) : (
-          <p className="replay-note"><span className="round-check"><Check size={16} strokeWidth={3} /></span> Frozen manifest {manifest.sha256.slice(0, 12)} · Completed run {results.commit}</p>
+          <p className="replay-note"><span className="round-check"><Check size={16} strokeWidth={3} /></span><span>Frozen manifest {manifest.sha256.slice(0, 12)}. Completed run {results.commit}.</span></p>
         )}
       </div>
     </Canvas>

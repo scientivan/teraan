@@ -53,7 +53,7 @@ function Study({ time }: { time: number }) {
         </div>
         <p className="fee-foot" style={{ opacity: progress(time, 1.25, 1.85) }}><b>$60.8M</b> less than holding, in aggregate</p>
       </section>
-      <p className="study-source">Loesch et al., <i>Impermanent Loss in Uniswap v3</i>, 2021 · 17 pools · 43% of TVL</p>
+      <p className="study-source">Loesch et al., <i>Impermanent Loss in Uniswap v3</i>, 2021, 17 pools, 43% of TVL</p>
     </div>
   );
 }
