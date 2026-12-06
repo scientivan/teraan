@@ -35,12 +35,16 @@ function problems(m: Mandate): Record<string, string> {
 
 function NumField({ label, value, onChange, unit, icon: Icon, step = 1, help, error, explain }: { label: string; value: number; onChange: (v: number) => void; unit: string; icon: typeof Gauge; step?: number; help: string; error?: string; explain?: ReactNode }) {
   const id = label.replace(/\W+/g, "-").toLowerCase();
+  // Keep what the user types as text, so "0." survives until the next digit. A controlled number
+  // value would turn "0." back into "0" and make decimals impossible to type.
+  const [text, setText] = useState(String(value));
+  if (Number(text) !== value && !(text === "" && value === 0)) setText(String(value));
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
       <Icon size={16} className="shrink-0 text-ink-3" aria-hidden />
       <div className="min-w-32 flex-1"><div className="flex items-center text-[13.5px] font-semibold text-ink"><label htmlFor={id}>{label}</label>{explain && <Explain term={label}>{explain}</Explain>}</div><span id={id + "-help"} className={`block text-[12.5px] ${error ? "font-semibold text-red" : "text-ink-2"}`}>{error ?? help}</span></div>
       <div className={`flex h-[38px] items-center overflow-hidden rounded-[10px] border bg-card focus-within:border-blue ${error ? "border-red" : "border-line"}`}>
-        <input id={id} type="number" step={step} value={value} aria-invalid={!!error} aria-describedby={id + "-help"} onChange={(e) => onChange(Number(e.target.value))} className="h-full w-24 bg-transparent px-3 text-right text-[14px] font-semibold tnum outline-none" />
+        <input id={id} type="number" step={step} value={text} aria-invalid={!!error} aria-describedby={id + "-help"} onChange={(e) => { setText(e.target.value); onChange(Number(e.target.value)); }} className="h-full w-24 bg-transparent px-3 text-right text-[14px] font-semibold tnum outline-none" />
         <span className="border-l border-line-soft px-2.5 text-[12.5px] font-semibold text-ink-3">{unit}</span>
       </div>
     </div>
