@@ -30,8 +30,8 @@ const LOGO_FILES: Partial<Record<BrandId, string>> = {
 
 export function BrandMark({ id, size = 18, className = "" }: { id: BrandId; size?: number; className?: string }) {
   const b = BRANDS[id];
-  // eslint-disable-next-line @next/next/no-img-element -- tiny local SVG, no optimisation needed
   const file = LOGO_FILES[id];
+  // eslint-disable-next-line @next/next/no-img-element -- tiny local logo, no optimisation needed
   if (file) return <img src={`/logos/${file}`} alt="" width={size} height={size} className={`shrink-0 rounded-full object-cover ${className}`} aria-hidden />;
   return (
     <span aria-hidden title={b.name} className={`inline-grid shrink-0 place-items-center rounded-full font-bold leading-none shadow-[inset_0_0_0_1px_#ffffff30] ${className}`}
