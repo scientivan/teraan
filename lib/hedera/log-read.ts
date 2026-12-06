@@ -46,6 +46,17 @@ async function paidBy(tx: string) {
   return out;
 }
 
+const evmCache = new Map<string, string | null>();
+async function hederaTimestamp(hash: string) {
+  if (evmCache.has(hash)) return evmCache.get(hash)!;
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/contracts/results/${hash}`, { cache: "no-store" });
+    const ts = r.ok ? ((await r.json()) as { timestamp?: string }).timestamp ?? null : null;
+    if (r.ok || r.status === 404) evmCache.set(hash, ts);
+    return ts;
+  } catch { return null; }
+}
+
 export async function readDecisionLog(max = 500): Promise<ChainDecision[]> {
   const rows: { seq: number; at: string; m: Raw }[] = [];
   let url: string | null = `${MIRROR}/api/v1/topics/${HCS_TOPIC}/messages?limit=100&order=desc`;
@@ -77,6 +88,13 @@ export async function readDecisionLog(max = 500): Promise<ChainDecision[]> {
     byId.set(id, d);
   }
   const decisions = [...byId.values()];
+  // A SaucerSwap step on Hedera also logs a 0x EVM hash, which would otherwise read as a Unichain
+  // transaction. Ask the mirror node: a hash it knows is a Hedera transaction.
+  await Promise.all(decisions.flatMap((d) => d.steps.filter((s) => /hedera/.test(s.reason ?? "")).flatMap((s) => s.txs.map(async (t, i) => {
+    if (t.chain !== "unichain") return;
+    const ts = await hederaTimestamp(t.id);
+    if (ts) s.txs[i] = { id: t.id, chain: "hedera", url: `https://hashscan.io/testnet/transaction/${ts}` };
+  }))));
   await Promise.all(decisions.flatMap((d) => d.purchases.filter((p) => p.accepted && p.tx && !p.tx.startsWith("0x")).map(async (p) => {
     const paid = await paidBy(p.tx!);
     if (paid) { p.paidHbar = paid.hbar; p.payTo = paid.to; }
