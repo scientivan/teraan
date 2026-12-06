@@ -8,6 +8,7 @@
     "prepare:assets": "node scripts/prepare-assets.mjs",
     "studio": "npm run prepare:assets && remotion studio src/index.ts",
     "stills": "npm run prepare:assets && remotion still src/index.ts OpeningPreview out/opening.png && remotion still src/index.ts AppPreview out/app.png && remotion still src/index.ts EvaluationPreview out/evaluation.png",
+    "hook:stills": "npm run prepare:assets && remotion still src/index.ts Hook out/hook-02s.png --frame=60 && remotion still src/index.ts Hook out/hook-05s.png --frame=150 && remotion still src/index.ts Hook out/hook-11s.png --frame=330",
     "typecheck": "tsc --noEmit",
     "render": "npm run prepare:assets && remotion render src/index.ts TeraanDemo out/teraan-demo.mp4 --props=out/edit.json --codec=h264 --audio-codec=aac"
   },

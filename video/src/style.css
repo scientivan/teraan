@@ -143,6 +143,10 @@
   margin-top: 42px;
 }
 
+.compact-opening .roles {
+  margin-top: 90px;
+}
+
 .role, .partner, .evaluation td:last-child {
   background: white;
   border: 1px solid #1d1d1d17;

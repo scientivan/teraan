@@ -29,21 +29,23 @@ const rows = [
 
 const format = (value: number, decimals: number) => value === 0 ? "0" : value.toFixed(decimals);
 
-export function Opening({ still = false }: { still?: boolean }) {
+export function Opening({ still = false, compact = false }: { still?: boolean; compact?: boolean }) {
   const frame = useCurrentFrame();
   const opacity = still ? 1 : interpolate(frame, [0, 9], [0, 1], { extrapolateRight: "clamp" });
 
   return (
     <Canvas>
       <ProofTag label="Ilustrasi" />
-      <div className="slide opening" style={{ opacity }}>
+      <div className={"slide opening" + (compact ? " compact-opening" : "")} style={{ opacity }}>
         <div className="wordmark">
           <span className="stamp"><Stamp size={50} strokeWidth={2} /></span>
           <h1>Teraan</h1>
         </div>
         <span className="gloss"><i>tanda tera</i> · a stamp certifying a scale</span>
-        <h2>Verified expertise for AI agents.</h2>
-        <p className="intro-line">Sealed methods and encrypted inputs, with hardware-backed verification.</p>
+        {!compact && <>
+          <h2>Verified expertise for AI agents.</h2>
+          <p className="intro-line">Sealed methods and encrypted inputs, with hardware-backed verification.</p>
+        </>}
         <div className="roles">
           {roles.map(({ title, line, icon: Icon }) => (
             <div className="role" key={title}>

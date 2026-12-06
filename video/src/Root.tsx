@@ -4,16 +4,18 @@ import { AbsoluteFill, Composition, Sequence, Still, staticFile } from "remotion
 import type { AppClip } from "./layout";
 import { Canvas, CaptionBar, ClipFrame, NarrationCaptions, fps, height, width } from "./layout";
 import { Evaluation, Opening, Partners } from "./Slides";
+import { Hook, hookSeconds, type PartnerCues } from "./Hook";
 import "@fontsource-variable/inter";
 import "./style.css";
 
 const openingEnd = 20 * fps;
+const hookEnd = hookSeconds * fps;
 const appEnd = 172 * fps;
 const replayEnd = 210 * fps;
 const end = 230 * fps;
 
 type TimedClip = AppClip & { id: string; durationInFrames: number };
-type Edit = { clips: TimedClip[]; narration: string; captions: Caption[] };
+type Edit = { clips: TimedClip[]; narration: string; captions: Caption[]; hookPartnerCues?: PartnerCues };
 type DemoProps = { edit: Edit | null };
 
 const portfolioPreview: AppClip = {
@@ -31,7 +33,8 @@ function Demo({ edit }: DemoProps) {
   let offset = openingEnd;
   return (
     <AbsoluteFill>
-      <Sequence durationInFrames={openingEnd}><Opening /></Sequence>
+      <Sequence durationInFrames={hookEnd}><Hook cues={edit.hookPartnerCues} /></Sequence>
+      <Sequence from={hookEnd} durationInFrames={openingEnd - hookEnd}><Opening compact /></Sequence>
       {edit.clips.map((clip, index) => {
         const from = offset;
         offset += clip.durationInFrames;
@@ -54,6 +57,7 @@ export function Root() {
 
   return (
     <>
+      <Composition id="Hook" component={Hook} durationInFrames={hookEnd} fps={fps} defaultProps={{ previewCaptions: true }} {...dimensions} />
       <Still id="OpeningPreview" component={() => <><Opening still /><CaptionBar text="Teraan comes from tanda tera, a stamp certifying a scale." /></>} {...dimensions} />
       <Still id="AppPreview" component={() => <><ClipFrame clip={portfolioPreview} still duration={1} /><CaptionBar text="My portfolio counts USDC on Hedera and in Uniswap." /></>} {...dimensions} />
       <Still id="EvaluationPreview" component={() => <><Evaluation still /><CaptionBar text="Access to answers cut hand-backs from twenty to six and eliminated overselling." /></>} {...dimensions} />

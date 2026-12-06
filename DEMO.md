@@ -6,7 +6,8 @@
 
 | Segmen dan waktu | Format | Narasi Dien | Gambar dan bukti |
 |---|---|---|---|
-| 1 · 0:00–0:20 | Slide | Teraan comes from *tanda tera*, a stamp certifying a scale. Here, AI agents buy expertise with hardware-backed proof. Sellers seal methods, verifiers sign status, buyers keep inputs private, and wallet owners approve trades. Our first catalog covers stress tests, exit plans, LP ranges, and debt repayment. | Judul **Teraan**, empat aktor, empat jenis jasa. Label **Ilustrasi**. |
+| Hook · 0:00–0:12 | Animasi Remotion | Half of Uniswap v3 LPs lost money versus holding. On Teraan, agents find experts by ENS name, pay on Hedera only after proof, and act on Uniswap, without either side exposing secrets. | Temuan sampel 2021 → metode tersegel dan input privat → ENS, Hedera, Uniswap. Lihat storyboard hook. |
+| 1 · 0:12–0:20 | Slide | Teraan comes from *tanda tera*, a stamp certifying a scale. Sellers, verifiers, agents, and wallet owners power four DeFi services. | Judul **Teraan**, empat aktor, empat jenis jasa. Label **Ilustrasi**. |
 | 2 · 0:20–1:08 | App live | Here are two stress tests with different methods. The listing shows the seller, verifier, and versions buyers used. I can favor a seller for the services they offer. My portfolio counts USDC on Hedera and in Uniswap. I can describe a goal in my own words. Here I choose exposure protection and ask for a plan if the cap is at risk. I start with a cap of 350 USDC and confirm my mandate. Any trade still needs my approval. The grey options are planned for after the hackathon. | **0:20–0:41** S01, S05, S06, S11 (Market, favorit, metode, ENS dan profil). **0:41–1:08** S03, S04, bagian awal S13 (portfolio, tujuan, prompt Gemini, jawaban lanjutan, ringkasan dan konfirmasi cap 350). |
 | 3 · 1:08–1:34 | App live | At 350 USDC, both public estimates say hold, so the agent buys nothing. I tighten the same mandate to 170 and allow trades on Hedera. The lower estimate still says hold. The upper estimate leaves no feasible trade. What will the LP hold if ETH rises? | Hasil S13 → revisi S14 melalui **Review and Confirm** → S15. Pertahankan urutan tindakan dan kedua kandidat. Potong waktu tunggu. |
 | 4 · 1:34–1:52 | App live | My favored expert covers this price shock. The agent selects the active ENS version, one point zero point zero, for point three HBAR. A Phala confidential VM runs the sealed method on encrypted input. Nine checks pass, including the hardware quote, before x402 pays. | S16 → S17. Sorot alasan, versi yang tadi terlihat di S06, sembilan cek, Phala TDX dan x402. |
@@ -26,6 +27,30 @@
 **[Fakta]** Contoh v3-136 untuk inset pada tabel. Pembelian tetap memakai stress test lalu merencanakan split dengan **10 unit Hedera** dan biaya **2.96 unit**. Teraan memakai stress test dan exit plan, memindahkan leg Hedera ke Uniswap, dengan **0 unit Hedera** dan biaya **1.46 unit**. Ini satu episode replay. [Hasil per episode](eval/results/v3-c49dd15-test.json) · [Eval v3](docs/EVALUATION.md#eval-v3-gas-terukur-di-dalam-kebijakan)
 
 **[Inferensi]** Sisipkan caption **24-hour horizons · Frozen v3 test split**. Pertahankan tabel terbaca saat inset episode muncul. Jika artefak hasil tidak dapat ditampilkan saat review, beri status **Evaluasi belum diuji** pada potongan sementara dan tahan ekspor final. Remotion memakai kanvas terang bergrid samar, tipografi gelap, kartu putih, aksen kuning-oranye dan lilac, serta caption hitam maksimal dua baris di kiri bawah. Jendela app gelap tetap sesuai [DESIGN.md](DESIGN.md), dengan sudut membulat dan bayangan pada kanvas video. Pakai identitas Teraan dan cut yang mengikuti aksi. Pakai fade singkat hanya untuk elemen slide. Video memakai suara Dien dan framing layar tanpa kartu kamera. Ekspor 1920×1080, 30 fps, H.264/AAC. [Storyboard](PRODUCT.md#storyboard-demo) · [Aturan acara](reference.md#aturan-acara-dan-penjurian)
+
+## Storyboard Hook
+
+**[Fakta]** Loesch, Hindman, Richardson, dan Welch melaporkan bahwa pada 17 pool Uniswap v3 yang mencakup 43% TVL dalam studi 2021, LP menerima **$199,3 juta** fee dan mengalami **$260,1 juta** impermanent loss. Secara agregat hasil mereka **$60,8 juta** di bawah strategi memegang aset. Studi itu melaporkan **49,5%** LP dalam sampelnya memiliki hasil negatif terhadap acuan tersebut. [Studi dan metode](https://arxiv.org/abs/2111.09192) · [Temuan 49,5%, halaman 4](https://arxiv.org/pdf/2111.09192#page=4)
+
+**[Fakta]** Studi dikaitkan dengan Bancor dan Topaze Blue. Heimbach dkk. mengkritik cakupan faktor yang dipakai Loesch dkk. dan menunjukkan hasil LP sangat bervariasi. Evaluasi Teraan v3 mengukur keputusan, eksposur, penjualan berlebih, dan biaya. [Pemberitaan studi](https://cryptobriefing.com/half-uniswap-v3-liquidity-providers-underperform-holding-bancor-study/) · [Studi lanjutan](https://arxiv.org/abs/2205.08904) · [Eval v3](docs/EVALUATION.md#eval-v3-gas-terukur-di-dalam-kebijakan)
+
+**[Inferensi]** Kaitkan angka bersejarah itu dengan kebutuhan menganalisis risiko sebelum mengubah posisi LP. Pasar memberi agent akses ke analisis ahli. Metode penjual tersegel, input pembeli dikirim terenkripsi ke TEE, fee menunggu cek bukti, dan tindakan dana menunggu persetujuan owner. Istilah *private input* mengacu pada input yang dikirim ke layanan. Data on-chain mengikuti visibilitas jaringannya. Klaim video terbatas pada akses dan verifikasi analisis risiko. [Arsitektur dan status TEE](README.md#tee-status) · [Peran partner](PRODUCT.md#peran-partner-di-seluruh-produk)
+
+| Waktu | Animasi | Teks layar |
+|---|---|---|
+| 0:00–0:03,5 | Hitung naik ke **49.5%**. Dua bar memakai satu skala. Bar impermanent loss tumbuh melewati fee. | **In the 2021 sample** · **of LPs underperformed holding** · **Fees $199.3M** · **Impermanent loss $260.1M**. Sumber **Loesch et al., Impermanent Loss in Uniswap v3, 2021 · 17 pools · 43% of TVL**. |
+| 0:03,5–0:06 | Paket metode dan input bergembok menetap di sisi masing-masing. Jawaban bercentang bergerak ke agent terlebih dahulu. Koin baru bergerak ke seller setelah jawaban tiba. | **Teraan · A private marketplace for DeFi expertise** · **Method stays sealed** · **Position input stays private** · **Paid only after proof**. |
+| 0:06–0:12 | Kartu **Find → Pay → Act** muncul saat nama partner diucapkan. Tahan ketiganya sekitar satu detik. | Gunakan tiga kartu di bawah. |
+
+| Partner | Aksi | Baris utama | Baris kedua |
+|---|---|---|---|
+| ENS | Find | Find experts by ENS name | Listing versions and verifier revocation |
+| Hedera | Pay | x402 settles after 9 checks pass | Decision records on HCS |
+| Uniswap | Act | Approve LP changes and swaps | Range resets and swaps for repayment |
+
+**[Fakta]** Bukti aplikasi mencakup pencabutan listing ENSv2, checkout Phala dengan sembilan cek sebelum settlement x402, aksi LP dan swap Uniswap, serta swap Uniswap untuk pelunasan di Morpho pada HCS #61. [ENS](ENS.md) · [Hedera](HEDERA.md) · [Receipt Uniswap dan Morpho](README.md#partner-integrations)
+
+**[Inferensi]** Ukur suara Dien terlebih dahulu. Jika lebih dari 12,5 detik, pakai versi pendek dari brief dengan menghapus *versus holding* dari suara dan pertahankan acuan *underperformed holding* di layar. Jaga durasi natural. Posisi cue ENS, Hedera, dan Uniswap di frame review bersifat sementara. Geser masing-masing ke onset kata itu setelah trek suara tersedia. Slide arti nama dan aktor mendapat delapan detik, lalu app masuk pada **0:20**.
 
 ## Daftar Adegan untuk Claude
 
