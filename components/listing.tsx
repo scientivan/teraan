@@ -102,7 +102,7 @@ export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => voi
   const seller = l.seller ? short(l.seller, 4) : "Teraan";
   const [mandate] = useMandate();
   const chosen = mandate.serviceBudget.preferred?.includes(l.name) ?? false;
-  // Only services with competing sellers can be narrowed to chosen experts.
+  // Only services with competing sellers can be narrowed to favored experts.
   const choosable = l.service === "stress_test" || l.service === "exit_plan";
   return (
     <article className="offer-card" data-chosen={chosen || undefined}>
@@ -110,7 +110,7 @@ export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => voi
       <div className="flex items-center gap-2">
         <span className="offer-chip"><BrandMark id={SERVICE_BRAND[l.service] ?? "ens"} size={14} />{SERVICE[l.service] ?? l.service}</span>
         {!LISTING_LABELS.includes(label(l)) && <span className="offer-chip">Self-service</span>}
-        {chosen && <span className="offer-chip offer-chip-chosen"><Star size={13} fill="currentColor" aria-hidden />Chosen</span>}
+        {chosen && <span className="offer-chip offer-chip-chosen"><Star size={13} fill="currentColor" aria-hidden />Favored</span>}
       </div>
       <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight wrap-anywhere">{catalogTitle(l)}</h3>
       <p className="line-clamp-2 min-h-[2.6em] text-[13.5px] leading-snug text-ink-2 wrap-anywhere">{description || "No description on ENS yet."}</p>
@@ -129,8 +129,8 @@ export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => voi
         <span className="flex items-center gap-2">
           {choosable && (
             <button type="button" onClick={() => togglePreferredExpert(l.name)} aria-pressed={chosen}
-              aria-label={chosen ? `Remove ${l.name} from my chosen experts` : `Add ${l.name} to my chosen experts`}
-              title={chosen ? "Remove from my chosen experts" : "Add to my chosen experts. Your agent then pays only chosen experts for this service."}
+              aria-label={chosen ? `Remove ${l.name} from my favored experts` : `Add ${l.name} to my favored experts`}
+              title={chosen ? "Remove from my favored experts" : "Add to my favored experts. Your agent then pays only favored experts for this service."}
               className={`grid size-10 place-items-center rounded-full transition-colors ${chosen ? "bg-[#ffd590] text-[#3a2a08]" : "bg-white/10 text-ink hover:bg-white/20"}`}>
               <Star size={17} fill={chosen ? "currentColor" : "none"} aria-hidden />
             </button>

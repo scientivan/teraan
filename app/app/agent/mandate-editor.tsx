@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/select";
 import { useState, type ReactNode } from "react";
 import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, LogOut, Route, Settings2, Store, Target, Timer, TrendingUp, Wallet, X, Plus } from "lucide-react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
@@ -225,12 +226,14 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
           ))}
         </div>
       </>}
-      {goal === "exposure" && <>
-        <h3 className="mt-1 text-[14px] font-semibold">Your Chosen Experts</h3>
+      {<>
+        <h3 className="mt-1 text-[14px] font-semibold">Your Favored Experts</h3>
         <div className="panel flex flex-col gap-2 p-3">
-          <p className="text-[13px] text-ink-2">{cur.serviceBudget.preferred?.length
-            ? "For a service one of these experts offers, the agent pays only them. It still buys only when the answer could change its plan."
-            : "None chosen, so the agent may pay any verified expert, picking the cheapest one that covers the question."}</p>
+          <p className="text-[13px] text-ink-2">{goal !== "exposure"
+            ? `This goal asks the one ${goal === "lp" ? "LP range" : "debt repayment"} expert on the Market, so favorites do not change it. They apply when the agent limits stablecoin exposure, where several stress tests and exit plans compete.`
+            : cur.serviceBudget.preferred?.length
+              ? "For a service one of these experts offers, the agent pays only them. It still buys only when the answer could change its plan."
+              : "None favored, so the agent may pay any verified expert, picking the cheapest one that covers the question."}</p>
           <div className="flex flex-wrap items-center gap-2">
             {cur.serviceBudget.preferred?.map((n) => (
               <span key={n} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/10 pl-3 pr-1 text-[13px] font-semibold">
@@ -238,7 +241,7 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
                 <button type="button" aria-label={`Remove ${n}`} onClick={() => edit((x) => { x.serviceBudget.preferred = (x.serviceBudget.preferred ?? []).filter((y) => y !== n); })} className="grid size-6 place-items-center rounded-full hover:bg-white/15"><X size={13} aria-hidden /></button>
               </span>
             ))}
-            <Link href="/app/market" className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-blue-ink hover:bg-white/10"><Plus size={14} aria-hidden />Choose from the Market</Link>
+            <Link href="/app/market" className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-blue-ink hover:bg-white/10"><Plus size={14} aria-hidden />Favor experts in the Market</Link>
           </div>
         </div>
       </>}
@@ -291,22 +294,16 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
                 <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5">
                   <Wallet size={16} className="text-ink-3" aria-hidden />
                   <label htmlFor="acct" className="flex-1"><span className="block text-[13.5px] font-semibold">Account the agent works on</span><span className="block text-[12.5px] text-ink-2">{opts.length ? "Same address on Hedera and Unichain" : "Connect a wallet to pick your own"}</span></label>
-                  <select id="acct" value={acc?.uniWallet ?? ""} disabled={!opts.length}
-                    onChange={(e) => edit((x) => { const a = opts.find((y) => y.address === e.target.value); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
-                    className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
-                    <option value="">{opts.length ? "Connected wallet" : "Teraan testnet accounts"}</option>
-                    {opts.map((a) => <option key={a.address} value={a.address}>{short(a.address, 4)}</option>)}
-                  </select>
+                  <Select id="acct" label="Account the agent works on" size="sm" value={acc?.uniWallet ?? ""} disabled={!opts.length}
+                    onChange={(v) => edit((x) => { const a = opts.find((y) => y.address === v); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
+                    options={[{ value: "", label: opts.length ? "Connected wallet" : "Teraan testnet accounts", text: "Chosen automatically" }, ...opts.map((a) => ({ value: a.address, label: short(a.address, 4), text: `${a.positions.length} Uniswap position${a.positions.length === 1 ? "" : "s"}` }))]} />
                 </div>
                 <div className="flex items-center gap-3 px-3 py-2.5">
                   <BrandMark id="uniswap" size={22} />
                   <label htmlFor="pos" className="flex-1"><span className="block text-[13.5px] font-semibold">Uniswap position</span><span className="block text-[12.5px] text-ink-2">USDC/WETH 0.3% on Unichain</span></label>
-                  <select id="pos" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
-                    onChange={(e) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: e.target.value || undefined }; })}
-                    className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
-                    {!acc?.uniWallet && <option value="">Automatic</option>}
-                    {(opts.find((a) => a.address === acc?.uniWallet)?.positions ?? []).map((p) => <option key={p.tokenId} value={p.tokenId}>#{p.tokenId}</option>)}
-                  </select>
+                  <Select id="pos" label="Uniswap position" size="sm" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
+                    onChange={(v) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: v || undefined }; })}
+                    options={[...(!acc?.uniWallet ? [{ value: "", label: "Automatic" }] : []), ...(opts.find((a) => a.address === acc?.uniWallet)?.positions ?? []).map((p) => ({ value: p.tokenId, label: `#${p.tokenId}` }))]} />
                 </div>
               </div>
             </div>

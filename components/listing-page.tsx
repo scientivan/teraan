@@ -123,8 +123,8 @@ function ChooseExpert({ name, service }: { name: string; service: string }) {
   if (!COMPETING.includes(service)) return <ButtonLink href={`/app/agent?goal=${GOAL_OF[service] ?? "exposure"}`} icon={Bot}>Run my agent with it</ButtonLink>;
   return (
     <div className="flex flex-col items-end gap-1">
-      <Button kind={chosen ? "ghost" : "primary"} icon={Star} onClick={() => togglePreferredExpert(name)}>{chosen ? "Remove from my chosen experts" : "Add to my chosen experts"}</Button>
-      <span className="text-[12px] text-ink-3">{chosen ? <>Your agent pays only your chosen experts for this service. <Link href="/app/agent?goal=exposure" className="font-semibold text-ink-2 underline">Confirm the mandate again</Link></> : "Your agent still buys only when the answer could change its plan."}</span>
+      <Button kind={chosen ? "ghost" : "primary"} icon={Star} onClick={() => togglePreferredExpert(name)}>{chosen ? "Remove from my favored experts" : "Add to my favored experts"}</Button>
+      <span className="text-[12px] text-ink-3">{chosen ? <>Your agent pays only your favored experts for this service. <Link href="/app/agent?goal=exposure" className="font-semibold text-ink-2 underline">Confirm the mandate again</Link></> : "Your agent still buys only when the answer could change its plan."}</span>
     </div>
   );
 }

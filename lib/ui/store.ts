@@ -47,7 +47,7 @@ export function updateAgentProgress(changes: Partial<AgentProgress>) {
 }
 
 export const useMandate = () => useStored<Mandate>(K.mandate, DEFAULT_MANDATE);
-// Add or remove one of the owner's chosen experts. The mandate changes, so it needs confirming
+// Add or remove one of the owner's favored experts. The mandate changes, so it needs confirming
 // again, and plans made under the old revision can no longer be approved.
 export function togglePreferredExpert(name: string) {
   const m = read<Mandate>(K.mandate, DEFAULT_MANDATE);

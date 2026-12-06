@@ -1,5 +1,7 @@
 "use client";
 
+import { IdeaField } from "@/components/idea-field";
+import { Select } from "@/components/select";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { BadgeCheck, ChevronDown, FileLock2, FlaskConical, Loader2, PenLine, ShieldCheck, Tag, Timer, Wallet } from "lucide-react";
@@ -11,6 +13,14 @@ import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
+
+// Categories planned for later. Buyers' agents do not ask these questions yet, so they cannot be sold.
+const LATER_CATEGORIES = [
+  { label: "Depeg risk", question: "how likely a stablecoin is to drift from its peg?" },
+  { label: "Liquidation risk", question: "how close a loan is to liquidation under price moves?" },
+  { label: "Yield comparison", question: "where idle assets earn the most within a risk limit?" },
+  { label: "Impermanent loss", question: "how much an LP position could lose against holding?" },
+];
 
 const CATEGORIES: Record<string, { label: string; question: string; brand: "uniswap" | "saucerswap" | "morpho" | "hedera" }> = {
   stress_test: { brand: "hedera", label: "Stress test", question: "How much USDC is at risk if ETH drops?" },
@@ -247,6 +257,16 @@ function SellWizard({ initialName = "" }: { initialName?: string }) {
                     <span className="min-w-0"><span className="block text-[15px] font-semibold">{c.label}</span><span className="mt-1 block text-[13px] text-ink-2">Answers {c.question.charAt(0).toLowerCase() + c.question.slice(1)}</span></span>
                   </button>
                 ))}
+                {LATER_CATEGORIES.map(({ label, question }) => (
+                  <div key={label} className="choice-card choice-later" aria-disabled="true">
+                    <span className="min-w-0"><span className="flex items-center gap-2 text-[15px] font-semibold">{label}<span className="rounded-full bg-white/10 px-2 py-0.5 text-[11.5px] font-semibold">Coming later</span></span><span className="mt-1 block text-[13px] text-ink-2">Answers {question}</span></span>
+                  </div>
+                ))}
+                <div className="md:col-span-2">
+                  <IdeaField kind="category" placeholder="For example, how likely a stablecoin is to lose its peg this week"
+                    labels={Object.fromEntries(Object.entries(CATEGORIES).map(([id, c]) => [id, c.label]))}
+                    onUse={(id) => pickService(id)} />
+                </div>
                 <p className="panel px-3 py-2.5 text-[13px] text-ink-2 md:col-span-2">Picking a category loads starter code for the method. You edit it in step 5.</p>
               </div>}
               {step === 4 && <Field id="ens-label" label="ENS label" help="Your listing uses a name under teraan.eth. The suggestion comes from your method name.">
@@ -279,9 +299,7 @@ function SellWizard({ initialName = "" }: { initialName?: string }) {
                   <input id="payout" className={input} value={payoutOverride ?? hederaOf} placeholder="0.0.12345" onChange={(e) => setPayTo(e.target.value)} />
                 </Field>
                 <Field id="model" label="Model for the explanation" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="gemini" size={15} />Gemini explains your structured result.</span>}>
-                  <select id="model" className={input} value={model} onChange={(e) => setModel(e.target.value)}>
-                    {MODELS.map((option) => <option key={option}>{option}</option>)}
-                  </select>
+                  <Select id="model" label="Model for the explanation" className="w-full" value={model} onChange={setModel} options={MODELS.map((m) => ({ value: m, label: m }))} />
                 </Field>
                 <Field id="eta" label="Answer time in seconds" help="Give buyers an estimate between 5 and 120 seconds.">
                   <input id="eta" className={input} type="number" min={5} max={120} value={eta} onChange={(e) => setEta(e.target.value)} />

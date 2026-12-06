@@ -1,6 +1,7 @@
 "use client";
 // Market: every listing resolved live from ENS, as a grid of offer cards. The page fits the
 // viewport; only the grid scrolls. View opens the full records in a glass dialog.
+import { Select } from "@/components/select";
 import { useState } from "react";
 import { Avatar, Detail, OfferCard, ORDER, SERVICE, isVerified, priceOf } from "@/components/listing";
 import { ArrowUpDown, Bot, FileLock2, Globe, Info, RefreshCw, Search, ShieldCheck, Store, UserCheck } from "lucide-react";
@@ -51,7 +52,7 @@ export default function Market() {
       <section aria-label="Offers" className="glass-tile market-board">
         <div className="market-toolbar">
           <div className="segmented" role="group" aria-label="Filter by category">
-            {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]]), ["chosen", `Chosen${chosenNames.length ? ` (${chosenNames.length})` : ""}`]].map(([id, name]) => (
+            {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]]), ["chosen", `Favored${chosenNames.length ? ` (${chosenNames.length})` : ""}`]].map(([id, name]) => (
               <button key={id} type="button" aria-pressed={service === id} onClick={() => setService(id)}>{name}</button>
             ))}
           </div>
@@ -60,20 +61,20 @@ export default function Market() {
             <span className="sr-only">Search offers</span>
             <input type="search" placeholder="Search methods, models or ENS names" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
           </label>
-          <label className="market-sort">
+          <div className="market-sort">
             <ArrowUpDown size={15} className="text-ink-3" aria-hidden />
-            <span className="text-ink-3">Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.currentTarget.value as typeof sort)} aria-label="Sort offers">
-              <option value="price">Lowest price</option>
-              <option value="eta">Fastest answer</option>
-              <option value="name">Name</option>
-            </select>
-          </label>
+            <span className="text-ink-3" aria-hidden>Sort</span>
+            <Select label="Sort offers" size="sm" value={sort} onChange={setSort} options={[
+              { value: "price", label: "Lowest price", text: "Cheapest answer first" },
+              { value: "eta", label: "Fastest answer", text: "Shortest answer time first" },
+              { value: "name", label: "Name", text: "A to Z by ENS name" },
+            ]} />
+          </div>
         </div>
         {err && <div className="px-1 pb-2"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
         <div className="market-grid" aria-busy={loading}>
           {rows.map((l) => <OfferCard key={l.name} l={l} onView={() => setOpen(l.name)} />)}
-          {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? (service === "chosen" && !chosenNames.length ? "No chosen experts yet. Tap the star on a stress test or exit plan to choose one." : "No offer matches this search.") : "Offers are unavailable."}</p>}
+          {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? (service === "chosen" && !chosenNames.length ? "No favored experts yet. Tap the star on a stress test or exit plan to favor one." : "No offer matches this search.") : "Offers are unavailable."}</p>}
         </div>
       </section>
 

@@ -33,13 +33,13 @@ export function chooseSeller(market: ResolvedListing[], service: "stress_test" |
   const passing: ResolvedListing[] = [];
   const left = m.serviceBudget.perSessionHbar - spentHbar;
   const preferred = Array.isArray(m.serviceBudget.preferred) ? m.serviceBudget.preferred.filter((n) => typeof n === "string") : [];
-  // The owner's chosen experts narrow this service only if one of them offers it.
+  // The owner's favored experts narrow this service only if one of them offers it.
   const onlyChosen = market.some((x) => x.service === service && preferred.includes(x.name));
   for (const l of market.filter((x) => x.service === service)) {
     const price = hbarOf(l.price);
     let reason = "eligible";
     if (exclude.includes(l.name)) reason = "already refused in this decision";
-    else if (onlyChosen && !preferred.includes(l.name)) reason = "not one of your chosen experts";
+    else if (onlyChosen && !preferred.includes(l.name)) reason = "not one of your favored experts";
     else if (l.status !== "active") reason = `ENS status ${l.status}`;
     else if (!l.proofValid) reason = "verifier proof missing or stale";
     else if (service === "stress_test" && !m.goal.requiredScenarios.every((sc) => l.coverage.scenarios.includes(sc))) reason = `does not cover ${m.goal.requiredScenarios.filter((sc) => !l.coverage.scenarios.includes(sc)).join(", ")}`;
@@ -53,6 +53,6 @@ export function chooseSeller(market: ResolvedListing[], service: "stress_test" |
   passing.sort((a, b) => hbarOf(a.price) - hbarOf(b.price) || a.etaSec - b.etaSec || a.name.localeCompare(b.name));
   const chosen = passing[0] ?? null;
   for (const v of verdicts) if (v.ok && chosen && v.name !== chosen.name) v.reason = `eligible but ${chosen.name} is cheaper or faster`;
-  if (chosen) verdicts.find((v) => v.name === chosen.name)!.reason = onlyChosen ? "chosen: one of your chosen experts" : "chosen: cheapest eligible offer";
+  if (chosen) verdicts.find((v) => v.name === chosen.name)!.reason = onlyChosen ? "chosen: one of your favored experts" : "chosen: cheapest eligible offer";
   return { chosen, verdicts };
 }

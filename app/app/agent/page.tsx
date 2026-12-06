@@ -1,4 +1,5 @@
 "use client";
+import { IdeaField } from "@/components/idea-field";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { RerangePlan } from "@/lib/agent/rerange";
 import type { RepayPlan } from "@/lib/agent/repay";
@@ -600,6 +601,16 @@ const GOALS = [
   { id: "repay", title: "Repay the Morpho Loan", icon: brandIcon("morpho"), text: "Find out how to get enough USDC to repay your loan." },
 ] as const;
 
+// Goals planned for later, shown greyed out so users see what the agent will take on next.
+const LATER_GOALS = [
+  { title: "Keep a Loan Safe", text: "Add collateral or repay before the health factor gets close to liquidation." },
+  { title: "Protect Against a Depeg", text: "Move out of a stablecoin when it drifts from its peg." },
+  { title: "Rebalance to Target Weights", text: "Keep the portfolio at the mix of assets you set." },
+  { title: "Compound LP Fees", text: "Collect earned fees and add them back to the position." },
+  { title: "Put Idle USDC to Work", text: "Move unused USDC to the best yield within your risk limits." },
+  { title: "Buy ETH on a Schedule", text: "Spread purchases over time instead of buying at once." },
+];
+
 const STEP_TITLES = ["Choose a Goal", "Describe Your Goal", "Review and Confirm", "Run the Agent", "Approve the Plan"];
 const STEP_TEXT = [
   "Pick what you want the agent to take care of. The figures come from your portfolio.",
@@ -614,6 +625,7 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
   const [chosen, setChosen] = useState(!!ask);
   const [step, setStep] = useState(ask ? 2 : 1);
   const [draftReady, setDraftReady] = useState(false);
+  const [typed, setTyped] = useState<string>(); // a goal the user typed, carried into step 2
   const [dirty, setDirty] = useState(false);
   const [run, setRun] = useState<RunStatus>({ busy: false, ready: false, complete: false });
   const [mandate] = useMandate();
@@ -672,13 +684,22 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
                     <span><span className="block text-[15px] font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
                   </button>
                 ))}
+                {LATER_GOALS.map(({ title, text }) => (
+                  <div key={title} className="choice-card choice-later flex-col" aria-disabled="true">
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11.5px] font-semibold">Coming later</span>
+                    <span><span className="block text-[15px] font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
+                  </div>
+                ))}
               </div>
+              <IdeaField kind="goal" placeholder="For example, keep my loan from being liquidated if ETH drops"
+                labels={Object.fromEntries(GOALS.map((g) => [g.id, g.title]))}
+                onUse={(id, text) => { chooseGoal(id as AgentGoal); setTyped(text); setChosen(true); setStep(2); }} />
               <div className="flow-actions">
                 <Button onClick={() => { chooseGoal(goal); setChosen(true); setStep(2); }}>Continue</Button>
                 <span className="text-[13px] text-ink-2">New to liquidity positions?<Explain term="LP">You supply two assets to a trading pool. The price range decides when your assets are available for trades.</Explain></span>
               </div>
             </>}
-      <MandateEditor key={goal} goal={goal} step={step} initialText={ask} onDraft={() => setDirty(true)}
+      <MandateEditor key={`${goal}-${typed ?? ""}`} goal={goal} step={step} initialText={typed ?? ask} onDraft={() => setDirty(true)}
         onTextChange={() => { setDirty(true); setDraftReady(false); }}
         onReview={() => { setDirty(true); setDraftReady(true); setStep(3); }}
         onConfirm={(revision) => { updateAgentProgress({ goal, confirmation: { goal, revision } }); setDraftReady(false); setDirty(false); setStep(4); }}

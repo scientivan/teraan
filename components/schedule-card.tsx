@@ -1,5 +1,6 @@
 "use client";
 // Scheduled checks over the mandate horizon: start, stop, and see what each check found.
+import { Select } from "@/components/select";
 import { useCallback, useEffect, useState } from "react";
 import { CalendarClock, Loader2, Play, Square } from "lucide-react";
 import type { Mandate } from "@/lib/agent/types";
@@ -67,10 +68,8 @@ export function ScheduleCard({ mandate }: { mandate: Mandate }) {
       {err && <p className="px-3 text-[12.5px] font-semibold text-red">{err}</p>}
       <div className="flex flex-wrap items-center gap-2 px-3 pb-3">
         {active ? <Button kind="ghost" icon={Square} onClick={() => stop(active.id)}>Stop the schedule</Button> : <>
-          <label htmlFor="every" className="sr-only">Check every</label>
-          <select id="every" value={every} onChange={(e) => setEvery(Number(e.target.value))} className="h-[38px] rounded-[10px] border border-line bg-card px-2 text-[13.5px] font-semibold">
-            {[15, 30, 60, 180].map((m) => <option key={m} value={m}>Every {m} min</option>)}
-          </select>
+          <Select id="every" label="Check every" value={String(every)} onChange={(v) => setEvery(Number(v))}
+            options={[15, 30, 60, 180].map((m) => ({ value: String(m), label: `Every ${m < 60 ? `${m} min` : `${m / 60} h`}` }))} />
           <Button icon={busy ? Loader2 : Play} onClick={start} disabled={busy || !mandate.approvedAt}>{busy ? "Starting" : "Start checking"}</Button>
           {!feeAuth && <><label htmlFor="sch-pass" className="sr-only">Operator passcode</label><input id="sch-pass" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-36 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
           <span className="text-[12.5px] text-ink-2">{feeAuth ? "Paid from your fee account." : "Teraan's testnet accounts pay, so the operator passcode is needed. Open a fee account in Advanced Settings to pay yourself."}</span>
