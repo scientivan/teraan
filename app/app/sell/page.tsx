@@ -1,5 +1,6 @@
 "use client";
 
+import { LaterStrip } from "@/components/later";
 import { IdeaField } from "@/components/idea-field";
 import { LATER_CATEGORIES } from "@/components/listing";
 import { Select } from "@/components/select";
@@ -271,6 +272,8 @@ function SellWizard({ initialName = "" }: { initialName?: string }) {
                   <textarea id="method-source" className={input + " min-h-64 resize-y py-2.5 font-mono text-[13px]"} spellCheck={false}
                     value={source} onChange={(e) => { setSource(e.target.value); setTest(undefined); }} />
                 </Field>
+                <LaterStrip title="More ways to write a method" items={["Templates with your own numbers", "Prompt methods", "Python", "WASM"]}
+                  note="JavaScript is the only method type today. Every type will run sealed in the same isolated environment, with its hash on ENS." />
                 <div><Button kind="ghost" icon={FlaskConical} onClick={runTest}>Test on sample input</Button></div>
                 {test && <div className="rounded-xl border border-line p-3" role="status">
                   <h3 className={`text-sm font-semibold ${test.ok ? "text-green-ink" : "text-red"}`}>{test.ok ? "Sample Test Passed" : "Sample Test Failed"}</h3>
@@ -291,6 +294,8 @@ function SellWizard({ initialName = "" }: { initialName?: string }) {
                 <Field id="payout" label="Payout account" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="hedera" size={15} />Enter a Hedera testnet account.</span>}>
                   <input id="payout" className={input} value={payoutOverride ?? hederaOf} placeholder="0.0.12345" onChange={(e) => setPayTo(e.target.value)} />
                 </Field>
+                <LaterStrip className="md:col-span-2" title="More ways to get paid" items={["USDC on Hedera", "Monthly subscriptions", "Volume discounts"]}
+                  note="Payments stay on Hedera over x402. Only the token and the pricing change." />
                 <Field id="model" label="Model for the explanation" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="gemini" size={15} />Gemini explains your structured result.</span>}>
                   <Select id="model" label="Model for the explanation" className="w-full" value={model} onChange={setModel} options={MODELS.map((m) => ({ value: m, label: m }))} />
                 </Field>

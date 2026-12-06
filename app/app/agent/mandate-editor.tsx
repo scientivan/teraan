@@ -1,5 +1,6 @@
 "use client";
 
+import { LaterTag } from "@/components/later";
 import { Select } from "@/components/select";
 import { useState, type ReactNode } from "react";
 import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, LogOut, Route, Settings2, Store, Target, Timer, TrendingUp, Wallet, X, Plus } from "lucide-react";
@@ -289,6 +290,11 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
                     </div>
                   );
                 })}
+                {[["Add collateral", "Top up a loan before it nears liquidation"], ["Bridge", "Move funds between networks within a cap"], ["Limit orders", "Sell only at or above a price you set"]].map(([t, d]) => (
+                  <div key={t} aria-disabled="true" className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 opacity-55 last:border-0">
+                    <span className="flex-1"><span className="flex flex-wrap items-center gap-2 text-[13.5px] font-semibold">{t}<LaterTag /></span><span className="block text-[12.5px] text-ink-2">{d}</span></span>
+                  </div>
+                ))}
               </div>
               <div className="panel">
                 <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5">

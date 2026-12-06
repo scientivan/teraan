@@ -1,6 +1,7 @@
 "use client";
 // Portfolio: what the agent's accounts hold right now, read live from Hedera testnet and
 // Unichain Sepolia. Built to fit one screen: exposure, the two positions, goals, quotes.
+import { LaterStrip } from "@/components/later";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Gauge, Layers, ShieldCheck, SlidersHorizontal } from "lucide-react";
@@ -190,6 +191,8 @@ export default function Portfolio() {
               <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ))}
+          <LaterStrip className="md:col-span-3" title="More venues for the agent" items={["Aave", "Curve", "Morpho on Base", "Arbitrum", "Bonzo on Hedera"]}
+            note="More venues later. Every expert answer is still paid and logged on Hedera, so each new venue adds Hedera transactions." />
         </nav>
 
         {[

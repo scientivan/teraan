@@ -2,6 +2,7 @@
 // Wallet Receipts, read from chain: every decision Teraan's agent wrote to its public HCS topic,
 // grouped per decision, with the HashScan and Uniscan transactions it points to. The log holds no
 // wallet address on purpose, so runs started in this browser are only marked, never the source.
+import { LaterTag } from "@/components/later";
 import { useEffect, useMemo, useState } from "react";
 import { Ban, BadgeCheck, RefreshCw, ReceiptText, Waves } from "lucide-react";
 import { useRuns } from "@/lib/ui/store";
@@ -68,6 +69,10 @@ export default function Receipts() {
               {([["all", "All"], ["mine", "Started here"], ["traded", "Traded"], ["refused", "Refused"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
             </div>
             <span className="flex items-center gap-1.5 px-2 text-[13px]"><BrandMark id="hedera" size={16} /><ExtLink href={`https://hashscan.io/testnet/topic/${log?.topic ?? "0.0.11750452"}`}>Topic {log?.topic ?? "0.0.11750452"} on HashScan</ExtLink></span>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {["Export CSV", "Tax report", "Monthly summary"].map((x) => <span key={x} aria-disabled="true" className="later-pill">{x}</span>)}
+            <LaterTag />
           </div>
           {error && <div className="mt-3"><Note icon={Ban} title="Log Unavailable" tone="amber">{error}</Note></div>}
           <div className="mt-3 min-h-0 flex-1 overflow-auto max-lg:max-h-[52vh]">

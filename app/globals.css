@@ -850,3 +850,4 @@ textarea.flow-input { padding: 12px 14px; line-height: 1.5; }
 .version-item[data-live] .version-dot { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px #3e6bf733; }
 .choice-card.choice-later { padding: 10px 14px; }
 .later-offer { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 18px; border-radius: 18px; border: 1px dashed #ffffff26; opacity: .55; filter: grayscale(1); cursor: not-allowed; min-height: 140px; }
+.later-pill { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px dashed #ffffff2e; font-size: 12.5px; font-weight: 600; color: var(--ink-2); opacity: .7; cursor: not-allowed; }
