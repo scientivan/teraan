@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T03:06:21.993Z",
+  "title": "Design System: Teraan",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "tonalRamp": [
+          "oklch(15% 0.2230 267.4)",
+          "oklch(26% 0.2230 267.4)",
+          "oklch(38% 0.2230 267.4)",
+          "oklch(49% 0.2230 267.4)",
+          "oklch(61% 0.2230 267.4)",
+          "oklch(72% 0.2230 267.4)",
+          "oklch(84% 0.2230 267.4)",
+          "oklch(95% 0.2230 267.4)"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Cobalt Hover",
+        "tonalRamp": [
+          "oklch(15% 0.2164 267.1)",
+          "oklch(26% 0.2164 267.1)",
+          "oklch(38% 0.2164 267.1)",
+          "oklch(49% 0.2164 267.1)",
+          "oklch(61% 0.2164 267.1)",
+          "oklch(72% 0.2164 267.1)",
+          "oklch(84% 0.2164 267.1)",
+          "oklch(95% 0.2164 267.1)"
+        ]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Pale Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0830 273.9)",
+          "oklch(26% 0.0830 273.9)",
+          "oklch(38% 0.0830 273.9)",
+          "oklch(49% 0.0830 273.9)",
+          "oklch(61% 0.0830 273.9)",
+          "oklch(72% 0.0830 273.9)",
+          "oklch(84% 0.0830 273.9)",
+          "oklch(95% 0.0830 273.9)"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Smoked Blue",
+        "tonalRamp": [
+          "oklch(15% 0.0724 269.6)",
+          "oklch(26% 0.0724 269.6)",
+          "oklch(38% 0.0724 269.6)",
+          "oklch(49% 0.0724 269.6)",
+          "oklch(61% 0.0724 269.6)",
+          "oklch(72% 0.0724 269.6)",
+          "oklch(84% 0.0724 269.6)",
+          "oklch(95% 0.0724 269.6)"
+        ]
+      },
+      "meter-start": {
+        "role": "secondary",
+        "displayName": "Periwinkle",
+        "tonalRamp": [
+          "oklch(15% 0.1586 267.1)",
+          "oklch(26% 0.1586 267.1)",
+          "oklch(38% 0.1586 267.1)",
+          "oklch(49% 0.1586 267.1)",
+          "oklch(61% 0.1586 267.1)",
+          "oklch(72% 0.1586 267.1)",
+          "oklch(84% 0.1586 267.1)",
+          "oklch(95% 0.1586 267.1)"
+        ]
+      },
+      "meter-end": {
+        "role": "secondary",
+        "displayName": "Cyan",
+        "tonalRamp": [
+          "oklch(15% 0.0941 195.5)",
+          "oklch(26% 0.0941 195.5)",
+          "oklch(38% 0.0941 195.5)",
+          "oklch(49% 0.0941 195.5)",
+          "oklch(61% 0.0941 195.5)",
+          "oklch(72% 0.0941 195.5)",
+          "oklch(84% 0.0941 195.5)",
+          "oklch(95% 0.0941 195.5)"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Warm Amber",
+        "tonalRamp": [
+          "oklch(15% 0.0898 80.5)",
+          "oklch(26% 0.0898 80.5)",
+          "oklch(38% 0.0898 80.5)",
+          "oklch(49% 0.0898 80.5)",
+          "oklch(61% 0.0898 80.5)",
+          "oklch(72% 0.0898 80.5)",
+          "oklch(84% 0.0898 80.5)",
+          "oklch(95% 0.0898 80.5)"
+        ]
+      },
+      "warning-soft": {
+        "role": "tertiary",
+        "displayName": "Smoked Amber",
+        "tonalRamp": [
+          "oklch(15% 0.0417 67.3)",
+          "oklch(26% 0.0417 67.3)",
+          "oklch(38% 0.0417 67.3)",
+          "oklch(49% 0.0417 67.3)",
+          "oklch(61% 0.0417 67.3)",
+          "oklch(72% 0.0417 67.3)",
+          "oklch(84% 0.0417 67.3)",
+          "oklch(95% 0.0417 67.3)"
+        ]
+      },
+      "refusal": {
+        "role": "tertiary",
+        "displayName": "Soft Red",
+        "tonalRamp": [
+          "oklch(15% 0.0730 21.8)",
+          "oklch(26% 0.0730 21.8)",
+          "oklch(38% 0.0730 21.8)",
+          "oklch(49% 0.0730 21.8)",
+          "oklch(61% 0.0730 21.8)",
+          "oklch(72% 0.0730 21.8)",
+          "oklch(84% 0.0730 21.8)",
+          "oklch(95% 0.0730 21.8)"
+        ]
+      },
+      "refusal-soft": {
+        "role": "tertiary",
+        "displayName": "Smoked Red",
+        "tonalRamp": [
+          "oklch(15% 0.0548 18.6)",
+          "oklch(26% 0.0548 18.6)",
+          "oklch(38% 0.0548 18.6)",
+          "oklch(49% 0.0548 18.6)",
+          "oklch(61% 0.0548 18.6)",
+          "oklch(72% 0.0548 18.6)",
+          "oklch(84% 0.0548 18.6)",
+          "oklch(95% 0.0548 18.6)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Charcoal",
+        "tonalRamp": [
+          "oklch(15% 0.0094 53.1)",
+          "oklch(26% 0.0094 53.1)",
+          "oklch(38% 0.0094 53.1)",
+          "oklch(49% 0.0094 53.1)",
+          "oklch(61% 0.0094 53.1)",
+          "oklch(72% 0.0094 53.1)",
+          "oklch(84% 0.0094 53.1)",
+          "oklch(95% 0.0094 53.1)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card Charcoal",
+        "tonalRamp": [
+          "oklch(15% 0.0111 56.0)",
+          "oklch(26% 0.0111 56.0)",
+          "oklch(38% 0.0111 56.0)",
+          "oklch(49% 0.0111 56.0)",
+          "oklch(61% 0.0111 56.0)",
+          "oklch(72% 0.0111 56.0)",
+          "oklch(84% 0.0111 56.0)",
+          "oklch(95% 0.0111 56.0)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Inset Panel",
+        "tonalRamp": [
+          "oklch(15% 0.0052 39.4 / 0.267)",
+          "oklch(26% 0.0052 39.4 / 0.267)",
+          "oklch(38% 0.0052 39.4 / 0.267)",
+          "oklch(49% 0.0052 39.4 / 0.267)",
+          "oklch(61% 0.0052 39.4 / 0.267)",
+          "oklch(72% 0.0052 39.4 / 0.267)",
+          "oklch(84% 0.0052 39.4 / 0.267)",
+          "oklch(95% 0.0052 39.4 / 0.267)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "tonalRamp": [
+          "oklch(15% 0.0068 67.7)",
+          "oklch(26% 0.0068 67.7)",
+          "oklch(38% 0.0068 67.7)",
+          "oklch(49% 0.0068 67.7)",
+          "oklch(61% 0.0068 67.7)",
+          "oklch(72% 0.0068 67.7)",
+          "oklch(84% 0.0068 67.7)",
+          "oklch(95% 0.0068 67.7)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Warm Secondary",
+        "tonalRamp": [
+          "oklch(15% 0.0120 59.5)",
+          "oklch(26% 0.0120 59.5)",
+          "oklch(38% 0.0120 59.5)",
+          "oklch(49% 0.0120 59.5)",
+          "oklch(61% 0.0120 59.5)",
+          "oklch(72% 0.0120 59.5)",
+          "oklch(84% 0.0120 59.5)",
+          "oklch(95% 0.0120 59.5)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Warm Muted",
+        "tonalRamp": [
+          "oklch(15% 0.0177 61.9)",
+          "oklch(26% 0.0177 61.9)",
+          "oklch(38% 0.0177 61.9)",
+          "oklch(49% 0.0177 61.9)",
+          "oklch(61% 0.0177 61.9)",
+          "oklch(72% 0.0177 61.9)",
+          "oklch(84% 0.0177 61.9)",
+          "oklch(95% 0.0177 61.9)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Warm Border",
+        "tonalRamp": [
+          "oklch(15% 0.0186 58.4)",
+          "oklch(26% 0.0186 58.4)",
+          "oklch(38% 0.0186 58.4)",
+          "oklch(49% 0.0186 58.4)",
+          "oklch(61% 0.0186 58.4)",
+          "oklch(72% 0.0186 58.4)",
+          "oklch(84% 0.0186 58.4)",
+          "oklch(95% 0.0186 58.4)"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Translucent Border",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0 / 0.133)",
+          "oklch(26% 0.0000 0.0 / 0.133)",
+          "oklch(38% 0.0000 0.0 / 0.133)",
+          "oklch(49% 0.0000 0.0 / 0.133)",
+          "oklch(61% 0.0000 0.0 / 0.133)",
+          "oklch(72% 0.0000 0.0 / 0.133)",
+          "oklch(84% 0.0000 0.0 / 0.133)",
+          "oklch(95% 0.0000 0.0 / 0.133)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.0)",
+          "oklch(26% 0.0000 0.0)",
+          "oklch(38% 0.0000 0.0)",
+          "oklch(49% 0.0000 0.0)",
+          "oklch(61% 0.0000 0.0)",
+          "oklch(72% 0.0000 0.0)",
+          "oklch(84% 0.0000 0.0)",
+          "oklch(95% 0.0000 0.0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Landing Display",
+        "purpose": "Marketplace introduction on wider screens."
+      },
+      "display-mobile": {
+        "displayName": "Mobile Landing Display",
+        "purpose": "Marketplace introduction below 640px."
+      },
+      "headline": {
+        "displayName": "Workspace Heading",
+        "purpose": "Route titles."
+      },
+      "title": {
+        "displayName": "Card Heading",
+        "purpose": "Titles that identify a task or data group."
+      },
+      "body": {
+        "displayName": "Workspace Body",
+        "purpose": "Supporting text and row labels."
+      },
+      "label": {
+        "displayName": "Status Label",
+        "purpose": "Short chip text."
+      },
+      "action": {
+        "displayName": "Action Label",
+        "purpose": "Workspace buttons and numeric inputs."
+      },
+      "metric": {
+        "displayName": "Exposure Total",
+        "purpose": "Prominent tabular portfolio value."
+      }
+    },
+    "shadows": [
+      {
+        "name": "window",
+        "value": "inset 0 1px #ffffff1c, 0 22px 64px #130e0b80",
+        "purpose": "Defines the smoked-glass frame against the studio image."
+      },
+      {
+        "name": "card",
+        "value": "inset 0 1px #ffffff0d, 0 6px 18px -12px #0008",
+        "purpose": "Separates task surfaces from the surrounding frame."
+      },
+      {
+        "name": "wallet-popover",
+        "value": "0 12px 32px #0007",
+        "purpose": "Lifts the wallet disclosure above nearby content."
+      },
+      {
+        "name": "active-tab",
+        "value": "inset 0 0 0 1px #91a4ff42",
+        "purpose": "Reinforces the current route."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared CSS easing for arriving rows, ticks, and stamp."
+      },
+      {
+        "name": "row-in",
+        "value": "420ms",
+        "purpose": "Brings in agent timeline rows."
+      },
+      {
+        "name": "seal-in",
+        "value": "620ms",
+        "purpose": "Marks a completed successful proof in the illustrated replay."
+      },
+      {
+        "name": "replay-frame",
+        "value": "520ms",
+        "purpose": "Advances the illustrated proof checklist. Pause and reduced-motion preferences stop the loop."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Cobalt action for advancing the current task.",
+      "html": "<button type=\"button\" class=\"ds-primary\">Review mandate <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14m-7-7 7 7-7 7\"/></svg></button>",
+      "css": ".ds-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms, border-color 150ms; border: 0; background: var(--blue, #3558ea); color: #fff; } .ds-primary:not(:disabled):hover { background: var(--blue-hover, #2847d3); } .ds-primary:focus-visible { outline: 2px solid var(--blue-ink, #b7c5ff); outline-offset: 3px; } .ds-primary:disabled { cursor: not-allowed; opacity: 0.5; }"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Charcoal action for refreshing or reviewing supporting information.",
+      "html": "<button type=\"button\" class=\"ds-ghost\">Refresh</button>",
+      "css": ".ds-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 10px; font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms, border-color 150ms; border: 1px solid var(--line, #766b63); background: var(--card, #39332f); color: var(--ink, #fcf8f4); } .ds-ghost:not(:disabled):hover { border-color: var(--ink-3, #c7bcb3); } .ds-ghost:focus-visible { outline: 2px solid var(--blue-ink, #b7c5ff); outline-offset: 3px; } .ds-ghost:disabled { cursor: not-allowed; opacity: 0.5; }"
+    },
+    {
+      "name": "Mandate number field",
+      "kind": "input",
+      "refersTo": "mandate-input",
+      "description": "Inline quantity with an attached unit and an invalid state.",
+      "html": "<label class=\"ds-field\"><span>Mandate limit</span><span class=\"ds-field-shell\"><input aria-describedby=\"ds-mandate-unit\" type=\"number\" value=\"250\" min=\"0\"><span class=\"ds-field-unit\" id=\"ds-mandate-unit\">USDC</span></span></label>",
+      "css": ".ds-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink-2, #e1d9d3); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); font-size: 13.5px; } .ds-field-shell { display: flex; align-items: center; height: 38px; box-sizing: border-box; overflow: hidden; border: 1px solid var(--line, #766b63); border-radius: 10px; background: var(--card, #39332f); } .ds-field-shell:focus-within { border-color: var(--blue, #3558ea); } .ds-field-shell:has(input[aria-invalid=\"true\"]) { border-color: var(--red, #ffc0bd); } .ds-field input { width: 96px; height: 100%; box-sizing: border-box; border: 0; padding: 0 12px; background: transparent; color: var(--ink, #fcf8f4); font: 600 14px/1 Inter, sans-serif; font-variant-numeric: tabular-nums; text-align: right; outline: none; } .ds-field-unit { padding-inline: 10px; border-left: 1px solid var(--line-soft, #ffffff22); color: var(--ink-3, #c7bcb3); font-size: 12.5px; font-weight: 600; }"
+    },
+    {
+      "name": "Proof chip",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Explicit verification status on a muted blue pill.",
+      "html": "<span class=\"ds-chip\"><svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/></svg> Verified</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid color-mix(in oklab, var(--blue, #3558ea) 30%, transparent); border-radius: 9999px; background: var(--blue-soft, #28345c); color: var(--blue-ink, #b7c5ff); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); font-size: 12.5px; font-weight: 600; white-space: nowrap; }"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "workspace-tab",
+      "description": "Labeled tabs with a visible and accessible active route.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace example\"><a href=\"#portfolio\" aria-current=\"page\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 8V6H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8m14 7h1\"/></svg> Portfolio</a><a href=\"#market\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 10h16l-2-5H6l-2 5Zm1 0v9h14v-9m-9 9v-5h4v5\"/></svg> Market</a></nav>",
+      "css": ".ds-nav { display: flex; flex-wrap: wrap; gap: 8px; } .ds-nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 16px; border-radius: 12px; color: var(--ink-2, #e1d9d3); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); font-size: 13px; font-weight: 500; text-decoration: none; transition: background-color 150ms; } .ds-nav a:hover { background: var(--card, #39332f); } .ds-nav a[aria-current=\"page\"] { background: #435bd03d; color: #e3e9ff; box-shadow: inset 0 0 0 1px #91a4ff42; } .ds-nav a:focus-visible { outline: 2px solid var(--blue-ink, #b7c5ff); outline-offset: 3px; } @media (max-width: 639px) { .ds-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; } .ds-nav a { gap: 6px; padding-inline: 6px; font-size: 12px; } }"
+    },
+    {
+      "name": "Portfolio card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Smoked-glass card with a darker inset panel and aligned values.",
+      "html": "<section class=\"ds-card\"><h2>Morpho Blue loan</h2><dl><div><dt>Debt on Morpho</dt><dd>100 USDC</dd></div><div><dt>Collateral</dt><dd>0.40 WETH</dd></div></dl></section>",
+      "css": ".ds-card { min-width: 0; padding: 8px; border: 1px solid var(--line-soft, #ffffff22); border-radius: 19px; background: var(--glass-panel, linear-gradient(145deg, #ffffff16, #ffffff07)), var(--card, #39332f); box-shadow: inset 0 1px #ffffff0d, 0 6px 18px -12px #0008; color: var(--ink, #fcf8f4); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); } .ds-card h2 { margin: 12px 12px 8px; font-size: 16px; line-height: 1.375; } .ds-card dl { margin: 4px; border: 1px solid var(--line-soft, #ffffff22); border-radius: 12px; background: #1b181744; } .ds-card dl div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 13.5px; } .ds-card dl div + div { border-top: 1px solid var(--line-soft, #ffffff22); } .ds-card dt { color: var(--ink-2, #e1d9d3); } .ds-card dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Stablecoin exposure",
+      "kind": "custom",
+      "refersTo": "exposure-dial",
+      "description": "Partial arc shows cross-chain USDC exposure against a mandate limit.",
+      "html": "<div class=\"ds-exposure\"><div class=\"ds-dial\" style=\"--arc: 208deg\"><div><strong>200.00</strong><span>USDC across chains</span></div></div><span class=\"ds-limit\">Mandate limit 250 USDC</span></div>",
+      "css": ".ds-exposure { text-align: center; color: var(--ink, #fcf8f4); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); } .ds-dial { position: relative; display: grid; place-items: center; width: 11rem; height: 9.25rem; margin-inline: auto; } .ds-dial::before, .ds-dial::after { position: absolute; inset: 0 0 auto; width: 100%; aspect-ratio: 1; border-radius: 50%; content: \"\"; mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); pointer-events: none; } .ds-dial::before { background: conic-gradient(from 230deg, #ffffff20 0deg 260deg, transparent 260deg); } .ds-dial::after { background: conic-gradient(from 230deg, #7197ff, #79dddd var(--arc), transparent var(--arc)); } .ds-dial[data-over-limit] { color: var(--red, #ffc0bd); } .ds-dial[data-over-limit]::after { background: conic-gradient(from 230deg, #7197ff, #f8bc7b 145deg, #ff9d9c var(--arc), transparent var(--arc)); } .ds-dial div { margin-top: 24px; } .ds-dial strong { font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; } .ds-dial span { display: block; margin-top: 6px; color: var(--ink-2, #e1d9d3); font-size: 12px; font-weight: 500; } .ds-limit { display: inline-block; position: relative; padding: 2px 10px; border: 1px solid var(--line, #766b63); border-radius: 9999px; background: var(--card, #39332f); color: var(--ink-2, #e1d9d3); font-size: 12.5px; font-weight: 600; }"
+    },
+    {
+      "name": "Purchase settled",
+      "kind": "custom",
+      "refersTo": "proof-verdict",
+      "description": "A seal marks a successful proof and fee settlement.",
+      "html": "<div class=\"ds-verdict\"><span class=\"ds-verdict-mark\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 20h10m-5-17a3 3 0 0 0-3 3c0 2 1 3 1 5H7a3 3 0 0 0-3 3v2h16v-2a3 3 0 0 0-3-3h-3c0-2 1-3 1-5a3 3 0 0 0-3-3Z\"/></svg></span><div><strong>Payment settled</strong><small>All nine proof checks passed.</small></div></div>",
+      "css": ".ds-verdict { display: flex; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 12px; border: 1px solid #8ca9fa55; border-radius: 14px; background: linear-gradient(130deg, #34467d, #242f56); color: var(--ink, #fcf8f4); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); } .ds-verdict[data-refused] { border-color: #ffc0bd61; background: var(--red-soft, #512c2d); } .ds-verdict-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid currentColor; border-radius: 50%; color: var(--blue-ink, #b7c5ff); } .ds-verdict[data-refused] .ds-verdict-mark { color: var(--red, #ffc0bd); } .ds-verdict strong { display: block; font-size: 14px; font-weight: 600; } .ds-verdict small { display: block; font-size: 12px; color: var(--ink-2, #e1d9d3); }"
+    },
+    {
+      "name": "Purchase refused",
+      "kind": "custom",
+      "refersTo": "proof-verdict-refused",
+      "description": "A refused verdict identifies the proof mismatch.",
+      "html": "<div class=\"ds-verdict\" data-refused><span class=\"ds-verdict-mark\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m6 6 12 12\"/></svg></span><div><strong>Payment refused</strong><small>The seller answered with a different model.</small></div></div>",
+      "css": ".ds-verdict { display: flex; align-items: center; gap: 12px; min-height: 66px; box-sizing: border-box; padding: 12px; border: 1px solid #8ca9fa55; border-radius: 14px; background: linear-gradient(130deg, #34467d, #242f56); color: var(--ink, #fcf8f4); font-family: var(--font-sans, Inter, -apple-system, BlinkMacSystemFont, \"Helvetica Neue\", sans-serif); } .ds-verdict[data-refused] { border-color: #ffc0bd61; background: var(--red-soft, #512c2d); } .ds-verdict-mark { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 1px solid currentColor; border-radius: 50%; color: var(--blue-ink, #b7c5ff); } .ds-verdict[data-refused] .ds-verdict-mark { color: var(--red, #ffc0bd); } .ds-verdict strong { display: block; font-size: 14px; font-weight: 600; } .ds-verdict small { display: block; font-size: 12px; color: var(--ink-2, #e1d9d3); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Studio at Dusk",
+    "overview": "**[Fakta]** Teraan takes its name from *tanda tera*, the seal of accuracy. It is a marketplace for AI agents to buy expertise, with hardware-backed proof as the product design and privacy for both the seller’s method and the buyer’s input. DeFi strategies are the first catalog. The Hedera agent is the demo buyer. [Product design](PRODUCT.md)\n\n**[Inferensi]** Studio at Dusk describes the interface’s warm studio image and charcoal glass. The material frames compact, legible work surfaces. The experience leads from browsing expertise to seeing payment depend on verification, then brings the same clarity to portfolio risk and actions within a mandate.\n\n**[Fakta]** Dien selected CodeXr UI’s Admin Dashboard v25 as a visual reference. Teraan adapts its hierarchy and density through an original studio image, a header-led workspace, and views built around DeFi positions and purchase evidence. [Reference](https://codexrui.com/components/admin-dashboard-v25) · [Redesign record](AI_USAGE.md) · [Studio image](public/studio-at-dusk.webp)",
+    "keyCharacteristics": [
+      "**[Fakta]** Warm photographic backdrop under charcoal glass.",
+      "**[Fakta]** Inter for both the landing and the workspace.",
+      "**[Fakta]** Cobalt actions, light blue proof markers, and a cyan exposure arc.",
+      "**[Fakta]** A visible purchase verdict on the landing and a portfolio led by exposure, liquidity, and debt. [Visual styles](app/globals.css) · [Landing](app/page.tsx) · [Portfolio](app/app/page.tsx)"
+    ],
+    "rules": [],
+    "dos": [
+      "**[Inferensi]** Do keep imagery behind the glass and give data a legible surface. [Surface styles](app/globals.css)",
+      "**[Inferensi]** Do pair a status color with a word and, where available, an icon. Show the fee and the check that changed the verdict. [Purchase replay](components/hero-demo.tsx)",
+      "**[Inferensi]** Do keep the exposure total, cap, and units together at every width. [Portfolio](app/app/page.tsx)",
+      "**[Inferensi]** Do label illustrative replays, network context, and demo-wallet data at the point of use. [Purchase replay](components/hero-demo.tsx) · [Workspace header](components/workspace-header.tsx) · [Portfolio](app/app/page.tsx)",
+      "**[Inferensi]** Do reserve the animated verdict seal for completed verification. [Purchase replay](components/hero-demo.tsx)"
+    ],
+    "donts": []
+  }
+}
