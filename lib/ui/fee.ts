@@ -56,7 +56,10 @@ export function useFeeAccount(owner: string | null | undefined, mandateId: strin
   });
   const refund = () => run("Returning unspent HBAR", async () => {
     if (!auth) return;
-    const j = await call(auth, "refund"); setLastTx(j.txId); await refresh();
+    const before = status?.balanceHbar ?? Infinity;
+    const j = await call(auth, "refund"); setLastTx(j.txId);
+    // The mirror node lags consensus by a few seconds; poll until the balance drops.
+    for (let i = 0; i < 8; i++) { await new Promise((r) => setTimeout(r, 2500)); const s = await call(auth, "status"); setStatus(s); if (s.balanceHbar < before) break; }
   });
   return { auth, status, busy, err, lastTx, authorize, fund, refund, refresh };
 }

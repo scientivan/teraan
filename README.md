@@ -119,22 +119,56 @@ npx tsx scripts/test/guards.ts <run.json> # deadline, stale quote, notify-only g
 npx tsx scripts/ens/revoke.ts             # ENS permission test on Sepolia
 npx tsx eval/run.ts v3 test               # replay (needs MOCK_SEAL_KEY to open seller methods)
 npx tsx scripts/morpho/reborrow.ts        # reopen the demo Morpho loan after a repayment
+npx tsx scripts/test/sell-e2e.ts <label>  # publish and verify a seller listing as a wallet would
 npx tsx eval/run.ts pick-fixed            # dev-only choice of the fixed seller
 node tee/harness/build.mjs                # rebuild the CVM compose file
 ```
 
 ### Use your own wallet
 
-Press **Connect your wallet** in the sidebar (MetaMask or any injected EVM wallet). The app reads every connected account and looks for three things: a Hedera testnet account with USDC, a Uniswap v3 USDC/WETH 0.3% position on Unichain Sepolia, and an open Morpho loan in the test market. When it finds them, Portfolio, the agent, and the repay and LP range goals work on that wallet.
+Press **Your wallet** in the header (MetaMask, Rabby, or any injected EVM wallet). The app reads every connected account and looks for three things: a Hedera testnet account with USDC, a Uniswap v3 USDC/WETH 0.3% position on Unichain Sepolia, and an open Morpho loan in the test market. When it finds them, Portfolio, the agent, and the repay and LP range goals work on that wallet.
 
 The server never holds your key. It builds each transaction, your wallet signs and sends it, and the server checks the receipt (status and sender) before it builds the next one. A rejected or pending transaction stops the flow, and **Continue** resumes without sending anything twice. The wallet adds or switches to Unichain Sepolia (1301) and Hedera testnet (296) when needed.
 
+The mandate page also sets which balances count toward the cap (Hedera, Unichain wallet, Uniswap LP), which networks the agent may trade on, and which connected account and LP position it works on. The server checks every plan against these (`accounts_allowed` and `allowed_actions` in `lib/agent/guard.ts`) before anything is signed.
+
+Tested by hand on 6 Dec 2026 with Rabby on `localhost`: fee account funded from the wallet, a `repay.teraan.eth` answer paid from it, then a Uniswap swap ([`0xf17f…81e4`](https://sepolia.uniscan.xyz/tx/0xf17fbdcff121e13255b1dfc9b4a624ec46867dc08e6406f605b611a44f1281e4)) and a full Morpho repayment ([`0xa82e…20ba`](https://sepolia.uniscan.xyz/tx/0xa82ed9491b656efa4362187601eb25a77e1d9d0cfdbed876c55c860a978920ba)) signed in the wallet. Debt read back as 0. The same flows are also covered by scripts that sign exactly as a wallet would (`scripts/test/wallet-e2e.ts`, `repay-wallet-e2e.ts`, `rerange-wallet-e2e.ts`, `fee-e2e.ts`).
+
+### Pay for answers from your wallet
+
+x402 on Hedera needs a native Hedera signature from the account that pays, and browser wallets cannot produce one. So the wallet funds a fee account instead of signing each payment:
+
+1. The wallet signs a plain message once. From it the server derives a fee account for that wallet and mandate (`lib/wallet/fee.ts`).
+2. The wallet sends the session budget in HBAR to that account on Hedera testnet.
+3. Each answer is paid from the fee account, and never more than the mandate's per-answer and per-session limits.
+4. **Return unspent HBAR** sends the balance, minus a 0.01 HBAR network fee reserve, back to the wallet's Hedera account.
+
+Plainly: the money is yours, but the app signs the payments from the fee account. Without a fee account, answers are paid by the app's demo buyer account.
+
+### Run the agent on a schedule
+
+The agent page can run the mandate every 15, 30, 60 or 180 minutes until the mandate's horizon ends. Each run reads fresh data and checks the trigger; it never sends a trade, so a plan still waits for your approval.
+
+- Schedules are stored encrypted on a private Hedera topic (`lib/scheduler/store.ts`), so no database is needed.
+- A GitHub Actions cron (`.github/workflows/scheduler.yml`) calls `/api/scheduler/tick` every 15 minutes with a shared secret, and at most three due schedules run per tick. GitHub can delay scheduled runs by several minutes.
+- A schedule needs a fee account (answers are paid from it) or the demo passcode.
+
+### Sell an answer
+
+`/app/sell` lets anyone publish a paid answer under `<name>.teraan.eth`:
+
+1. Pick a service and edit the method, one function `run(input)` returning `{ result, explainPrompt }`. **Test on sample input** runs it in the browser.
+2. The method is encrypted in the browser to the CVM's public key. Only ciphertext is stored (on a Hedera topic), and only its hash is published.
+3. The wallet signs the listing (EIP-712, Sepolia). Teraan's operator writes exactly those records to ENS, plus the seller address and signature, so anyone can check who listed it.
+4. A separate verifier key checks the signature, the sealed method, the hash, the endpoint, the payout account and the price cap, then marks the listing active. It then appears on the Market page.
+
+Why the operator writes: setter roles on this ENSv2 resolver are scoped per record key, not per name, so a seller with write access could overwrite another seller's price (checked on Sepolia, then revoked). Tested on 6 Dec 2026 with Rabby: `rabbystress.teraan.eth` signed by the wallet, written and verified active.
+
 Limits, stated plainly:
 
-- Answers are still paid by the app's buyer account on Hedera, not by your wallet. x402 from a browser wallet is not built.
+- A self-service listing can be bought only after the CVM runs a build that knows the self-service gate (`node tee/harness/build.mjs`, then redeploy).
 - If one of the three positions is missing, the app says which one and keeps using the demo wallets.
 - The "contracts the agent may touch" list in the mandate is fixed in code. It is shown, not editable.
-- Tested with scripts that sign exactly as a wallet would (`scripts/test/wallet-e2e.ts`, `repay-wallet-e2e.ts`, `rerange-wallet-e2e.ts`), not with a person clicking MetaMask.
 
 To try it with the demo assets, import the demo testnet keys from your own `.env.local` into MetaMask yourself. Never paste real keys anywhere.
 
