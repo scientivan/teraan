@@ -53,7 +53,7 @@ export default function Market() {
           <div className="flex flex-1 flex-col gap-2 p-1">
             <Note icon={KeyRound} title="Two keys, two jobs">Sellers write price, model, and method hash. Only the verifier key can write the status and the proof. ENSv2 enforces this per record key.</Note>
             <Note icon={FileLock2} title="Sealed methods">Sellers publish a hash, never the code. The harness proves it ran the code with that hash.</Note>
-            <Note icon={Lock} title="Mock TEE today" tone="amber">Proofs are signed by a software key standing in for hardware. The payment logic around them is real.</Note>
+            <Note icon={Lock} title="Runs inside Intel TDX">The seller gate, the sealed methods, and the payment settlement run in a Phala TDX machine. Every answer carries a hardware quote the agent checks.</Note>
           </div>
           <CardHead title="How an offer earns trust" text="The agent picks the cheapest offer that is verified, covers the question, and fits the budget." />
         </Card>

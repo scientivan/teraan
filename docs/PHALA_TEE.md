@@ -1,6 +1,6 @@
 # Phala Cloud TEE: Real TDX Quotes for the Teraan Session
 
-This replaces the software-signed session quote of `docs/MOCK_TEE.md` with a hardware quote from an Intel TDX confidential VM (CVM) on Phala Cloud, while keeping the mock as a fallback. Status on 2026-12-06: **code ready and tested against the local dstack simulator; not yet deployed**, because the Phala CLI on this machine is not logged in.
+This replaces the software-signed session quote of `docs/MOCK_TEE.md` with a hardware quote from an Intel TDX confidential VM (CVM) on Phala Cloud, while keeping the mock as a fallback. Status on 2026-12-06 07:00 WIB: **the live app runs in full CVM mode** (`TEE_MODE=cvm`). The seller gate, the sealed methods, the Gemini call and the x402 facilitator run inside the CVM `teraan-harness`. See "Full Harness in the CVM (live)". The sections below it record how the project got there.
 
 ## What Was Built
 
@@ -61,13 +61,32 @@ With this service deployed and the diff applied:
 
 Honest pitch wording: "The session quote is now signed by Intel TDX hardware on Phala Cloud; the harness itself moving into the CVM is the next step."
 
-## Full Harness in the CVM (built, deploy pending)
+## Full Harness in the CVM (live)
 
-**[Fakta]** Built and tested locally in dev mode on 6 Dec 2026. The live deploy is run by the user because it carries the Gemini key. This section is updated with the CVM URL, compose-hash and a settlement from the CVM fee payer once that is done.
+**[Fakta]** Deployed on 6 Dec 2026 around 06:40 WIB by the user (the deploy carries the Gemini key as an encrypted Phala env var).
+
+- **CVM:** `teraan-harness`, app id `91d02dabbf53c8068a30976f236cfd3a777bc2ff`, `tdx.small`, dstack 0.6.5.
+- **Endpoint:** `https://91d02dabbf53c8068a30976f236cfd3a777bc2ff-8080.dstack-pha1-prod5.phala.network` (`/info` is public).
+- **Compose-hash:** `cb23f95ed221fc5d1880896423b06a3718deae70034568aaed18dd9ab83b949d`, read by the harness from its own RTMR3 event log and pinned in Vercel as `PHALA_COMPOSE_HASH`.
+- **Keys derived inside the CVM:** signer `0xfe77740DCEd1b66B9360a9caA0Bc27BFCDFe288d`, fee payer `0x5BfC1660907d76C7681760465e9235918097e9AA` (Hedera `0.0.11754108`, created by a 20 HBAR testnet transfer from the Teraan account, [tx](https://hashscan.io/testnet/transaction/0.0.11749804@1796517347.788057731)).
+- **Methods resealed** to the CVM key with `scripts/seal-cvm.ts`. All five method hashes equal the ENS `method_hash` values.
+- **First deploy failed:** the start script was 152 KB and Linux refuses one argument over 128 KB (`exec /bin/sh: argument list too long`). `build.mjs` now gzips and base64-encodes the inlined files (compose 67 KB) and refuses to build over 120 KB.
+
+| Test | Result |
+|---|---|
+| Local agent, sellers through a local app in CVM mode | 9/9 checks, `tdx_quote` "Intel TDX quote valid (TCB UpToDate)". Settlement `0.0.11754108@1796517939.802935006`: buyer `0.0.11749791` paid 0.3 HBAR to seller A `0.0.11749800`, network fee paid by the CVM fee payer `0.0.11754108` (mirror node). HCS seq 41 and 42. |
+| Local agent, sellers through `teraan.vercel.app` (Vercel as relay) | 9/9, settlement `0.0.11754108@1796518079.391441579`. |
+| Live `POST /api/agent/decide` on Vercel (buyer checks on Vercel, seller gate in the CVM) | `tdx_quote` ok, settlement `0.0.11754108@1796518115.275758184`, outcome `hold` with the default mandate. |
+
+**[Fakta]** The settlement transaction id starts with the CVM fee payer account, so the transfer was submitted by the key that only the attested compose can derive.
+
+**[Fakta]** Not yet repeated in CVM mode: the cheating-seller test. It needs `SELLER_B_MODEL_OVERRIDE` set as a CVM env var, which means one more deploy by the user. The same gate code refused the cheating seller in mock mode (see `docs/EVALUATION.md`).
+
+### How it was built
 
 | Step | How it is done | File |
 |---|---|---|
-| One service in one CVM | esbuild bundles `tee/harness/server.ts` with the same seller gate as the app (`lib/sellers/handler.ts`). `package.json` and `package-lock.json` (sha512 integrity) and the bundle are inlined into the compose file, which runs `npm ci` then the bundle on a digest-pinned `node:22-alpine`. The compose file is about 152 KB. | `tee/harness/build.mjs`, `tee/harness/docker-compose.yml` |
+| One service in one CVM | esbuild bundles `tee/harness/server.ts` with the same seller gate as the app (`lib/sellers/handler.ts`). `package.json` and `package-lock.json` (sha512 integrity) and the bundle are inlined into the compose file, which runs `npm ci` then the bundle on a digest-pinned `node:22-alpine`. The inlined files are gzipped and base64-encoded so the start script stays under the 128 KB argument limit. | `tee/harness/build.mjs`, `tee/harness/docker-compose.yml` |
 | Keys from the TEE | dstack `GetKey("teraan/harness/v1")`, then HKDF into the seal key (`teraan/cvm/root`), the quote and receipt signer (`teraan/cvm/signer`), and the x402 fee payer (`teraan/cvm/fee-payer`). No operator holds them. | `tee/harness/server.ts` |
 | Methods sealed to the CVM | The seller fetches `/info`, then encrypts its methods to the CVM's X25519 key on its own laptop (`scripts/seal-cvm.ts`). Vercel stores and forwards only ciphertext (`tee/harness/sealed.cvm.json`). | `scripts/seal-cvm.ts`, `lib/sellers/cvm.ts` |
 | Quote binds the signer | `report_data = sha256(sessionPubKey ‖ buyerNonce ‖ signer)`. The buyer pins the compose-hash read from RTMR3 (`PHALA_COMPOSE_HASH`) and always verifies the TDX quote. | `lib/harness/attest.ts`, `lib/harness/verify.ts` |

@@ -73,7 +73,7 @@ Selected receipts:
 
 ## TEE status
 
-Two modes exist in the code. Which one the live app uses is stated in [docs/PHALA_TEE.md](docs/PHALA_TEE.md).
+The live app runs in **Phala CVM mode** since 6 Dec 2026. Evidence (CVM endpoint, compose-hash, settlements paid by the CVM fee payer) is in [docs/PHALA_TEE.md](docs/PHALA_TEE.md). Two modes exist in the code:
 
 - **Phala CVM mode** (`TEE_MODE=cvm`). The seller gate, the sealed methods, the Gemini call and an x402 facilitator run inside one Intel TDX CVM on Phala Cloud (`tee/harness/`). Every key is derived inside the CVM from dstack `GetKey`. Each session quote carries a TDX quote whose report data binds the session key, the buyer nonce and the signer, and the buyer pins the compose hash. The Vercel app only forwards ciphertext.
 - **Mock mode.** The same gate runs in the Next.js app with software keys. The code path and checks are the same, but there is no hardware guarantee. Limits are listed in [docs/MOCK_TEE.md](docs/MOCK_TEE.md).
