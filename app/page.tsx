@@ -3,7 +3,7 @@ import {
   ArrowRight, BadgeCheck, Ban, Bot, Calculator, FileLock2, Fingerprint, Code2, FlaskConical, KeyRound,
   Lock, ScrollText, ShieldCheck, Stamp, Waves, Wallet,
 } from "lucide-react";
-import { BrandMark, brandIcon } from "@/components/brand";
+import { BrandMark, TeraanMark, TERAAN_HEADLINE, brandIcon } from "@/components/brand";
 import { HeroDemo } from "@/components/hero-demo";
 import { LandingRail } from "@/components/landing-rail";
 import { LiveMarket } from "@/components/live-market";
@@ -27,9 +27,9 @@ export default function Home() {
   return (
     <div id="home" className="glass-window">
       <header className="workspace-header">
-        <Link href="/" className="brand">
-          <span className="brand-mark"><Stamp size={20} aria-hidden /></span>
-          <span className="brand-text"><span className="block text-[17px] font-semibold leading-tight">Teraan</span><span className="block text-[12px] font-medium text-ink-3">Verifiable expertise for agents</span></span>
+        <Link href="/" className="brand" aria-label="Teraan home">
+          <TeraanMark />
+          <span className="brand-text text-[17px] font-semibold leading-tight">Teraan</span>
         </Link>
         <LandingRail />
         <Link href="/app" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc] hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
@@ -38,7 +38,7 @@ export default function Home() {
       <main className="workspace-content">
         <section className="grid items-stretch gap-3 lg:grid-cols-[.9fr_1.15fr]">
           <div className="glass-tile landing-intro flex flex-col justify-center py-6 md:p-7">
-            <h1 className="text-balance text-[34px] font-semibold leading-[1.07] tracking-[-0.04em] sm:text-[52px]">Verifiable Expertise for AI Agents</h1>
+            <h1 className="text-balance text-[32px] font-semibold leading-[1.07] tracking-[-0.04em] sm:text-[44px] xl:text-[52px]">{TERAAN_HEADLINE}</h1>
             <p className="mt-4 max-w-[43ch] text-[16px] leading-relaxed text-ink-2 sm:mt-5 sm:text-[17px]">Teraan means <em>tanda tera</em>, a seal of accuracy. Agents buy DeFi expertise and verify the method and model before paying. The seller’s method and the buyer’s input stay private.</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-6">
               <Link href="/app/market" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue px-4 text-[14px] font-semibold text-white hover:bg-blue-hover">Explore the market<ArrowRight size={17} aria-hidden /></Link>

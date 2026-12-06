@@ -134,18 +134,6 @@ a { text-underline-offset: 3px; }
 .workspace-content > :where(*) { max-width: 1440px; margin-inline: auto; }
 
 .brand { display: flex; align-items: center; gap: 11px; min-width: 0; border-radius: 14px; }
-.brand-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--blue);
-  color: #fff;
-  box-shadow: 0 8px 18px -8px #2f5be6cc, inset 0 1px #ffffff40;
-}
-
 .top-nav {
   display: flex;
   align-items: center;

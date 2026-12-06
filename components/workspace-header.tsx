@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Brain, ChevronDown, ReceiptText, Stamp, Wallet } from "lucide-react";
+import { Brain, ChevronDown, ReceiptText, Wallet } from "lucide-react";
 import { AskBar } from "./ask-bar";
+import { TeraanMark } from "./brand";
 import { FeeAccount } from "./fee-account";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { NAV, type WorkspaceRole } from "./nav";
@@ -51,8 +52,8 @@ export function WorkspaceHeader() {
   return (
     <header className="workspace-header">
       <a href="#workspace-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:rounded-xl focus:bg-blue focus:p-3">Skip to content</a>
-      <Link href="/" className="brand">
-        <span className="brand-mark"><Stamp size={20} strokeWidth={2} aria-hidden /></span>
+      <Link href="/" className="brand" aria-label="Teraan home">
+        <TeraanMark />
         <span className="brand-text">
           <span className="block text-[17px] font-semibold leading-tight">Teraan</span>
           <span className="flex items-center gap-1.5 text-[12px] font-medium text-ink-3"><span className="size-1.5 rounded-full bg-amber" aria-hidden />Testnet</span>

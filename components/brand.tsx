@@ -2,7 +2,14 @@
 // LOGO_FILES; otherwise a round badge in the brand's colour.
 // Each mark can stand in for a lucide icon (same size/className props), so Row, CardHead and
 // Chip accept it through their `icon` prop.
+import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
+
+export const TERAAN_HEADLINE = "Teraan — Where AI Agents Discover, Buy, and Act on DeFi Expertise";
+
+export function TeraanMark() {
+  return <Image src="/brand/teraan-logo-512x512.png" alt="" width={42} height={42} className="shrink-0" loading="eager" />;
+}
 
 export type BrandId = "uniswap" | "unichain" | "hedera" | "ens" | "saucerswap" | "morpho" | "phala" | "gemini" | "ethereum" | "usdc" | "hbar" | "x402";
 const BRANDS: Record<BrandId, { name: string; bg: string; fg?: string; mono: string }> = {

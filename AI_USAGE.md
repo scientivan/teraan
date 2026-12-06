@@ -29,4 +29,6 @@
 
 **[Fakta]** Codex menggunakan Playwright untuk mengambil dan memeriksa [enam tangkapan layar submission](screenshots/submission) dari aplikasi Teraan live. Halaman Agent menampilkan draf mandat contoh, halaman penjual menampilkan hasil uji atas input sampel, dan halaman kuitansi menampilkan keputusan yang sudah tercatat di Hedera testnet.
 
+**[Fakta]** Codex memasang logo kaca hijau kebiruan yang dipilih Dien pada header beranda, header dashboard, dan favicon. Codex juga memasang judul yang diberikan Dien pada beranda dan judul tab browser. ESLint, TypeScript, dan pemeriksaan halaman lokal dengan Playwright lulus untuk perubahan ini.
+
 **[Inferensi]** Tambahkan entri saat AI membantu pekerjaan, lalu lengkapi dengan kontribusi serta bukti review yang benar-benar dilakukan. Catat alat lain beserta hasil yang dipakai jika kontribusinya masuk repo. Tautkan paket kerja, file, dan commit terkait saat tersedia. Gunakan konfigurasi contoh dan fixture publik untuk bukti yang dibagikan.
