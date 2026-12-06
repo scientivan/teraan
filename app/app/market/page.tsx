@@ -1,9 +1,10 @@
 "use client";
 // Market: every listing resolved live from ENS, as a table with a detail panel beside it.
 // Picking a row swaps the panel; search, filters and the selection stay in place.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Activity, BadgeCheck, Bot, ChevronDown, FileLock2, Fingerprint, Globe, RefreshCw, Search, ShieldCheck, Store, Tag, Timer, UserCheck } from "lucide-react";
-import type { ResolvedListing } from "@/lib/ens/read";
+import { useMarket } from "@/lib/ui/market";
+import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Button, ButtonLink, Chip, Note, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
@@ -90,23 +91,10 @@ function Detail({ l }: { l: ResolvedListing }) {
 }
 
 export default function Market() {
-  const [data, setData] = useState<{ resolvedAt: string; listings: ResolvedListing[] } | null>(null);
-  const [revision, setRevision] = useState(0);
+  const { data, loading, error: err, retry } = useMarket();
   const [service, setService] = useState("all");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string>();
-  const [resolved, setResolved] = useState<{ revision: number; error?: string }>();
-  const loading = resolved?.revision !== revision;
-  const err = loading ? undefined : resolved?.error;
-
-  useEffect(() => {
-    const abort = new AbortController();
-    fetch("/api/market", { signal: abort.signal })
-      .then(async (r) => { if (!r.ok) throw new Error(await r.text()); return r.json() as Promise<{ resolvedAt: string; listings: ResolvedListing[] }>; })
-      .then((d) => { if (!abort.signal.aborted) { setData(d); setResolved({ revision }); } })
-      .catch((e: unknown) => { if (!abort.signal.aborted) setResolved({ revision, error: String(e).slice(0, 160) }); });
-    return () => abort.abort();
-  }, [revision]);
 
   const listings = data?.listings ?? [];
   const term = query.trim().toLowerCase();
@@ -164,7 +152,7 @@ export default function Market() {
             {!rows.length && <p className="px-3 py-8 text-center text-[13.5px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? "No offer matches this search." : "Offers are unavailable."}</p>}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
-            <Button kind="ghost" icon={RefreshCw} onClick={() => setRevision((v) => v + 1)} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button>
+            <Button kind="ghost" icon={RefreshCw} onClick={retry} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button>
             <ButtonLink href="/app/sell" icon={Tag}>Sell an answer</ButtonLink>
           </div>
         </section>

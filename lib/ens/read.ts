@@ -61,3 +61,11 @@ export async function readListing(name: string, expectedVerifier: Hex, resolverH
   const proofValid = !!proofSigner && proofSigner.toLowerCase() === expectedVerifier.toLowerCase();
   return { ...listing, resolver, proofSigner, proofValid, readAt: new Date().toISOString() };
 }
+
+// Public catalog metadata is separate from the records used to make purchase decisions.
+export async function readCatalogMetadata(name: string) {
+  const seller = await readText(name, "teraan.seller");
+  return { seller };
+}
+
+export type CatalogListing = ResolvedListing & Awaited<ReturnType<typeof readCatalogMetadata>>;
