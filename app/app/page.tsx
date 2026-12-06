@@ -11,6 +11,34 @@ import { FlowGuide } from "@/components/flow-guide";
 import { DetailSheet } from "@/components/detail-sheet";
 import { BrandMark, brandIcon, type BrandId } from "@/components/brand";
 import { ButtonLink, Explain, ExtLink, Note, Row, fmt, short } from "@/components/ui";
+import { useMarket } from "@/lib/ui/market";
+import { SERVICE, isVerified, priceOf } from "@/components/listing";
+import type { CatalogListing } from "@/lib/ens/read";
+
+// Which services answer questions about each position, so every goal shows its live experts.
+const GOAL_SERVICES = { exposure: ["stress_test", "exit_plan"], lp: ["lp_range"], repay: ["debt_repay"] } as const;
+
+// Verified ENS listings that work on one position, cheapest first, each linking to its page.
+function ExpertsFor({ listings, services }: { listings: CatalogListing[]; services: readonly string[] }) {
+  const rows = listings.filter((l) => services.includes(l.service) && isVerified(l)).sort((a, b) => priceOf(a) - priceOf(b));
+  return (
+    <section className="mt-4" aria-label="Experts for this position">
+      <h3 className="text-[14px] font-semibold">Experts for This Position</h3>
+      <p className="text-[12.5px] text-ink-2">Verified listings on ENS. The agent buys one only when its answer could change the plan.</p>
+      <div className="panel mt-2 p-1">
+        {rows.map((l) => (
+          <Link key={l.name} href={`/app/market/${l.name.replace(/\.teraan\.eth$/, "")}`} className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] hover:bg-white/10">
+            <span className="font-semibold">{l.name.replace(/\.teraan\.eth$/, "")}</span>
+            <span className="text-ink-3">{SERVICE[l.service]}</span>
+            <span className="ml-auto font-semibold tnum">{priceOf(l)} HBAR</span>
+            <ArrowRight size={13} aria-hidden />
+          </Link>
+        ))}
+        {!rows.length && <p className="px-2.5 py-2 text-[13px] text-ink-3">No verified listing covers this position right now.</p>}
+      </div>
+    </section>
+  );
+}
 
 const BALANCE_TABS = [
   { label: "All", source: "all" },
@@ -47,6 +75,8 @@ export default function Portfolio() {
   const [progress] = useAgentProgress();
   const [[lastRun]] = useRuns();
   const w = useWallet();
+  const { data: market } = useMarket();
+  const experts = (goal: keyof typeof GOAL_SERVICES) => (market?.listings ?? []).filter((l) => (GOAL_SERVICES[goal] as readonly string[]).includes(l.service) && isVerified(l)).length;
   const goal = progress.goal ?? (mandate.approvedAt ? "exposure" : undefined);
   const confirmed = !!mandate.approvedAt && (progress.confirmation
     ? progress.confirmation.goal === goal && progress.confirmation.revision === mandate.revision
@@ -156,6 +186,7 @@ export default function Portfolio() {
             <Link key={goal} href={`/app/agent?goal=${goal}`} onNavigate={() => updateAgentProgress({ goal })} className={`panel group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-white/10 ${i === 0 ? "goal-primary" : ""}`}>
               <Icon size={18} className="shrink-0" aria-hidden />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">{label}</span><span className="block truncate text-[12px] text-ink-2">{text}</span></span>
+              {market && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-black/25 text-[11.5px] font-bold tnum" title={`${experts(goal)} verified experts on ENS answer questions about this goal`} aria-label={`${experts(goal)} verified experts`}>{experts(goal)}</span>}
               <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ))}
@@ -203,6 +234,7 @@ export default function Portfolio() {
             <Row icon={brandIcon("uniswap")} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "…"} />
             {lp && <><Row label="Lower bound" value={`${fmt(lp.pa, 0)} USDC / WETH`} /><Row label="Upper bound" value={`${fmt(lp.pb, 0)} USDC / WETH`} /></>}
           </div>
+          <ExpertsFor listings={market?.listings ?? []} services={GOAL_SERVICES.lp} />
           <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href="/app/agent?goal=lp" icon={Layers}>Review LP range</ButtonLink></div>
         </DetailSheet>
       )}
@@ -214,6 +246,7 @@ export default function Portfolio() {
             <Row icon={brandIcon("unichain")} label="Borrower" value={data?.loan ? <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.borrower}`}>{short(data.loan.borrower, 4)}</ExtLink> : "…"} />
             {data?.loan && <Row icon={brandIcon("morpho")} label="Market" value={<ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink>} />}
           </div>
+          <ExpertsFor listings={market?.listings ?? []} services={GOAL_SERVICES.repay} />
           {data?.loan && <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href="/app/agent?goal=repay" icon={brandIcon("morpho")}>Review repayment</ButtonLink></div>}
         </DetailSheet>
       )}

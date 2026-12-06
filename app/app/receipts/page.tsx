@@ -1,114 +1,139 @@
 "use client";
-import { useState } from "react";
-import { Ban, BadgeCheck, ReceiptText, Waves } from "lucide-react";
+// Wallet Receipts, read from chain: every decision Teraan's agent wrote to its public HCS topic,
+// grouped per decision, with the HashScan and Uniscan transactions it points to. The log holds no
+// wallet address on purpose, so runs started in this browser are only marked, never the source.
+import { useEffect, useMemo, useState } from "react";
+import { Ban, BadgeCheck, RefreshCw, ReceiptText, Waves } from "lucide-react";
 import { useRuns } from "@/lib/ui/store";
-import { ButtonLink, Card, CardHead, Chip, ExtLink, PageHead, fmt } from "@/components/ui";
+import type { ChainDecision } from "@/lib/hedera/log-read";
+import { ButtonLink, Chip, ExtLink, Note, PageHead, fmt } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 
-const TOPIC = "0.0.11750452";
+type Log = { topic: string; readAt: string; decisions: ChainDecision[] };
+const KIND_LABEL: Record<ChainDecision["kind"], string> = { agent: "Agent run", repay: "Loan repayment", rerange: "LP range reset", direct: "Single purchase" };
+const slug = (name: string) => name.replace(/\.teraan\.eth$/, "");
+
+function useDecisionLog() {
+  const [log, setLog] = useState<Log>();
+  const [error, setError] = useState<string>();
+  const [rev, setRev] = useState(0);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/receipts", { signal: abort.signal })
+      .then(async (r) => { if (!r.ok) throw new Error(); return r.json() as Promise<Log>; })
+      .then((l) => { setLog(l); setError(undefined); })
+      .catch(() => { if (!abort.signal.aborted) setError("The Hedera mirror node did not answer. Try reading the log again."); });
+    return () => abort.abort();
+  }, [rev]);
+  return { log, error, loading: !log && !error, retry: () => { setError(undefined); setRev((v) => v + 1); } };
+}
 
 export default function Receipts() {
-  const [runs, , ready] = useRuns();
+  const { log, error, loading, retry } = useDecisionLog();
+  const [runs] = useRuns();
+  const mine = useMemo(() => new Set(runs.map((r) => r.decision.id)), [runs]);
   const [selectedId, setSelectedId] = useState<string>();
-  const [filter, setFilter] = useState<"all" | "act" | "hold">("all");
-  const rows = runs.filter(({ decision }) => filter === "all" || (filter === "act" ? decision.outcome !== "hold" : decision.outcome === "hold"));
-  const selected = rows.find(({ decision }) => decision.id === selectedId) ?? rows[0];
-  const fees = runs.reduce((a, r) => a + r.decision.feesPaidHbar, 0);
-  const bought = runs.reduce((a, r) => a + r.decision.purchases.filter((p) => p.accepted).length, 0);
-  const trades = runs.reduce((a, r) => a + (r.execution?.steps.length ?? 0), 0);
+  const [filter, setFilter] = useState<"all" | "mine" | "traded" | "refused">("all");
+  const all = log?.decisions ?? [];
+  const rows = all.filter((d) => filter === "all" || (filter === "mine" ? mine.has(d.id) : filter === "traded" ? d.steps.length > 0 : d.purchases.some((p) => !p.accepted)));
+  const selected = rows.find((d) => d.id === selectedId) ?? rows[0];
+  const fees = all.reduce((a, d) => a + d.feesHbar, 0);
+  const bought = all.reduce((a, d) => a + d.purchases.filter((p) => p.accepted).length, 0);
+  const refused = all.reduce((a, d) => a + d.purchases.filter((p) => !p.accepted).length, 0);
+  const trades = all.reduce((a, d) => a + d.steps.length, 0);
 
-  const heading = <div className="mb-3"><PageHead icon={ReceiptText} title="Wallet Receipts" text="Past decisions, expert fees, and testnet trades, each with its Hedera record." /></div>;
-
-  if (ready && runs.length === 0) return (
-    <>
-      {heading}
-    <Card className="max-w-xl"><CardHead icon={ReceiptText} title="No Runs Yet" text="Run the agent once and its fees, refusals, and trades show up here. Receipts are saved in this browser only." /><div className="px-3 pb-3"><ButtonLink href="/app/agent">Open the agent</ButtonLink></div></Card>
-    </>
-  );
   return (
     <>
-      {heading}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <PageHead icon={ReceiptText} title="Wallet Receipts" text="Every decision the agent wrote to its public log on Hedera, with the payments and trades it points to." />
+        <button type="button" onClick={retry} className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-[13.5px] font-semibold hover:bg-white/15"><RefreshCw size={15} aria-hidden className={loading ? "animate-spin" : ""} />Read the log again</button>
+      </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { icon: brandIcon("hbar"), name: "Paid for Answers", value: `${fmt(fees, 1)} HBAR`, sub: `${runs.length} runs in this browser`, t: "bg-white/10 text-ink-2" },
-          { icon: BadgeCheck, name: "Answers Bought", value: String(bought), sub: "each after 9 proof checks", t: "bg-green/30 text-green-ink" },
-          { icon: Waves, name: "Trade Steps", value: String(trades), sub: "Uniswap and SaucerSwap", t: "bg-blue/35 text-blue-ink" },
+          { icon: brandIcon("hbar"), name: "Paid for Answers", value: `${fmt(fees, 1)} HBAR`, sub: `${all.length} decisions on the log`, t: "bg-white/10 text-ink-2" },
+          { icon: BadgeCheck, name: "Answers Bought", value: String(bought), sub: `${refused} refused before payment`, t: "bg-green/30 text-green-ink" },
+          { icon: Waves, name: "Trade Records", value: String(trades), sub: "Uniswap, SaucerSwap and Morpho", t: "bg-blue/35 text-blue-ink" },
         ].map(({ icon: Icon, name, value, sub, t }) => (
           <div key={name} className="glass-tile flex items-center gap-4 py-4">
             <span className={`grid size-11 shrink-0 place-items-center rounded-[13px] ${t}`}><Icon size={19} aria-hidden /></span>
-            <div><p className="text-[13px] text-ink-3">{name}</p><p className="text-[28px] font-semibold leading-tight tracking-[-0.02em] tnum">{value}</p><p className="text-[12.5px] text-ink-3">{sub}</p></div>
+            <div><p className="text-[13px] text-ink-3">{name}</p><p className="text-[28px] font-semibold leading-tight tracking-[-0.02em] tnum">{loading ? "…" : value}</p><p className="text-[12.5px] text-ink-3">{sub}</p></div>
           </div>
         ))}
       </div>
 
-      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_330px]">
-        <section aria-label="Runs" className="glass-tile p-3">
+      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section aria-label="Decisions" className="glass-tile p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="segmented" role="group" aria-label="Filter runs">
-              {([["all", "All"], ["act", "Acted"], ["hold", "Held"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
+            <div className="segmented" role="group" aria-label="Filter decisions">
+              {([["all", "All"], ["mine", "Started here"], ["traded", "Traded"], ["refused", "Refused"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
             </div>
-            <span className="flex items-center gap-1.5 px-2 text-[13px]"><BrandMark id="hedera" size={16} /><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>
+            <span className="flex items-center gap-1.5 px-2 text-[13px]"><BrandMark id="hedera" size={16} /><ExtLink href={`https://hashscan.io/testnet/topic/${log?.topic ?? "0.0.11750452"}`}>Topic {log?.topic ?? "0.0.11750452"} on HashScan</ExtLink></span>
           </div>
-          <div className="mt-3 overflow-x-auto">
+          {error && <div className="mt-3"><Note icon={Ban} title="Log Unavailable" tone="amber">{error}</Note></div>}
+          <div className="mt-3 max-h-[52vh] overflow-auto">
             <table className="data-table">
-              <thead><tr><th>Decision</th><th>Plan</th><th>Saved</th><th>Outcome</th><th className="text-right">Fees</th></tr></thead>
+              <thead><tr><th>Decision</th><th>Type</th><th>Plan or result</th><th>Date</th><th className="text-right">Fees</th></tr></thead>
               <tbody>
-                {rows.map(({ decision: d, savedAt }) => (
-                  <tr key={d.id} aria-selected={selected?.decision.id === d.id} onClick={() => setSelectedId(d.id)}>
-                    <td><button type="button" className="font-semibold text-ink" onClick={() => setSelectedId(d.id)}>{d.id.slice(0, 8)}</button></td>
-                    <td className="max-w-[260px] truncate">{d.planAfter.label}</td>
-                    <td className="whitespace-nowrap">{new Date(savedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</td>
-                    <td><Chip tone={d.outcome === "hold" ? "plain" : d.outcome === "notify" ? "amber" : "blue"}>{d.outcome}</Chip></td>
-                    <td className="text-right font-semibold text-ink tnum">{d.feesPaidHbar} HBAR</td>
+                {rows.map((d) => (
+                  <tr key={d.id} aria-selected={selected?.id === d.id} onClick={() => setSelectedId(d.id)}>
+                    <td><button type="button" className="font-semibold text-ink" onClick={() => setSelectedId(d.id)}>{d.id.slice(0, 12)}</button>{mine.has(d.id) && <span className="ml-1.5 align-middle"><Chip tone="blue">here</Chip></span>}</td>
+                    <td className="whitespace-nowrap">{KIND_LABEL[d.kind]}</td>
+                    <td className="max-w-[240px] truncate">{d.plan?.label || d.steps[0]?.reason || (d.purchases[0] ? `${d.purchases[0].accepted ? "bought" : "refused"} ${slug(d.purchases[0].listing)}` : "")}</td>
+                    <td className="whitespace-nowrap">{new Date(d.lastAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</td>
+                    <td className="text-right font-semibold text-ink tnum">{d.feesHbar} HBAR</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {!rows.length && <p className="px-3 py-8 text-center text-[13.5px] text-ink-3">No run matches this filter.</p>}
+            {!loading && !error && !rows.length && (
+              <div className="px-3 py-8 text-center text-[13.5px] text-ink-3">
+                {filter === "mine" ? <>No decision on the log was started in this browser yet.<div className="mt-3"><ButtonLink href="/app/agent">Run the agent</ButtonLink></div></> : "No decision matches this filter."}
+              </div>
+            )}
+            {loading && <p className="px-3 py-8 text-center text-[13.5px] text-ink-3">Reading the decision log from the Hedera mirror node…</p>}
           </div>
         </section>
-        {selected && <ReceiptPaper run={selected} />}
+        {selected && <ReceiptPaper d={selected} topic={log!.topic} mine={mine.has(selected.id)} />}
       </div>
     </>
   );
 }
 
-// The chosen run as a paper receipt: answers bought, trades, public log entries, total fees.
-function ReceiptPaper({ run }: { run: ReturnType<typeof useRuns>[0][number] }) {
-  const { decision: d, execution: x, savedAt } = run;
+// The chosen decision as a receipt: answers bought or refused, trades, and each log entry.
+function ReceiptPaper({ d, topic, mine }: { d: ChainDecision; topic: string; mine: boolean }) {
+  const seq = (n: number) => <a className="ml-auto font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${topic}/message/${n}`} target="_blank" rel="noreferrer">#{n}</a>;
   return (
     <aside aria-label={`Receipt ${d.id}`} className="glass-tile p-3" key={d.id}>
       <div className="receipt-paper detail-swap">
-        <div className="flex items-center justify-between gap-2"><p className="text-[16px] font-bold">Run {d.id.slice(0, 8)}</p><span className="rounded-full bg-blue-soft px-2.5 py-1 text-[12px] font-semibold text-blue-ink">{d.outcome}</span></div>
-        <p className="mt-3 text-xs font-semibold text-ink-3">Plan</p>
-        <p className="text-[16px] font-bold leading-snug">{d.planAfter.label}</p>
-        <p className="mt-1 text-[12.5px] text-ink-2">Saved <b>{new Date(savedAt).toLocaleString()}</b></p>
+        <div className="flex items-center justify-between gap-2"><p className="text-[16px] font-bold">{KIND_LABEL[d.kind]}</p>{mine && <Chip tone="blue">started here</Chip>}</div>
+        <p className="mt-1 break-all text-[12.5px] text-ink-3">{d.id}</p>
+        {d.plan && <><p className="mt-3 text-xs font-semibold text-ink-3">Plan</p><p className="text-[16px] font-bold leading-snug">{d.plan.label}</p></>}
+        {d.plan?.peak != null && <p className="mt-1 text-[12.5px] text-ink-2">Worst case <b className="tnum">{d.plan.peak}</b> USDC, after the plan <b className="tnum">{d.plan.residual}</b></p>}
+        <p className="mt-1 text-[12.5px] text-ink-2">Logged <b>{new Date(d.lastAt).toLocaleString()}</b></p>
         <div className="mt-3 border-t border-line">
-          {d.purchases.length === 0 && <p className="py-2.5 text-[13px] text-ink-2">Nothing bought, public data was enough.</p>}
-          {d.purchases.map((p, i) => (
-            <div key={i} className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
-              {p.accepted ? <BadgeCheck size={15} className="shrink-0 text-green-ink" aria-hidden /> : <Ban size={15} className="shrink-0 text-red" aria-hidden />}
-              <a href={`/app/market/${p.listing.replace(/\.teraan\.eth$/, "")}`} className="min-w-0 truncate underline-offset-2 hover:underline">{p.listing}</a>
-              <span className="ml-auto font-semibold tnum">{p.accepted ? <a className="underline decoration-line" href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`} target="_blank" rel="noreferrer">{p.priceHbar} HBAR</a> : "refused"}</span>
+          {d.purchases.length === 0 && d.kind === "agent" && <p className="py-2.5 text-[13px] text-ink-2">Nothing bought, public data was enough.</p>}
+          {d.purchases.map((p) => (
+            <div key={p.seq} className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
+              {p.accepted ? <BadgeCheck size={15} className="shrink-0 text-green-ink" aria-label="accepted" /> : <Ban size={15} className="shrink-0 text-red" aria-label="refused" />}
+              <a href={`/app/market/${slug(p.listing)}`} className="min-w-0 truncate underline-offset-2 hover:underline">{p.listing}</a>
+              {p.accepted && p.tx
+                ? <a className="ml-auto shrink-0 font-semibold underline decoration-line" href={`https://hashscan.io/testnet/transaction/${p.tx}`} target="_blank" rel="noreferrer">{p.paidHbar != null ? `${p.paidHbar} HBAR` : "paid"}</a>
+                : <span className="ml-auto shrink-0 text-[12.5px] text-red" title={p.reason}>no fee</span>}
+              {seq(p.seq)}
             </div>
           ))}
-          {x?.steps.map((s) => (
-            <div key={s.chain} className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
-              <BrandMark id={s.chain === "unichain" ? "uniswap" : "saucerswap"} size={16} />
-              <span>{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"} {s.status}</span>
-              <span className="ml-auto flex gap-2">{s.txs.map((t, i) => <a key={t.hash} className="font-semibold underline decoration-line" href={t.url} target="_blank" rel="noreferrer">tx {i + 1}</a>)}</span>
+          {d.steps.map((s) => (
+            <div key={s.seq} className="flex flex-wrap items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
+              <BrandMark id={s.txs.some((t) => t.chain === "unichain") ? "uniswap" : "saucerswap"} size={16} />
+              <span className="min-w-0 truncate">{s.reason?.replaceAll(",", ", ").replaceAll(":", " ")}</span>
+              <span className="ml-auto flex gap-2">{s.txs.map((t, i) => <a key={t.id} className="font-semibold underline decoration-line" href={t.url} target="_blank" rel="noreferrer">tx {i + 1}</a>)}</span>
+              {seq(s.seq)}
             </div>
           ))}
-          {[...d.hcs, ...(x?.hcsSeq ? [{ kind: "swap", seq: x.hcsSeq }] : [])].map((h) => (
-            <div key={h.seq} className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
-              <BrandMark id="hedera" size={16} /><span>Log {h.kind.replace("_", " ")}</span>
-              <a className="ml-auto font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${TOPIC}/message/${h.seq}`} target="_blank" rel="noreferrer">#{h.seq}</a>
-            </div>
-          ))}
+          {d.plan && <div className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]"><BrandMark id="hedera" size={16} /><span>Plan logged</span>{seq(d.plan.seq)}</div>}
         </div>
-        <div className="mt-auto flex items-center justify-between border-t-2 border-line pt-2.5 text-[16px] font-bold"><span>Fees paid</span><span className="tnum">{d.feesPaidHbar} HBAR</span></div>
+        <div className="mt-auto flex items-center justify-between border-t-2 border-line pt-2.5 text-[16px] font-bold"><span>Fees paid</span><span className="tnum">{d.feesHbar} HBAR</span></div>
       </div>
     </aside>
   );
 }
-

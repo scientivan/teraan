@@ -2,8 +2,10 @@
 // One listing as its own page: every record as ENS stores it, whether the verifier signed it,
 // where its payments land, and who signed it. Buyers reach it from Market and receipts; the
 // expert who owns it reaches it from Your Methods. Read live from Sepolia.
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bot, ExternalLink, PenLine, RefreshCw, UserCheck } from "lucide-react";
+import type { ChainDecision, ChainPurchase } from "@/lib/hedera/log-read";
+import { ArrowLeft, Bot, ExternalLink, History, PenLine, RefreshCw, UserCheck } from "lucide-react";
 import { Avatar, Detail, SERVICE, Status } from "@/components/listing";
 import { BrandMark } from "@/components/brand";
 import { Button, ButtonLink, Note, short } from "@/components/ui";
@@ -57,6 +59,7 @@ export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "sel
                     ? <Note icon={UserCheck} title="Not Signed by Your Wallet" tone="amber">Connect the wallet that published this listing to change it.</Note>
                     : <Note icon={UserCheck} title="Seller Signature on ENS">The seller signed these records with its wallet, and a separate verifier key marked them active.</Note>}
               </section>
+              <VersionHistory ens={l.name} current={l.version} />
             </div>
           </div>
         </>
@@ -65,3 +68,46 @@ export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "sel
   );
 }
 
+
+// Every version of this listing that buyers paid for or refused, read back from the public HCS
+// log (each purchase entry records the listing and its version). ENS keeps only the live records.
+function VersionHistory({ ens, current }: { ens: string; current: string }) {
+  const [buys, setBuys] = useState<ChainPurchase[]>();
+  const [topic, setTopic] = useState("0.0.11750452");
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/receipts", { signal: abort.signal })
+      .then((r) => r.ok ? r.json() as Promise<{ topic: string; decisions: ChainDecision[] }> : Promise.reject())
+      .then((log) => { setTopic(log.topic); setBuys(log.decisions.flatMap((d) => d.purchases).filter((p) => p.listing === ens)); })
+      .catch(() => { if (!abort.signal.aborted) setBuys([]); });
+    return () => abort.abort();
+  }, [ens]);
+  const versions = new Map<string, { ok: number; refused: number; first: string; last: string; lastSeq: number }>();
+  for (const p of buys ?? []) {
+    const v = versions.get(p.version ?? "?") ?? { ok: 0, refused: 0, first: p.at, last: p.at, lastSeq: p.seq };
+    if (p.accepted) v.ok++; else v.refused++;
+    if (p.at < v.first) v.first = p.at;
+    if (p.at >= v.last) { v.last = p.at; v.lastSeq = p.seq; }
+    versions.set(p.version ?? "?", v);
+  }
+  if (!versions.has(current)) versions.set(current, { ok: 0, refused: 0, first: "", last: "", lastSeq: 0 });
+  const rows = [...versions].sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }));
+  const day = (t: string) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  return (
+    <section className="glass-tile flex flex-col gap-2">
+      <h2 className="flex items-center gap-2 text-[16px] font-semibold"><History size={18} aria-hidden />Versions Buyers Used</h2>
+      <p className="text-[13px] text-ink-2">Read from the public decision log on Hedera. Each purchase records the version it bought.</p>
+      <div className="panel p-1">
+        {!buys && <p className="px-2.5 py-2 text-[13px] text-ink-3">Reading the log…</p>}
+        {buys && rows.map(([v, x]) => (
+          <div key={v} className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px]">
+            <span className="font-semibold tnum">v{v}</span>
+            {v === current && <span className="rounded-full bg-blue px-2 py-0.5 text-[11.5px] font-semibold text-white">live on ENS</span>}
+            <span className="ml-auto text-ink-2">{x.ok + x.refused ? `${x.ok} paid${x.refused ? `, ${x.refused} refused` : ""}, ${day(x.first)}${x.first.slice(0, 10) !== x.last.slice(0, 10) ? ` to ${day(x.last)}` : ""}` : "not bought yet"}</span>
+            {x.lastSeq > 0 && <a className="font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${topic}/message/${x.lastSeq}`} target="_blank" rel="noreferrer" aria-label={`Latest log entry for version ${v}`}>#{x.lastSeq}</a>}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
