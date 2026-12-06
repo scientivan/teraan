@@ -14,11 +14,10 @@ Everything here runs on testnets. "Units" are testnet USDC, not money.
 ## What a judge can check in five minutes
 
 1. Open `/app` (Portfolio). It reads a real Hedera USDC balance and a real Uniswap v3 LP position on Unichain Sepolia.
-2. Open `/app/mandate`, pick the preset **"Demo, hard case"**, confirm.
-3. Open `/app/agent`, press **Run agent**. You will see the public plan, the question worth paying for, the ENS market with refused sellers and the reason, the x402 purchase with nine proof checks, and the final plan. The verdicts land on the HCS topic above.
-4. Execution with the demo wallets needs a demo passcode, so the public app cannot spend them. Receipts from earlier executions are linked below. To sign trades yourself, see "Use your own wallet" below.
-5. Pick the preset **"Demo, two services"** and run again. The stress answer shows a cut too big for the Uniswap sizes the wallet was quoted, so the agent also buys an exit plan, and the plan moves from a Hedera split to Uniswap only.
-6. Pick the preset **"Demo, public data is enough"** and run again. The agent holds without buying anything.
+2. Select **Limit Exposure** in Portfolio. In [Agent](https://teraan.vercel.app/app/agent), continue with the goal, choose the 230 USDC example or write your own instruction, then draft and confirm the mandate.
+3. Choose **Run the agent** to see its public estimate, the question it considers paying for, which ENS sellers qualify, and any purchase and proof checks. Then choose **Review the plan** to see its proposed trades. The public verdicts appear in the HCS topic above.
+4. Execution from Teraan’s testnet accounts requires the operator passcode. Open **Wallet Receipts** from the wallet menu or use the earlier testnet receipts below. For wallet signing, see [Use your own wallet](#use-your-own-wallet).
+5. The 185 USDC example with 0.3% slippage was used in a recorded run that bought a stress test and an exit plan. The 350 USDC example was used in a run where the public estimate was sufficient. See [Evaluation](docs/EVALUATION.md) for the recorded conditions and results.
 
 ## Architecture
 
@@ -153,16 +152,16 @@ The agent page can run the mandate every 15, 30, 60 or 180 minutes until the man
 - A GitHub Actions cron (`.github/workflows/scheduler.yml`) calls `/api/scheduler/tick` every 15 minutes with a shared secret, and at most three due schedules run per tick. GitHub can delay scheduled runs by several minutes.
 - A schedule needs a fee account (answers are paid from it) or the demo passcode.
 
-### Sell an answer
+### Sell a method
 
-`/app/sell` lets anyone publish a paid answer under `<name>.teraan.eth`:
+[Sell a Method](https://teraan.vercel.app/app/sell) guides sellers through the name, description, category, ENS name, method, price and payout, and final review.
 
-1. Pick a service and edit the method, one function `run(input)` returning `{ result, explainPrompt }`. **Test on sample input** runs it in the browser.
-2. The method is encrypted in the browser to the CVM's public key. Only ciphertext is stored (on a Hedera topic), and only its hash is published.
-3. The wallet signs the listing (EIP-712, Sepolia). Teraan's operator writes exactly those records to ENS, plus the seller address and signature, so anyone can check who listed it.
-4. A separate verifier key checks the signature, the sealed method, the hash, the endpoint, the payout account and the price cap, then marks the listing active. It then appears on the Market page.
+1. The category loads a starter method, one function `run(input)` returning `{ result, explainPrompt }`. **Test on sample input** runs it in the browser.
+2. The browser encrypts the method to the CVM’s public key. Hedera stores the ciphertext, and ENS stores the method hash.
+3. The wallet signs the listing, including its display name and description, using [the EIP-712 v2 schema](lib/ens/listing-request.ts). [The publish flow](lib/ens/publish.ts) recovers the seller address and writes the signed listing to ENS. The display name uses `teraan.title`, and the description uses the standard ENS `description` record.
+4. The verifier checks the listing with a separate key before marking it active. [Market](app/app/market/page.tsx) shows the catalog, and [Your Methods](app/app/sell/listings/page.tsx) filters it by the connected wallet’s `teraan.seller` record. Older listings use their ENS label and any summary already stored in ENS.
 
-Why the operator writes: setter roles on this ENSv2 resolver are scoped per record key, not per name, so a seller with write access could overwrite another seller's price (checked on Sepolia, then revoked). Tested on 6 Dec 2026 with Rabby: `rabbystress.teraan.eth` signed by the wallet, written and verified active.
+The operator holds the ENSv2 resolver permissions for individual text record keys. The earlier Rabby publish is documented in [ENS.md](ENS.md). The display metadata was checked with a local signature and a read of existing Sepolia records. A new Sepolia publish is still pending.
 
 Limits, stated plainly:
 
