@@ -170,25 +170,25 @@ NODE
 
 | ID | File | Commit app | Receipt atau tx yang muncul | Resolusi piksel | Durasi mentah | Status |
 |---|---|---|---|---|---|---|
-| S01 | | | | | | |
+| S01 | S01-market.mov | 57562dc | Market, 7 listing, favorit stress-a | 2940×1616 | 64.6 dtk | OK. Landing, Open the app, Portfolio sebentar, Market, kategori abu-abu, Stress test, Favored (1) |
 | S02 | | | | | | Dipensiunkan |
-| S03 | | | | | | |
-| S04 | | | | | | |
-| S05 | | | | | | |
-| S06 | | | | | | |
-| S07 | | | | | | |
-| S08 | | | | | | |
-| S09 | | | | | | |
-| S10 | | | | | | |
-| S11 | | | | | | |
-| S12 | | | | | | |
-| S13 | | | | | | |
-| S14 | | | | | | |
-| S15 | | | | | | |
-| S16 | | | | | | |
-| S17 | | | | | | |
-| S18 | | | | | | |
-| S19 | | | | | | |
-| S20 | | | | | | |
-| S21 | | | | | | |
-| S22 | | | | | | |
+| S03 | S03-portfolio.mov | 57562dc | Saldo Hedera 28.74, Unichain 44.92, LP 60.28 | 2940×1616 | 33.1 dtk | OK. Detik 0–1 ada tooltip Expert, potong |
+| S04 | S04-goal.mov | 57562dc | Gemini: This fits Limit Stablecoin Exposure | 2940×1616 | 60.1 dtk | OK. Sekitar 1 dtk saran autofill Brave di bawah input, potong |
+| S05 | S05-stress-b.mov | 57562dc | stress-b v1.0.0, 0.6 HBAR | 2940×1616 | 36.9 dtk | OK. Akhir klip dialog stress-b muncul lagi (bug, sudah diperbaiki di e1c4b39), potong |
+| S06 | S06-stress-a.mov | 57562dc | stress-a v1.0.0, 0.3 HBAR, verifier, riwayat versi | 2940×1616 | 45.0 dtk | OK. Awal klip menutup dialog stress-b dulu |
+| S07 | S07-refusal.mov | e1c4b39 | buy-1796518803110, stress-b, no fee, [#47](https://hashscan.io/testnet/topic/0.0.11750452/message/47) | 2940×1616 | 22.0 dtk | OK. Tooltip failed: model_version tidak muncul di rekaman, pakai overlay teks |
+| S08 | S08-uniswap-run.mov | e1c4b39 | dec-mxbjfql7, rabbystress dan exit, tx 2 [Uniscan](https://sepolia.uniscan.xyz/tx/0x1120aec2455d53d5156cf4781bedfddc6a2942d9b476937684b25a208408706b), #94 | 2940×1616 | 26.7 dtk | OK |
+| S09 | S09a-sell-start.mov, S09b-sell-method.mov | e1c4b39 | Draft demo-stress-test.teraan.eth, Sample test passed | 2940×1616 | 55.5 + 34.6 dtk | OK. S09a berhenti di Category (perekam mati), S09b lanjut ENS, Method, sampel, payout. Tanpa publish |
+| S10 |  |  |  |  |  | Tidak direkam (opsional) |
+| S11 | S11-seller.mov | 57562dc | Seller 0x3D36…0E49, rabbystress | 2940×1616 | 36.9 dtk | OK |
+| S12 | S12-repay.mov | e1c4b39 | repay-mxb6b4hj, #60, tx 1, tx 2, [#61](https://hashscan.io/testnet/topic/0.0.11750452/message/61) | 2940×1616 | 19.0 dtk | OK |
+| S13 | S13-mandate-run.mov | e1c4b39 | dec-mxbrjvou, hold dan hold, Fees paid 0 HBAR, [HCS plan #98](https://hashscan.io/testnet/topic/0.0.11750452/message/98) | 2940×1616 | 111.7 dtk | OK. Gemini mengisi cap 250, lalu diubah ke 350 di layar. Budget 0/0 |
+| S14 | S14a-revise-edit.mov, S14b-revise-confirm.mov | e1c4b39 | Revisi 5: cap 170, budget 0.3/0.3, Unichain Sepolia Uniswap mati | 2940×1616 | 32.9 + 29.3 dtk | OK. Kolom budget menampilkan .3 karena input angka menolak titik di depan angka (lihat catatan) |
+| S15 | S15-run-buy.mov | e1c4b39 | dec-mxbrp0od-5c8b, lower hold, upper escalate, [purchase #99](https://hashscan.io/testnet/topic/0.0.11750452/message/99), [plan #100](https://hashscan.io/testnet/topic/0.0.11750452/message/100) | 2940×1616 | 64.2 dtk | OK. Satu run |
+| S16 | S16-seller-choice.mov | e1c4b39 | stress-a dipilih karena favored, 0.3 HBAR | 2940×1616 | 18.2 dtk | OK |
+| S17 | S17-proof-paid.mov | e1c4b39 | 9/9 cek, Settled 0.3 HBAR, [x402 HashScan](https://hashscan.io/testnet/transaction/0.0.11754108@1796557092.816459689) | 2940×1616 | 25.0 dtk | OK |
+| S18 | S18-review-plan.mov | e1c4b39 | Plan escalate ke hedera only, SaucerSwap 14.99 USDC, quote 6:11 | 2940×1616 | 33.1 dtk | OK |
+| S19 | S19-result.mov | e1c4b39 | SaucerSwap 14.99 USDC ke HBAR (min 10.7007), [tx HashScan](https://hashscan.io/testnet/transaction/1796557373.108436651), [HCS swap #101](https://hashscan.io/testnet/topic/0.0.11750452/message/101) | 2940×1616 | 26.6 dtk | OK. Passcode dan klik Approve oleh Dien di luar rekaman. Take pertama dibuang karena popup Save password Brave |
+| S20 | S20-receipts.mov | e1c4b39 | dec-mxbrp0od, #99, #100, #101, Export CSV abu-abu | 2940×1616 | 48.7 dtk | OK. Link tx 1 di klip masih ke Uniscan (bug, fix 5a36016 belum live). Jangan tampilkan target link itu, pakai link HashScan dari S19 |
+| S21 |  |  |  |  |  | Tidak direkam. Wallet penjual tidak terhubung, pakai S11 |
+| S22 | S22-lp-range.mov | e1c4b39 | lp-mxayfpgl-36bd, lprange #39, [plan #40](https://hashscan.io/testnet/topic/0.0.11750452/message/40) | 2940×1616 | 18.6 dtk | OK |
