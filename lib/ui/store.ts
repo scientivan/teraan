@@ -21,8 +21,11 @@ function useStored<T>(key: string, fallback: T): [T, (v: T) => void, boolean] {
   useEffect(() => {
     const load = () => setV(read(key, fallback));
     load(); setReady(true);
+    // "storage" fires when another tab changes the mandate, so a plan open in this tab sees the
+    // new revision and can no longer be approved.
     window.addEventListener("teraan-store", load);
-    return () => window.removeEventListener("teraan-store", load);
+    window.addEventListener("storage", load);
+    return () => { window.removeEventListener("teraan-store", load); window.removeEventListener("storage", load); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return [v, (nv: T) => { setV(nv); write(key, nv); }, ready];

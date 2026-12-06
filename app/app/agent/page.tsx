@@ -228,7 +228,13 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
               </div>
               <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : d.outcome === "notify" ? "The cap is at risk, as you asked to be told" : "Needs a human decision"}
                 text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
-              {d.outcome === "act" && (
+              {d.outcome === "act" && !exec && d.mandate.revision !== mandate.revision && (
+                <div className="mx-3 mb-3 panel flex gap-2.5 p-3" role="status">
+                  <ShieldCheck size={16} className="mt-0.5 shrink-0 text-amber" aria-hidden />
+                  <p className="text-[13.5px] text-ink-2"><b className="text-ink">The mandate changed after this plan.</b> This plan was made under revision {d.mandate.revision} and the mandate is now revision {mandate.revision}, so it can no longer be approved. Run the agent again.</p>
+                </div>
+              )}
+              {d.outcome === "act" && (exec || d.mandate.revision === mandate.revision) && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   <label htmlFor="passcode" className="sr-only">Demo passcode</label>
                   <input id="passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
@@ -301,6 +307,7 @@ function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
 }
 
 function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
+  const [mandate] = useMandate();
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [signed, setSigned] = useState<{ plan: RerangePlan; mac: string } | null>(null);
   const [result, setResult] = useState<{ newTokenId: string; txs: { hash: string; url: string }[]; hcsSeq?: string } | null>(null);
@@ -312,7 +319,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   const plan = async () => {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
     try {
-      await postSse("/api/agent/rerange", {}, (ev, data) => {
+      await postSse("/api/agent/rerange", { mandateRevision: mandate.revision }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RerangePlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -324,7 +331,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
     if (!signed) return;
     setState("executing"); setErr(null);
     try {
-      await postSse("/api/agent/rerange/execute", { ...signed, passcode }, (ev, data) => {
+      await postSse("/api/agent/rerange/execute", { ...signed, passcode, mandateRevision: mandate.revision }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "result") setResult(data as typeof result);
         if (ev === "error") setErr((data as { message: string }).message);
@@ -378,6 +385,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
 }
 
 function RepayAgent({ tabs }: { tabs: ReactNode }) {
+  const [mandate] = useMandate();
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [signed, setSigned] = useState<{ plan: RepayPlan; mac: string } | null>(null);
   const [result, setResult] = useState<{ steps: { step: string; status: string; detail: string; url: string }[]; hcsSeq?: string } | null>(null);
@@ -390,7 +398,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   const plan = async () => {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
     try {
-      await postSse("/api/agent/repay", { debtUsdc: debt }, (ev, data) => {
+      await postSse("/api/agent/repay", { debtUsdc: debt, mandateRevision: mandate.revision }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -402,7 +410,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
     if (!signed) return;
     setState("executing"); setErr(null);
     try {
-      await postSse("/api/agent/repay/execute", { ...signed, passcode }, (ev, data) => {
+      await postSse("/api/agent/repay/execute", { ...signed, passcode, mandateRevision: mandate.revision }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "result") setResult(data as typeof result);
         if (ev === "error") setErr((data as { message: string }).message);
