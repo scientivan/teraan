@@ -47,11 +47,6 @@
   background: #eae3fc;
 }
 
-.proof b {
-  color: #50504e;
-  font-weight: 560;
-}
-
 .proof img {
   width: 22px;
   height: 22px;
@@ -211,10 +206,52 @@
   background: #fafaf9;
 }
 
+.app-layout {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  transform: translateX(-50%);
+}
+
+.app-layout .caption-lane {
+  left: 0;
+  right: 0;
+}
+
+.app-header {
+  position: absolute;
+  inset: 14px 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 24px;
+}
+
+.app-heading h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 720;
+  line-height: 34px;
+  letter-spacing: -.025em;
+}
+
+.app-actor,.clip-evidence {
+  margin: 0;
+  font-size: 18px;
+  line-height: 23px;
+}
+
+.app-actor {
+  color: #333;
+  font-weight: 670;
+}
+
+.proof.app-proof {
+  position: static;
+}
+
 .app-box {
   position: absolute;
-  top: 92px;
-  left: 112px;
+  inset: 104px 0 auto;
   overflow: hidden;
   border-radius: 24px;
   background: #231e1d;
@@ -222,16 +259,8 @@
 }
 
 .clip-evidence {
-  position: absolute;
-  top: 48px;
-  left: 112px;
-  max-width: 1100px;
-  min-height: 37px;
-  display: flex;
-  align-items: center;
-  color: #333;
-  font-size: 20px;
-  font-weight: 650;
+  color: #50504e;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
 

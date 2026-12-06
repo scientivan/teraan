@@ -16,7 +16,8 @@ export type AppClip = {
   crop?: Crop;
   startFrame: number;
   proof: Proof;
-  detail?: string;
+  feature: string;
+  actor: string;
   logo?: "phala";
   evidence?: { text: string; url?: string };
 };
@@ -25,12 +26,11 @@ export function Canvas({ children }: { children: ReactNode }) {
   return <AbsoluteFill className="canvas">{children}</AbsoluteFill>;
 }
 
-export function ProofTag({ label, detail, logo }: { label: Proof; detail?: string; logo?: AppClip["logo"] }) {
+export function ProofTag({ label, logo, inline = false }: { label: Proof; logo?: AppClip["logo"]; inline?: boolean }) {
   return (
-    <div className="proof">
-      <span>{label}</span>
+    <div className={inline ? "proof app-proof" : "proof"}>
       {logo && <Img src={staticFile("brand/" + logo + ".svg")} />}
-      {detail && <b>{detail}</b>}
+      <span>{label}</span>
     </div>
   );
 }
@@ -42,46 +42,63 @@ export function CaptionBar({ text }: { text: string }) {
 export function NarrationCaptions({ captions }: { captions: Caption[] }) {
   const frame = useCurrentFrame();
   const { fps: frameRate } = useVideoConfig();
-  const time = frame / frameRate * 1000;
-  const active = captions.find(({ startMs, endMs }) => time >= startMs && time < endMs);
+  const active = captionAtFrame(captions, frame, frameRate);
   return active ? <CaptionBar text={active.text} /> : null;
 }
 
-type ClipFrameProps = { clip: AppClip; duration: number; still?: boolean };
+export function captionAtFrame(captions: Caption[], frame: number, frameRate: number) {
+  const frameMs = frame * 1000;
+  return captions.find(({ startMs, endMs }) => frameMs >= startMs * frameRate && frameMs < endMs * frameRate);
+}
 
-export function ClipFrame({ clip, duration, still = false }: ClipFrameProps) {
+type ClipFrameProps = { clip: AppClip; duration: number; still?: boolean; caption?: string };
+
+export function ClipFrame({ clip, duration, still = false, caption }: ClipFrameProps) {
   const crop = clip.crop ?? { left: 0, top: 0, right: 0, bottom: 0 };
   const croppedWidth = clip.width - crop.left - crop.right;
   const croppedHeight = clip.height - crop.top - crop.bottom;
-  const scale = Math.min(1696 / croppedWidth, 800 / croppedHeight);
+  const scale = Math.min(1696 / croppedWidth, 780 / croppedHeight);
+  const frameWidth = Math.round(croppedWidth * scale / 4) * 4;
+  const frameHeight = Math.round(croppedHeight * scale / 2) * 2;
+  const scaleX = frameWidth / croppedWidth;
+  const scaleY = frameHeight / croppedHeight;
   const mediaStyle = {
     position: "absolute",
-    left: -crop.left * scale,
-    top: -crop.top * scale,
-    width: clip.width * scale,
-    height: clip.height * scale,
+    left: -crop.left * scaleX,
+    top: -crop.top * scaleY,
+    width: clip.width * scaleX,
+    height: clip.height * scaleY,
   } as const;
 
   return (
     <Canvas>
-      <ProofTag label={clip.proof} detail={clip.detail} logo={clip.logo} />
-      {clip.evidence && (
-        <div className="clip-evidence">
-          {clip.evidence.url ? <a href={clip.evidence.url} target="_blank" rel="noreferrer">{clip.evidence.text}</a> : clip.evidence.text}
+      <div className="app-layout" style={{ width: frameWidth }}>
+        <header className="app-header">
+          <div className="app-heading">
+            <h1>{clip.feature}</h1>
+            <p className="app-actor">{clip.actor}</p>
+            {clip.evidence && (
+              <p className="clip-evidence">
+                {clip.evidence.url ? <a href={clip.evidence.url} target="_blank" rel="noreferrer">{clip.evidence.text}</a> : clip.evidence.text}
+              </p>
+            )}
+          </div>
+          <ProofTag label={clip.proof} logo={clip.logo} inline />
+        </header>
+        <div className="app-box" style={{ height: frameHeight }}>
+          {still ? (
+            <Img src={staticFile(clip.src)} style={mediaStyle} />
+          ) : (
+            <Video
+              src={staticFile(clip.src)}
+              trimBefore={clip.startFrame}
+              trimAfter={clip.startFrame + duration}
+              muted
+              style={mediaStyle}
+            />
+          )}
         </div>
-      )}
-      <div className="app-box" style={{ width: croppedWidth * scale, height: croppedHeight * scale }}>
-        {still ? (
-          <Img src={staticFile(clip.src)} style={mediaStyle} />
-        ) : (
-          <Video
-            src={staticFile(clip.src)}
-            trimBefore={clip.startFrame}
-            trimAfter={clip.startFrame + duration}
-            muted
-            style={mediaStyle}
-          />
-        )}
+        {caption && <CaptionBar text={caption} />}
       </div>
     </Canvas>
   );
