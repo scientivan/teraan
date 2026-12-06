@@ -1,5 +1,5 @@
-// Partner and asset marks. A brand renders its logo from /public/logos/<id>.svg when that file
-// is listed in LOGO_FILES; until then it renders a round badge in the brand's colour.
+// Partner and asset marks. A brand renders its logo from /public/logos when listed in
+// LOGO_FILES; otherwise a round badge in the brand's colour.
 // Each mark can stand in for a lucide icon (same size/className props), so Row, CardHead and
 // Chip accept it through their `icon` prop.
 import type { LucideIcon } from "lucide-react";
@@ -19,13 +19,20 @@ const BRANDS: Record<BrandId, { name: string; bg: string; fg?: string; mono: str
   hbar: { name: "HBAR", bg: "#111111", mono: "ℏ" },
   x402: { name: "x402", bg: "#ffffff", fg: "#111", mono: "402" },
 };
-// Logo files present in public/logos (filled by scripts/ui/logos.mjs).
-export const LOGO_FILES = new Set<BrandId>(["hedera", "ens", "ethereum", "gemini"]);
+// Logo files in public/logos. Hedera, ENS, Ethereum and Gemini come from simple-icons
+// (scripts/ui/logos.mjs). The others are the brands' own published icons: Uniswap app icon
+// (cdn.app.uniswap.org), Unichain and SaucerSwap favicons, Morpho token logo (cdn.morpho.org),
+// Phala logo (phala.com).
+const LOGO_FILES: Partial<Record<BrandId, string>> = {
+  hedera: "hedera.svg", ens: "ens.svg", ethereum: "ethereum.svg", gemini: "gemini.svg",
+  uniswap: "uniswap.png", unichain: "unichain.png", saucerswap: "saucerswap.png", morpho: "morpho.svg", phala: "phala.svg",
+};
 
 export function BrandMark({ id, size = 18, className = "" }: { id: BrandId; size?: number; className?: string }) {
   const b = BRANDS[id];
   // eslint-disable-next-line @next/next/no-img-element -- tiny local SVG, no optimisation needed
-  if (LOGO_FILES.has(id)) return <img src={`/logos/${id}.svg`} alt="" width={size} height={size} className={`shrink-0 rounded-full ${className}`} aria-hidden />;
+  const file = LOGO_FILES[id];
+  if (file) return <img src={`/logos/${file}`} alt="" width={size} height={size} className={`shrink-0 rounded-full object-cover ${className}`} aria-hidden />;
   return (
     <span aria-hidden title={b.name} className={`inline-grid shrink-0 place-items-center rounded-full font-bold leading-none shadow-[inset_0_0_0_1px_#ffffff30] ${className}`}
       style={{ width: size, height: size, background: b.bg, color: b.fg ?? "#fff", fontSize: size * (b.mono.length > 1 ? 0.36 : 0.5) }}>{b.mono}</span>
