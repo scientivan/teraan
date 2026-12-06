@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { RerangePlan } from "@/lib/agent/rerange";
 import type { RepayPlan } from "@/lib/agent/repay";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeftRight, Bell, Wallet, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
   Loader2, Play, Radio, Scale, ScrollText, ShieldCheck, Stamp, Store, Waves, XCircle,
@@ -17,9 +18,20 @@ import { ScheduleCard } from "@/components/schedule-card";
 import type { TxReq } from "@/lib/wallet/exec";
 import { GAS_UNITS, HBAR_IN_UNITS } from "@/lib/agent/policy";
 import { Clock3, Signature } from "lucide-react";
-import { saveRun, useMandate } from "@/lib/ui/store";
-import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
+import { saveRun, updateAgentProgress, useAgentProgress, useMandate, type AgentGoal } from "@/lib/ui/store";
+import { Button, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
+
+import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
+import { MandateEditor } from "./mandate-editor";
+
+type RunStatus = { busy: boolean; ready: boolean; complete: boolean };
+type SignedPlan<T> = { plan: T & { mandateRevision: number }; mac: string };
+type RunView = { step: number; onStatus: (status: RunStatus) => void };
+
+function StalePlan() {
+  return <Note icon={ShieldCheck} title="Mandate Changed" tone="amber">The mandate changed after this plan. Run the agent again before approving a trade.</Note>;
+}
 
 const PHASE_ICON: Record<string, typeof Bot> = {
   snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
@@ -127,7 +139,7 @@ function PurchaseCard({ p }: { p: Purchase }) {
       </div>
       <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "accepted and paid" : "refused before payment"}`}
         text={p.accepted
-          ? <>All {p.checks.length} checks passed, so the x402 payment settled. {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
+          ? <>All {p.checks.length} checks passed, so the x402 payment settled.<Explain term="x402">The payment protocol lets the agent pay for an individual answer after it verifies the seller’s proof.</Explain> {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
           : p.status === "ambiguous" ? <>The response was lost after payment was signed. The agent checked Hedera and retried once with the same signed transfer, so it cannot be paid twice.</>
           : <>A check failed, so the signed payment was never submitted. The buyer keeps its HBAR.</>} />
       {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller's answer, explained by its model">{p.explanation}</Note></div>}
@@ -187,7 +199,7 @@ function useFeeAuth(mandateId: string) {
   return readFeeAuth(who, mandateId);
 }
 
-function ExposureAgent({ tabs }: { tabs: ReactNode }) {
+function ExposureAgent({ step, onStatus }: RunView) {
   const [mandate] = useMandate();
   const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
@@ -251,39 +263,42 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
     setState("done");
   };
 
-  if (!mandate.approvedAt) {
-    return (
-      <>
-        <PageHead icon={Bot} title="Agent" text="The agent works only inside a confirmed mandate." />
-        {tabs}
-        <Card className="max-w-xl"><CardHead icon={ShieldCheck} title="Confirm a mandate first" text="Set the exposure cap, trading limits, and the budget for expertise, then confirm it." /><div className="px-3 pb-3"><ButtonLink href="/app/mandate">Open the mandate</ButtonLink></div></Card>
-      </>
-    );
-  }
+  useEffect(() => {
+    onStatus({
+      busy: state === "deciding" || state === "executing",
+      ready: !!d && state !== "deciding",
+      complete: !!d && (d.outcome !== "act" || !!exec),
+    });
+  }, [d, exec, onStatus, state]);
 
+  if (step < 4) return null;
   return (
     <>
-      <PageHead icon={Bot} title="Agent" text={`Mandate revision ${mandate.revision}. Cap ${mandate.goal.maxUnits} units, budget ${mandate.serviceBudget.perSessionHbar} HBAR for expertise.`}
-        right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : events.length ? "Run again" : "Run the agent"}</Button>} />
-      {tabs}
+      {step === 4 && <Card>
+        <CardHead icon={Bot} title="Check the Portfolio"
+          text={`The agent will work within revision ${mandate.revision} of your mandate and buy an answer only if it could change the plan.`}
+          right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : d ? "Run again" : "Run the agent"}</Button>} />
+      </Card>}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
-          {!events.length && (
-            <Card><CardHead icon={Bot} title="What happens when you press run" text="The agent reads both chains, tries to decide from public data, and pays for an expert answer only when that answer could change what it does. Payment settles only after the seller's proof checks pass." /></Card>
-          )}
-          {!events.length && <ScheduleCard mandate={mandate} />}
+          {step === 4 && <>
+          <details className="glass-tile role-disclosure">
+            <summary>Advanced Scheduling</summary>
+            <div className="glass-pop mt-2 rounded-xl p-2"><ScheduleCard mandate={mandate} /></div>
+          </details>
           {budget && <BudgetCard b={budget} />}
           {q1 && <QuestionCard q={q1} />}
           {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
-          {d?.outcome === "notify" && <Note icon={Bell} title="Notify only">Your mandate says to tell you and not to prepare trades. The plan above is what the agent would do. Change the answer on the Mandate page to allow it.</Note>}
+          {d?.outcome === "notify" && <Note icon={Bell} title="Notify only">Your mandate says to tell you and not to prepare trades. The plan above is what the agent would do. You can change that choice in Advanced Settings.</Note>}
           {offers[0] && <Offers v={offers[0]} />}
           {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
           {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
           {offers[1] && <Offers v={offers[1]} />}
           {purchases.filter((p) => p.service === "exit_plan").map((p, i) => <PurchaseCard key={`e${i}`} p={p} />)}
-          {d && (
+          </>}
+          {step === 5 && d && (
             <Card>
               <div className="m-1 flex flex-col gap-2 md:flex-row">
                 <PlanBox plan={d.planBefore} title="Before buying, safe on public data" />
@@ -292,13 +307,10 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
               <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : d.outcome === "notify" ? "The cap is at risk, as you asked to be told" : "Needs a human decision"}
                 text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
               {d.outcome === "act" && !exec && d.mandate.revision !== mandate.revision && (
-                <div className="mx-3 mb-3 panel flex gap-2.5 p-3" role="status">
-                  <ShieldCheck size={16} className="mt-0.5 shrink-0 text-amber" aria-hidden />
-                  <p className="text-[13.5px] text-ink-2"><b className="text-ink">The mandate changed after this plan.</b> This plan was made under revision {d.mandate.revision} and the mandate is now revision {mandate.revision}, so it can no longer be approved. Run the agent again.</p>
-                </div>
+                <div className="mx-3 mb-3" role="status"><StalePlan /></div>
               )}
-              {d.outcome === "act" && !exec && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "Teraan testnet accounts, after the passcode"} />}
-              {d.outcome === "act" && (exec || d.mandate.revision === mandate.revision) && (
+              {d.outcome === "act" && !exec && mandate.approvedAt && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "Teraan testnet accounts, after the passcode"} />}
+              {d.outcome === "act" && !exec && mandate.approvedAt && d.mandate.revision === mandate.revision && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   {!isWallet && <><label htmlFor="passcode" className="sr-only">Operator passcode</label>
                   <input id="passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
@@ -314,7 +326,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
               )}
             </Card>
           )}
-          {exec && (
+          {step === 5 && exec && (
             <Card>
               <div className="panel m-1">
                 {exec.steps.map((s) => (
@@ -333,22 +345,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
           )}
         </div>
 
-        <Card className="xl:sticky xl:top-4">
-          <div className="panel m-1 max-h-[70vh] overflow-auto">
-            {events.length === 0 && <p className="p-3 text-[13px] text-ink-2">Steps appear here as the agent works.</p>}
-            {events.map((e, i) => {
-              const Icon = PHASE_ICON[e.phase] ?? Bot;
-              return (
-                <div key={i} className="anim-row flex gap-2.5 border-b border-line-soft px-3 py-2 last:border-0">
-                  <Icon size={15} className="mt-0.5 shrink-0 text-blue" aria-hidden />
-                  <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-semibold text-ink">{e.phase.replace("_", " ")}</span> {e.message}</p>
-                </div>
-              );
-            })}
-            {(state === "deciding" || state === "executing") && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
-          </div>
-          <CardHead icon={brandIcon("hedera")} title="Live log" text="Every verdict also goes to a public Hedera topic, without the mandate or any private input." />
-        </Card>
+        <LiveLog events={events} busy={state === "deciding" || state === "executing"} />
       </div>
     </>
   );
@@ -375,11 +372,11 @@ function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
   );
 }
 
-function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
+function LpRangeAgent({ step, onStatus }: RunView) {
   const [mandate] = useMandate();
   const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
-  const [signed, setSigned] = useState<{ plan: RerangePlan; mac: string } | null>(null);
+  const [signed, setSigned] = useState<SignedPlan<RerangePlan> | null>(null);
   const [result, setResult] = useState<{ newTokenId: string; txs: { hash: string; url: string }[]; hcsSeq?: string } | null>(null);
   const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
@@ -397,7 +394,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
       sentRef.current = []; setSentN(0);
       await postSse("/api/agent/rerange", { mandateRevision: mandate.revision, owner: owner?.uniWallet, skipTokenId: owner?.tokenId, feeAuth, maxPriceHbar: mandate.serviceBudget.perCallHbar }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
-        if (ev === "plan") setSigned(data as { plan: RerangePlan; mac: string });
+        if (ev === "plan") setSigned(data as SignedPlan<RerangePlan>);
         if (ev === "error") setErr((data as { message: string }).message);
       });
     } catch (e) { setErr(String(e)); }
@@ -424,34 +421,42 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
     } catch (e) { setErr(String(e)); }
     setState("done");
   };
+  useEffect(() => {
+    onStatus({ busy: state === "planning" || state === "executing", ready: !!p && state !== "planning", complete: !!p && (p.verdict !== "approve" || !!result) });
+  }, [onStatus, p, result, state]);
+
+  useEffect(() => {
+    if (p && signed) updateAgentProgress({ plan: { goal: "lp", revision: signed.plan.mandateRevision, complete: p.verdict !== "approve" || !!result } });
+  }, [p, signed, result]);
+
+  if (step < 4) return null;
   return (
     <>
-      <PageHead icon={Bot} title="Agent" text="Reset the range of a small Uniswap test position. The main position is never touched."
-        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} />
-      {tabs}
+      {step === 4 && <Card><CardHead icon={brandIcon("uniswap")} title="Check the Uniswap Position" text="The agent checks whether a new range can reduce the USDC held in your liquidity position."
+        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} /></Card>}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
-          {!events.length && <Card><CardHead icon={brandIcon("uniswap")} title="What happens when you press plan" text="The agent reads the position, buys one answer from lprange.teraan.eth, and checks the suggested range with its own math under the same ETH shocks. It offers the trade only if the worst case gets better." /></Card>}
-          {purchaseEv && <PurchaseCard p={purchaseEv} />}
-          {p && (
+          {step === 4 && purchaseEv && <PurchaseCard p={purchaseEv} />}
+          {step === 5 && p && (
             <Card>
               <div className="m-1 grid gap-2 md:grid-cols-2">
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Now, #{p.tokenId}</p><p className="text-[17px] font-extrabold tnum">{fmt(p.current.pa, 0)} to {fmt(p.current.pb, 0)}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{fmt(p.current.worstUsdc)}</b></p></div>
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Suggested by the seller</p><p className="text-[17px] font-extrabold tnum">{p.recommended ? `${fmt(p.recommended.priceLower, 0)} to ${fmt(p.recommended.priceUpper, 0)}` : "No answer"}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{p.worstNewUsdc !== undefined ? fmt(p.worstNewUsdc) : "unknown"}</b></p></div>
               </div>
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range ready for your approval" : "The wallet keeps the current range"} text={<>Wallet check: {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
-              {p.verdict === "approve" && !result && (
+              {p.verdict === "approve" && !result && p.mandateRevision !== mandate.revision && <div className="mx-3 mb-3" role="status"><StalePlan /></div>}
+              {p.verdict === "approve" && !result && mandate.approvedAt && p.mandateRevision === mandate.revision && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   {!isWallet && <><label htmlFor="lp-passcode" className="sr-only">Operator passcode</label>
                   <input id="lp-passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
                   <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Waiting" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and reset"}</Button>
-                  <span className="text-[12.5px] text-ink-2">Closes the position and mints the new range with a 1% slippage floor.</span>
+                  <span className="text-[12.5px] text-ink-2">Closes the position and mints the new range with at most 1% slippage.<Explain term="Slippage">The trade fails if prices move enough to put the amount you receive below the agreed minimum.</Explain></span>
                 </div>
               )}
             </Card>
           )}
-          {result && (
+          {step === 5 && result && (
             <Card>
               <div className="panel m-1">
                 {result.txs.map((t, i) => (
@@ -469,11 +474,11 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   );
 }
 
-function RepayAgent({ tabs }: { tabs: ReactNode }) {
+function RepayAgent({ step, onStatus }: RunView) {
   const [mandate] = useMandate();
   const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
-  const [signed, setSigned] = useState<{ plan: RepayPlan; mac: string } | null>(null);
+  const [signed, setSigned] = useState<SignedPlan<RepayPlan> | null>(null);
   const [result, setResult] = useState<{ steps: { step: string; status: string; detail: string; url: string }[]; hcsSeq?: string } | null>(null);
   const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
@@ -491,7 +496,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
     try {
       await postSse("/api/agent/repay", { mandateRevision: mandate.revision, borrower: borrower ?? undefined, feeAuth, maxPriceHbar: mandate.serviceBudget.perCallHbar }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
-        if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
+        if (ev === "plan") setSigned(data as SignedPlan<RepayPlan>);
         if (ev === "error") setErr((data as { message: string }).message);
       });
     } catch (e) { setErr(String(e)); }
@@ -518,23 +523,31 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
     } catch (e) { setErr(String(e)); }
     setState("done");
   };
+  useEffect(() => {
+    onStatus({ busy: state === "planning" || state === "executing", ready: !!p && state !== "planning", complete: !!p && (p.verdict !== "approve" || !!result) });
+  }, [onStatus, p, result, state]);
+
+  useEffect(() => {
+    if (p && signed) updateAgentProgress({ plan: { goal: "repay", revision: signed.plan.mandateRevision, complete: p.verdict !== "approve" || !!result } });
+  }, [p, signed, result]);
+
+  if (step < 4) return null;
   return (
     <>
-      <PageHead icon={Bot} title="Agent" text="Repay a real USDC loan on Morpho, Unichain Sepolia. The agent swaps WETH on Uniswap only for the USDC the wallet is short."
-        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} />
-      {tabs}
+      {step === 4 && <Card><CardHead icon={brandIcon("morpho")} title="Check the Morpho Loan" text="The agent reads the balance on chain and plans to swap only what is needed to repay the loan."
+        right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} /></Card>}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
-          <Card>
+          {step === 4 && <Card>
             <div className="panel m-1 flex items-center gap-3 p-3">
               <Coins size={16} className="text-ink-3" aria-hidden />
               <p className="flex-1 text-[13.5px] text-ink-2"><span className="block font-semibold text-ink">The debt is read from the chain</span>Morpho holds a USDC loan for this wallet, backed by WETH. Nothing here is typed in by hand.</p>
             </div>
             <CardHead icon={brandIcon("morpho")} title="Loan on Morpho Blue, Unichain Sepolia" text="Morpho has no Unichain Sepolia deployment, so Teraan deployed the official Morpho Blue code there. Its price comes from our Uniswap pool, which is fine for a testnet and unsafe for real money." />
-          </Card>
-          {purchaseEv && <PurchaseCard p={purchaseEv} />}
-          {p && (
+          </Card>}
+          {step === 4 && purchaseEv && <PurchaseCard p={purchaseEv} />}
+          {step === 5 && p && (
             <Card>
               <div className="m-1 grid gap-2 md:grid-cols-3">
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Debt on Morpho, wallet holds {fmt(p.walletUsdc, 2)} USDC</p><p className="text-[17px] font-extrabold tnum">{fmt(p.debtUsdc, 4)} USDC</p></div>
@@ -542,7 +555,8 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Uniswap quote for that WETH</p><p className="text-[17px] font-extrabold tnum">{p.walletOutUsdc !== undefined ? `${fmt(p.walletOutUsdc, 4)} USDC` : "Unknown"}</p></div>
               </div>
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
-              {p.verdict === "approve" && !result && (
+              {p.verdict === "approve" && !result && p.mandateRevision !== mandate.revision && <div className="mx-3 mb-3" role="status"><StalePlan /></div>}
+              {p.verdict === "approve" && !result && mandate.approvedAt && p.mandateRevision === mandate.revision && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   {!isWallet && <><label htmlFor="rp-passcode" className="sr-only">Operator passcode</label>
                   <input id="rp-passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
@@ -551,7 +565,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
               )}
             </Card>
           )}
-          {result && (
+          {step === 5 && result && (
             <Card>
               <div className="panel m-1">
                 {result.steps.map((x) => (
@@ -575,30 +589,98 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   );
 }
 
-type Goal = "exposure" | "lp" | "repay";
-const GOALS: { id: Goal; label: string; icon: typeof Bot }[] = [
-  { id: "exposure", label: "Limit stablecoin exposure", icon: ShieldCheck },
-  { id: "lp", label: "Reset the LP range", icon: brandIcon("uniswap") },
-  { id: "repay", label: "Repay the loan", icon: brandIcon("morpho") },
-];
+const GOALS = [
+  { id: "exposure", title: "Limit Stablecoin Exposure", icon: ShieldCheck, text: "Keep the amount of USDC you hold below a limit you choose." },
+  { id: "lp", title: "Reset the LP Range", icon: brandIcon("uniswap"), text: "Find a safer price range for your liquidity position on Uniswap." },
+  { id: "repay", title: "Repay the Morpho Loan", icon: brandIcon("morpho"), text: "Find out how to get enough USDC to repay your loan." },
+] as const;
 
-export default function AgentPage() {
-  const [goal, setGoal] = useState<Goal>("exposure");
-  useEffect(() => {
-    const g = new URLSearchParams(window.location.search).get("goal");
-    if (g === "lp" || g === "repay") setGoal(g);
-  }, []);
-  const tabs = (
-    <div role="tablist" aria-label="Goal" className="segmented mb-4 w-fit">
-      {GOALS.map((g) => (
-        <button key={g.id} role="tab" aria-selected={goal === g.id} onClick={() => { setGoal(g.id); window.history.replaceState(null, "", g.id === "exposure" ? "/app/agent" : `/app/agent?goal=${g.id}`); }}
-          className="inline-flex items-center gap-2">
-          <g.icon size={16} aria-hidden />{g.label}
-        </button>
-      ))}
+const STEP_TITLES = ["Choose a Goal", "Describe Your Goal", "Review and Confirm", "Run the Agent", "Approve the Plan"];
+
+function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
+  const [goal, setGoal] = useState<AgentGoal>(initialGoal ?? "exposure");
+  const [chosen, setChosen] = useState(false);
+  const [step, setStep] = useState(1);
+  const [draftReady, setDraftReady] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [run, setRun] = useState<RunStatus>({ busy: false, ready: false, complete: false });
+  const [mandate] = useMandate();
+  const [progress] = useAgentProgress();
+  const confirmation = progress.confirmation;
+  const confirmed = !!mandate.approvedAt
+    && (confirmation ? confirmation.goal === goal && confirmation.revision === mandate.revision : goal === "exposure");
+  const canRun = chosen && confirmed && !dirty;
+  const Component = goal === "lp" ? LpRangeAgent : goal === "repay" ? RepayAgent : ExposureAgent;
+
+  function chooseGoal(next: AgentGoal) {
+    if (next !== goal) {
+      setGoal(next);
+      setDraftReady(false);
+      setDirty(false);
+      setRun({ busy: false, ready: false, complete: false });
+    }
+    updateAgentProgress({ goal: next });
+  }
+
+  const steps = STEP_TITLES.map((title, i) => {
+    const reasons = [
+      undefined,
+      chosen ? undefined : "Choose a goal first.",
+      chosen && (draftReady || (confirmed && !dirty)) ? undefined : "Draft a mandate from your description first.",
+      canRun ? undefined : "Confirm your mandate before running the agent.",
+      !canRun ? "Confirm your mandate first." : run.ready ? undefined : "Run the agent to see its plan.",
+    ];
+    return {
+      title,
+      done: [chosen, draftReady || confirmed, confirmed && !dirty, run.ready, run.complete][i],
+      locked: step === i + 1 ? undefined : run.busy ? "Wait for the agent to finish." : reasons[i],
+    };
+  });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Card><PageHead icon={Bot} title="Agent" text="Choose what you want to achieve. Set your limits before the agent spends on answers or prepares a trade." /></Card>
+      <FlowSteps label="Agent steps" steps={steps} current={step} onSelect={setStep} />
+      <FlowStepHeading step={step} title={STEP_TITLES[step - 1]} />
+      {step === 1 && (
+        <Card className="gap-3">
+          <div className="grid gap-2 p-1 md:grid-cols-3" role="group" aria-label="Portfolio goals">
+            {GOALS.map(({ id, icon: Icon, title, text }) => (
+              <div className="panel flex flex-col" key={id}>
+                <button type="button" aria-pressed={goal === id} onClick={() => chooseGoal(id)}
+                  className={`flex min-h-24 flex-1 items-start gap-3 rounded-xl p-3 text-left ${goal === id ? "bg-blue-soft" : "hover:bg-white/10"}`}>
+                  <Icon size={20} className="shrink-0" aria-hidden />
+                  <span><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-3 px-2 pb-2">
+            <Button onClick={() => { chooseGoal(goal); setChosen(true); setStep(2); }}>Continue</Button>
+            <span className="text-xs text-ink-2">Liquidity position (LP)<Explain term="LP">You supply two assets to a trading pool. The price range decides when your assets are available for trades.</Explain></span>
+          </div>
+        </Card>
+      )}
+      <MandateEditor key={goal} goal={goal} step={step} onDraft={() => setDirty(true)}
+        onTextChange={() => { setDirty(true); setDraftReady(false); }}
+        onReview={() => { setDirty(true); setDraftReady(true); setStep(3); }}
+        onConfirm={(revision) => { updateAgentProgress({ goal, confirmation: { goal, revision } }); setDraftReady(false); setDirty(false); setStep(4); }}
+        onEnd={() => { setDraftReady(false); setDirty(false); setStep(2); }} />
+      <Component step={step < 4 || !canRun ? 0 : step} onStatus={setRun} />
+      {step >= 4 && !canRun && <Card><CardHead icon={ShieldCheck} title="Mandate Needs Confirmation" text="Confirm the current mandate for this goal, then run the agent again." /></Card>}
+      {step === 4 && run.ready && !run.busy && canRun && (
+        <Card className="items-start"><div className="p-2"><Button onClick={() => setStep(5)}>Review the plan</Button></div></Card>
+      )}
     </div>
   );
-  if (goal === "lp") return <LpRangeAgent tabs={tabs} />;
-  if (goal === "repay") return <RepayAgent tabs={tabs} />;
-  return <ExposureAgent tabs={tabs} />;
+}
+
+function AgentFromUrl() {
+  const value = useSearchParams().get("goal");
+  const goal = value === "exposure" || value === "lp" || value === "repay" ? value : undefined;
+  return <AgentFlow key={goal ?? "default"} initialGoal={goal} />;
+}
+
+export default function AgentPage() {
+  return <Suspense fallback={<Card><PageHead icon={Bot} title="Agent" text="Loading the agent workflow…" /></Card>}><AgentFromUrl /></Suspense>;
 }

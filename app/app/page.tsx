@@ -110,7 +110,7 @@ export default function Portfolio() {
             <Explain term="Exposure">USDC held across your wallets and your liquidity position. The mandate cap applies to the combined amount.</Explain>
           </div>
           <ExposureDial total={total} limit={limit} />
-          <Link href="/app/mandate" className="mx-auto -mt-1 flex w-fit items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[12.5px] font-semibold hover:bg-black/30">
+          <Link href="/app/agent?goal=exposure" className="mx-auto -mt-1 flex w-fit items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-[12.5px] font-semibold hover:bg-black/30">
             <ShieldCheck size={14} aria-hidden />Cap {fmt(limit, 0)} USDC
             {total !== undefined && <span className={aboveCap ? "text-red" : "text-green-ink"}>{aboveCap ? `${fmt(total - limit)} over` : `${fmt(limit - total)} below`}</span>}
           </Link>
@@ -147,7 +147,7 @@ export default function Portfolio() {
 
         <nav aria-label="Agent goals" className="pf-goals md:grid-cols-3">
           {[
-            { href: "/app/mandate", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
+            { href: "/app/agent?goal=exposure", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
             { href: "/app/agent?goal=lp", icon: brandIcon("uniswap"), label: "Reset the LP range", text: "Ask an expert for a new range" },
             { href: "/app/agent?goal=repay", icon: brandIcon("morpho"), label: "Repay the loan", text: data?.loan && data.loan.debtUsdc > 0 ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Nothing owed on Morpho" },
           ].map(({ href, icon: Icon, label, text }, i) => (

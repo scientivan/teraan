@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  async redirects() {
+    return [{ source: "/app/mandate", destination: "/app/agent", permanent: true }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
