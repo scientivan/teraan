@@ -13,7 +13,7 @@ export function Explain({ term, children }: { term: string; children: React.Reac
         <Info size={14} aria-hidden />
       </button>
       {open && (
-        <span role="tooltip" className="absolute left-0 top-6 z-20 w-64 rounded-[10px] border border-line bg-card p-3 text-left text-[12.5px] font-medium leading-relaxed text-ink-2 shadow-[0_6px_18px_rgba(0,0,0,0.08)]">
+        <span role="tooltip" className="absolute left-0 top-6 z-20 w-64 glass-pop rounded-[14px] p-3 text-left text-[12.5px] font-medium leading-relaxed text-ink-2">
           <span className="block font-bold text-ink">{term}</span>{children}
         </span>
       )}

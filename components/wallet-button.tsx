@@ -16,7 +16,7 @@ export function WalletButton({ wallet: w }: { wallet: ReturnType<typeof useWalle
     <div className="panel flex flex-col gap-1.5 p-3">
       <p className="flex items-center gap-2 text-[13px] font-bold">{w.busy ? <Loader2 size={15} className="animate-spin text-ink-3" aria-hidden /> : <Wallet size={15} className="text-blue" aria-hidden />}Your wallet</p>
       {w.accounts.slice(0, 3).map((a) => <p key={a} className="font-mono text-[12px] text-ink-2">{short(a, 5)}</p>)}
-      <p className={`text-[12px] font-semibold ${ready ? "text-blue-ink" : "text-amber"}`}>{w.busy ? "Reading your positions" : ready ? "Agent works on this wallet" : "Missing a position, demo wallets used"}</p>
+      <p className={`text-[12px] font-semibold ${ready ? "text-blue-ink" : "text-amber"}`}>{w.busy ? "Reading your positions" : ready ? "Agent works on this wallet" : "Missing a position, Teraan testnet accounts shown"}</p>
       <button type="button" onClick={w.disconnect} className="inline-flex h-[30px] items-center justify-center gap-1.5 rounded-[8px] border border-line px-2 text-[12.5px] font-semibold hover:border-ink-3"><Unlink size={13} aria-hidden />Disconnect</button>
     </div>
   );
