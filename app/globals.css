@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
-/* Teraan design tokens. Light only, solid colors, one bold blue. */
+/* Warm smoked glass with separate action and foreground colors. */
 :root {
-  --paper: #f3f4f6;
-  --grid: #e4e7ec;
-  --card: #ffffff;
-  --ink: #0b0d12;
-  --ink-2: #333a48;
-  --ink-3: #4b5263;
-  --line: #c3c9d4;
-  --line-soft: #dde1e8;
-  --blue: #1f4bff;
-  --blue-ink: #1638c4;
-  --blue-soft: #e8edff;
-  --red: #b42318;
-  --red-soft: #fdecea;
-  --amber: #8a5a00;
-  --amber-soft: #fff4dc;
-  color-scheme: light;
+  --paper: #292421;
+  --card: #39332f;
+  --ink: #fcf8f4;
+  --ink-2: #e1d9d3;
+  --ink-3: #c7bcb3;
+  --line: #766b63;
+  --line-soft: #ffffff22;
+  --blue: #3558ea;
+  --blue-hover: #2847d3;
+  --blue-ink: #b7c5ff;
+  --blue-soft: #28345c;
+  --red: #ffc0bd;
+  --red-soft: #512c2d;
+  --amber: #ffda9b;
+  --amber-soft: #4b3824;
+  --glass: linear-gradient(145deg, #362d27b8, #211c19de);
+  --glass-panel: linear-gradient(145deg, #ffffff16, #ffffff07);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-paper: var(--paper);
-  --color-grid: var(--grid);
   --color-card: var(--card);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -30,6 +31,7 @@
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
   --color-blue: var(--blue);
+  --color-blue-hover: var(--blue-hover);
   --color-blue-ink: var(--blue-ink);
   --color-blue-soft: var(--blue-soft);
   --color-red: var(--red);
@@ -43,25 +45,136 @@ html { background: var(--paper); }
 body {
   color: var(--ink);
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 400;
   font-feature-settings: "cv11", "ss01";
-  /* 32px cell grid on the paper ground */
-  background-color: var(--paper);
-  background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: linear-gradient(160deg, #201b1829, #15121085), url("/studio-at-dusk.webp") center / cover no-repeat;
+}
+
+body { isolation: isolate; }
 ::selection { background: var(--blue); color: #fff; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 3px; }
 * { scrollbar-color: var(--line) transparent; }
 .tnum { font-variant-numeric: tabular-nums; }
 a { text-underline-offset: 3px; }
+.text-blue { color: var(--blue-ink); }
 
-/* Dashed white card, the base container */
-.card { background: var(--card); border: 1px dashed var(--line); border-radius: 18px; box-shadow: 0 1px 2px rgba(11, 13, 18, 0.04), 0 6px 16px -10px rgba(11, 13, 18, 0.12); }
-.panel { background: var(--paper); border: 1px solid var(--line-soft); border-radius: 12px; }
+.card {
+  min-width: 0;
+  background: var(--glass-panel), var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 19px;
+  box-shadow: inset 0 1px #ffffff0d, 0 6px 18px -12px #0008;
+}
+
+.panel {
+  min-width: 0;
+  background: #1b181744;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+
+.glass-window {
+  background: var(--glass);
+  border: 1px solid #ffffff2b;
+  border-radius: 30px;
+  box-shadow: inset 0 1px #ffffff1c, 0 22px 64px #130e0b80;
+  backdrop-filter: blur(22px) saturate(0.9);
+}
+
+.glass-window .card { background: var(--glass-panel); }
+
+.site-header {
+  background: #29221ef5;
+  backdrop-filter: blur(16px);
+}
+
+.brand-stamp {
+  background: linear-gradient(145deg, #6b87ff, #2949db);
+  border: 1px solid #a4b5ff70;
+  box-shadow: inset 0 1px #ffffff38, 0 4px 14px #1b38cc60;
+}
+
+.app-rail-link[aria-current="page"] {
+  background: #435bd03d;
+  color: #e3e9ff;
+  box-shadow: inset 0 0 0 1px #91a4ff42;
+}
+
+.panel.goal-primary {
+  background: linear-gradient(140deg, var(--blue), #283fa9);
+  border-color: #829cff8c;
+  color: white;
+}
+
+.panel.goal-primary:hover { border-color: #cbd6ff; }
+.goal-primary :is(.text-ink-2, .text-ink-3) { color: #e7ecff; }
+
+.wallet-popover {
+  position: absolute;
+  inset: auto 0 auto auto;
+  width: min(17rem, calc(100vw - 3rem));
+  margin-top: .5rem;
+  color: var(--ink);
+  background: #342d29;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #0007;
+}
+
+.exposure-dial {
+  position: relative;
+  display: grid;
+  width: 11rem;
+  height: 9.25rem;
+  place-items: center;
+  margin-inline: auto;
+}
+
+.exposure-dial::before,
+.exposure-dial::after {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  pointer-events: none;
+}
+
+.exposure-dial::before {
+  background: conic-gradient(from 230deg, #ffffff20 0deg 260deg, transparent 260deg);
+}
+
+.exposure-dial::after {
+  background: conic-gradient(from 230deg, #7197ff, #79dddd var(--arc), transparent var(--arc));
+}
+
+.exposure-dial[data-over-limit]::after {
+  background: conic-gradient(from 230deg, #7197ff, #f8bc7b 145deg, #ff9d9c var(--arc), transparent var(--arc));
+}
+
+.exposure-dial[data-over-limit] {
+  color: var(--red);
+}
+
+.proof-verdict {
+  background: linear-gradient(130deg, #34467d, #242f56);
+  border: 1px solid #8ca9fa55;
+  border-radius: 14px;
+}
+
+.proof-verdict[data-refused] {
+  background: var(--red-soft);
+  border-color: #ffc0bd61;
+}
 
 /* Motion: content is visible by default; motion only adds. */
 @keyframes stamp-in { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(0.94) rotate(-6deg); opacity: 1; } 100% { transform: scale(1) rotate(-8deg); opacity: 1; } }

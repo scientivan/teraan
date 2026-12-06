@@ -38,7 +38,7 @@ export function Row({ icon: Icon, label, value, hint }: { icon?: LucideIcon; lab
 type Tone = "blue" | "ink" | "red" | "amber" | "plain";
 const tones: Record<Tone, string> = {
   blue: "bg-blue-soft text-blue-ink border-blue/30",
-  ink: "bg-ink text-white border-ink",
+  ink: "bg-ink text-paper border-ink",
   red: "bg-red-soft text-red border-red/30",
   amber: "bg-amber-soft text-amber border-amber/30",
   plain: "bg-card text-ink-2 border-line",
@@ -54,13 +54,13 @@ export function Chip({ children, tone = "plain", icon: Icon, title }: { children
 
 export function Button({ children, onClick, disabled, kind = "primary", icon: Icon, type = "button" }: { children: ReactNode; onClick?: () => void; disabled?: boolean; kind?: "primary" | "ghost"; icon?: LucideIcon; type?: "button" | "submit" }) {
   const base = "inline-flex h-[38px] items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
-  const k = kind === "primary" ? "bg-blue text-white hover:bg-blue-ink" : "border border-line bg-card text-ink hover:border-ink-3";
+  const k = kind === "primary" ? "bg-blue text-white hover:bg-blue-hover" : "border border-line bg-card text-ink hover:border-ink-3";
   return <button type={type} onClick={onClick} disabled={disabled} className={`${base} ${k}`}>{Icon && <Icon size={16} aria-hidden />}{children}</button>;
 }
 
 export function ButtonLink({ href, children, icon: Icon, kind = "primary" }: { href: string; children: ReactNode; icon?: LucideIcon; kind?: "primary" | "ghost" }) {
   const base = "inline-flex h-[38px] items-center justify-center gap-2 rounded-[10px] px-4 text-[14px] font-semibold transition-colors";
-  const k = kind === "primary" ? "bg-blue text-white hover:bg-blue-ink" : "border border-line bg-card text-ink hover:border-ink-3";
+  const k = kind === "primary" ? "bg-blue text-white hover:bg-blue-hover" : "border border-line bg-card text-ink hover:border-ink-3";
   return <Link href={href} className={`${base} ${k}`}>{Icon && <Icon size={16} aria-hidden />}{children}</Link>;
 }
 
@@ -81,10 +81,10 @@ export function Note({ icon: Icon, title, children, tone = "blue" }: { icon: Luc
 
 export function PageHead({ title, text, right }: { title: string; text: string; right?: ReactNode }) {
   return (
-    <div className="card mb-4 flex flex-wrap items-center gap-4 px-5 py-4">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-[24px] font-bold tracking-tight text-ink">{title}</h1>
-        <p className="mt-0.5 text-[14px] text-ink-2">{text}</p>
+    <div className="mb-5 flex flex-wrap items-end gap-x-5 gap-y-3 px-1">
+      <div className="min-w-0 grow">
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-ink">{title}</h1>
+        <p className="mt-1 text-[14px] text-ink-2">{text}</p>
       </div>
       {right}
     </div>
