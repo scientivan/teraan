@@ -15,7 +15,7 @@ export default function Eval() {
   const test = (results.summary as Record<string, Record<string, M>>).test;
   return (
     <>
-      <PageHead title="Evaluation" text="Four buying policies replayed on the same 40 frozen test episodes. Real hourly ETH prices from June to November 2026, with generated positions and mandates."
+      <PageHead icon={FlaskConical} title="Evaluation" text="Four buying policies replayed on the same 40 frozen test episodes. Real hourly ETH prices from June to November 2026, with generated positions and mandates."
         right={<Chip tone="plain">Replay, not live trades</Chip>} />
       <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {MODES.map((m) => {

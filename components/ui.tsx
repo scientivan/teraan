@@ -81,9 +81,10 @@ export function Note({ icon: Icon, title, children, tone = "blue" }: { icon: Luc
   );
 }
 
-export function PageHead({ title, text, right }: { title: string; text: string; right?: ReactNode }) {
+export function PageHead({ title, text, right, icon: Icon }: { title: string; text: string; right?: ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3 px-1.5">
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 px-1.5">
+      {Icon && <span className="grid size-12 shrink-0 place-items-center rounded-[15px] bg-white/12 text-ink shadow-[inset_0_1px_#ffffff1c]"><Icon size={22} strokeWidth={1.9} aria-hidden /></span>}
       <div className="min-w-0 grow">
         <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink">{title}</h1>
         <p className="mt-1 text-[14px] text-ink-3">{text}</p>

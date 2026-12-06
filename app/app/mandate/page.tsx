@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BadgeCheck, Bell, Clock, Coins, FileCode2, Gauge, Layers, ListChecks, LogOut, Route, Settings2, ShieldCheck, Sparkles, Store, Target, Timer, TrendingUp, Wand2, Wallet } from "lucide-react";
+import { BadgeCheck, Bell, Clock, Coins, FileCheck2, FileCode2, Gauge, Layers, ListChecks, LogOut, Route, Settings2, ShieldCheck, Sparkles, Store, Target, Timer, TrendingUp, Wand2, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
 import type { Mandate } from "@/lib/agent/types";
@@ -12,6 +12,7 @@ import { useFeeAccount } from "@/lib/ui/fee";
 import { HandCoins, Signature, Undo2 } from "lucide-react";
 import { placesOf } from "@/lib/agent/policy";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, Note, PageHead, Row, short } from "@/components/ui";
+import { BrandMark } from "@/components/brand";
 
 // Fields that are missing, out of range, or contradict each other. Confirm stays off until none are left.
 function problems(m: Mandate): Record<string, string> {
@@ -64,13 +65,13 @@ function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: (
 }
 
 const PLACES = [
-  { id: "hedera", label: "USDC in the Hedera balance", text: "Hedera testnet account" },
-  { id: "uni_wallet", label: "USDC in the Unichain wallet", text: "Unichain Sepolia account" },
-  { id: "uni_lp", label: "USDC inside the Uniswap position", text: "Grows when ETH rises" },
+  { id: "hedera", label: "USDC in the Hedera balance", text: "Hedera testnet account", brand: "hedera" },
+  { id: "uni_wallet", label: "USDC in the Unichain wallet", text: "Unichain Sepolia account", brand: "unichain" },
+  { id: "uni_lp", label: "USDC inside the Uniswap position", text: "Grows when ETH rises", brand: "uniswap" },
 ] as const;
 const NETS = [
-  { id: "unichain", label: "Unichain Sepolia, Uniswap", text: "Remove part of the LP and swap USDC to WETH", actions: ["uni_decrease_lp", "uni_swap"] },
-  { id: "hedera", label: "Hedera testnet, SaucerSwap", text: "Swap USDC to HBAR", actions: ["saucer_swap"] },
+  { id: "unichain", label: "Unichain Sepolia, Uniswap", text: "Remove part of the LP and swap USDC to WETH", actions: ["uni_decrease_lp", "uni_swap"], brand: "uniswap" },
+  { id: "hedera", label: "Hedera testnet, SaucerSwap", text: "Swap USDC to HBAR", actions: ["saucer_swap"], brand: "saucerswap" },
 ] as const;
 
 export default function MandatePage() {
@@ -127,7 +128,7 @@ export default function MandatePage() {
 
   return (
     <>
-      <PageHead title="Mandate" text="Tell the agent what to protect, what it may do with funds, and how much it may spend on expert answers."
+      <PageHead icon={FileCheck2} title="Mandate" text="Tell the agent what to protect, what it may do with funds, and how much it may spend on expert answers."
         right={confirmed ? <Chip tone="blue" icon={BadgeCheck}>Confirmed, revision {cur.revision}</Chip> : <Chip tone="amber" icon={Clock}>Draft, not confirmed</Chip>} />
 
       <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
@@ -253,7 +254,7 @@ export default function MandatePage() {
               const on = places.includes(pl.id);
               return (
                 <div key={pl.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
-                  <Coins size={16} className="text-ink-3" aria-hidden />
+                  <BrandMark id={pl.brand} size={22} />
                   <span className="flex-1"><span className="block text-[13.5px] font-semibold">{pl.label}</span><span className="block text-[12.5px] text-ink-2">{pl.text}</span></span>
                   <Switch on={on} label={pl.label} onClick={() => edit((x) => { const p = placesOf(x).filter((y) => y !== pl.id); x.goal.places = on ? p : [...p, pl.id]; x.goal.scope = undefined; })} />
                 </div>
@@ -265,7 +266,7 @@ export default function MandatePage() {
               const on = n.actions.every((a) => cur.limits.allowedActions.includes(a));
               return (
                 <div key={n.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
-                  <Route size={16} className="text-ink-3" aria-hidden />
+                  <BrandMark id={n.brand} size={22} />
                   <span className="flex-1"><span className="block text-[13.5px] font-semibold">{n.label}</span><span className="block text-[12.5px] text-ink-2">{n.text}</span></span>
                   <Switch on={on} label={n.label} onClick={() => edit((x) => { const rest = x.limits.allowedActions.filter((a) => !(n.actions as readonly string[]).includes(a)); x.limits.allowedActions = on ? rest : [...rest, ...n.actions]; })} />
                 </div>
@@ -284,7 +285,7 @@ export default function MandatePage() {
               </select>
             </div>
             <div className="flex items-center gap-3 px-3 py-2.5">
-              <Layers size={16} className="text-ink-3" aria-hidden />
+              <BrandMark id="uniswap" size={22} />
               <label htmlFor="pos" className="flex-1"><span className="block text-[13.5px] font-semibold">Uniswap position</span><span className="block text-[12.5px] text-ink-2">USDC/WETH 0.3% on Unichain</span></label>
               <select id="pos" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
                 onChange={(e) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: e.target.value || undefined }; })}

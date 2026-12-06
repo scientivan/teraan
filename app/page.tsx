@@ -1,37 +1,36 @@
 import Link from "next/link";
 import {
-  ArrowRight, BadgeCheck, Ban, Bot, Calculator, FileLock2, Fingerprint, Code2, Globe, KeyRound, Landmark,
-  Lock, ScrollText, ShieldCheck, Stamp, Store, Waves, Wallet,
+  ArrowRight, BadgeCheck, Ban, Bot, Calculator, FileLock2, Fingerprint, Code2, KeyRound,
+  Lock, ScrollText, ShieldCheck, Stamp, Waves, Wallet,
 } from "lucide-react";
+import { BrandMark, brandIcon } from "@/components/brand";
 import { HeroDemo } from "@/components/hero-demo";
 import { LandingRail } from "@/components/landing-rail";
 import { LiveMarket } from "@/components/live-market";
 
 const STEPS = [
   { icon: Calculator, title: "The agent tries public data first", text: "It reads balances, the Uniswap position, and quotes on both chains, then works out a plan for the best and worst case. If both cases lead to the same action, it buys nothing.", ui: <div className="flex flex-wrap gap-2"><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-semibold">If 203 units, hold</span><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-semibold">If 419 units, sell 88</span></div> },
-  { icon: Store, title: "It finds a seller on ENS", text: "Each offer is an ENS name with its price, model, method hash, and a verifier signature. The cheapest offer that is verified and covers the question wins.", ui: <div className="flex flex-wrap gap-2"><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-bold">stress-a.teraan.eth</span><span className="rounded-lg bg-blue-soft px-3 py-2 text-[14px] font-semibold text-blue-ink">0.3 HBAR, verified</span></div> },
+  { icon: brandIcon("ens"), title: "It finds a seller on ENS", text: "Each offer is an ENS name with its price, model, method hash, and a verifier signature. The cheapest offer that is verified and covers the question wins.", ui: <div className="flex flex-wrap gap-2"><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-bold">stress-a.teraan.eth</span><span className="rounded-lg bg-blue-soft px-3 py-2 text-[14px] font-semibold text-blue-ink">0.3 HBAR, verified</span></div> },
   { icon: FileLock2, title: "The method runs sealed", text: "The buyer encrypts its input to the harness. The seller's code runs in a sandbox with no network, and only the buyer can read the result.", ui: <div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><Lock size={15} className="text-blue" aria-hidden />input encrypted</span><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><Fingerprint size={15} className="text-blue" aria-hidden />method 0x256e…b8b0</span></div> },
   { icon: Stamp, title: "Payment waits for proof", text: "The buyer signs an x402 payment on Hedera. The server settles it only after every check passes, including that the model and code match what ENS promised.", ui: <div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><BadgeCheck size={15} className="text-blue" aria-hidden />9 of 9 checks</span><span className="rounded-lg bg-blue px-3 py-2 text-[14px] font-bold text-white">settled</span></div> },
-  { icon: Wallet, title: "You approve, then it trades in stages", text: "Uniswap goes first. The agent re-reads both chains, sizes the SaucerSwap trade again, and writes each verdict to a public Hedera topic.", ui: <div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><Waves size={15} className="text-blue" aria-hidden />Uniswap 48 units</span><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><Landmark size={15} className="text-blue" aria-hidden />SaucerSwap 14 units</span></div> },
+  { icon: Wallet, title: "You approve, then it trades in stages", text: "Uniswap goes first. The agent re-reads both chains, sizes the SaucerSwap trade again, and writes each verdict to a public Hedera topic.", ui: <div className="flex flex-wrap gap-2"><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><BrandMark id="uniswap" size={17} />Uniswap 48 units</span><span className="inline-flex items-center gap-2 rounded-lg bg-card px-3 py-2 text-[14px] font-semibold"><BrandMark id="saucerswap" size={17} />SaucerSwap 14 units</span></div> },
 ];
 
 const PARTNERS = [
-  { icon: Landmark, name: "Hedera", role: "Pays and records", text: "x402 fees settle on Hedera only after proof. SaucerSwap executes the Hedera side of the plan. Every verdict lands on a public HCS topic." },
-  { icon: Globe, name: "ENS", role: "Names and vouches", text: "Each offer is a subname with ENSIP-26 records. ENSv2 roles let sellers edit prices while only the verifier can mark an offer verified." },
-  { icon: Waves, name: "Uniswap", role: "Measures and trades", text: "The agent reads the v3 position, quotes several sizes on Unichain, then removes liquidity and swaps with a minimum output." },
+  { icon: brandIcon("hedera"), name: "Hedera", role: "Pays and records", text: "x402 fees settle on Hedera only after proof. SaucerSwap executes the Hedera side of the plan. Every verdict lands on a public HCS topic." },
+  { icon: brandIcon("ens"), name: "ENS", role: "Names and vouches", text: "Each offer is a subname with ENSIP-26 records. ENSv2 roles let sellers edit prices while only the verifier can mark an offer verified." },
+  { icon: brandIcon("uniswap"), name: "Uniswap", role: "Measures and trades", text: "The agent reads the v3 position, quotes several sizes on Unichain, then removes liquidity and swaps with a minimum output." },
 ];
 
 export default function Home() {
   return (
-    <div id="home" className="workspace-stage">
-      <LandingRail />
-      <div className="glass-window">
+    <div id="home" className="glass-window">
       <header className="workspace-header">
         <Link href="/" className="brand">
-          <span className="brand-mark"><Stamp size={22} aria-hidden /><span className="brand-badge" aria-hidden /></span>
-          <span><span className="block text-[17px] font-semibold leading-tight">Teraan</span><span className="block text-[12px] font-medium text-ink-3">Verifiable expertise for agents</span></span>
+          <span className="brand-mark"><Stamp size={20} aria-hidden /></span>
+          <span className="brand-text"><span className="block text-[17px] font-semibold leading-tight">Teraan</span><span className="block text-[12px] font-medium text-ink-3">Verifiable expertise for agents</span></span>
         </Link>
-        <span aria-hidden />
+        <LandingRail />
         <Link href="/app" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc] hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
       </header>
 
@@ -145,7 +144,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-      </div>
     </div>
   );
 }

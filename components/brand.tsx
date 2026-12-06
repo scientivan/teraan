@@ -1,0 +1,44 @@
+// Partner and asset marks. A brand renders its logo from /public/logos/<id>.svg when that file
+// is listed in LOGO_FILES; until then it renders a round badge in the brand's colour.
+// Each mark can stand in for a lucide icon (same size/className props), so Row, CardHead and
+// Chip accept it through their `icon` prop.
+import type { LucideIcon } from "lucide-react";
+
+export type BrandId = "uniswap" | "unichain" | "hedera" | "ens" | "saucerswap" | "morpho" | "phala" | "gemini" | "ethereum" | "usdc" | "hbar" | "x402";
+const BRANDS: Record<BrandId, { name: string; bg: string; fg?: string; mono: string }> = {
+  uniswap: { name: "Uniswap", bg: "#ff007a", mono: "U" },
+  unichain: { name: "Unichain", bg: "#f50db4", mono: "UC" },
+  hedera: { name: "Hedera", bg: "#111111", mono: "H" },
+  ens: { name: "ENS", bg: "#0080bc", mono: "E" },
+  saucerswap: { name: "SaucerSwap", bg: "#3ec7a5", mono: "S" },
+  morpho: { name: "Morpho", bg: "#2470ff", mono: "M" },
+  phala: { name: "Phala", bg: "#cdfa50", fg: "#111", mono: "P" },
+  gemini: { name: "Gemini", bg: "#5b6ef5", mono: "G" },
+  ethereum: { name: "Ethereum", bg: "#627eea", mono: "Ξ" },
+  usdc: { name: "USDC", bg: "#2775ca", mono: "$" },
+  hbar: { name: "HBAR", bg: "#111111", mono: "ℏ" },
+  x402: { name: "x402", bg: "#ffffff", fg: "#111", mono: "402" },
+};
+// Logo files present in public/logos (filled by scripts/ui/logos.mjs).
+export const LOGO_FILES = new Set<BrandId>([]);
+
+export function BrandMark({ id, size = 18, className = "" }: { id: BrandId; size?: number; className?: string }) {
+  const b = BRANDS[id];
+  // eslint-disable-next-line @next/next/no-img-element -- tiny local SVG, no optimisation needed
+  if (LOGO_FILES.has(id)) return <img src={`/logos/${id}.svg`} alt="" width={size} height={size} className={`shrink-0 rounded-full ${className}`} aria-hidden />;
+  return (
+    <span aria-hidden title={b.name} className={`inline-grid shrink-0 place-items-center rounded-full font-bold leading-none shadow-[inset_0_0_0_1px_#ffffff30] ${className}`}
+      style={{ width: size, height: size, background: b.bg, color: b.fg ?? "#fff", fontSize: size * (b.mono.length > 1 ? 0.36 : 0.5) }}>{b.mono}</span>
+  );
+}
+
+const cache = new Map<BrandId, LucideIcon>();
+export function brandIcon(id: BrandId): LucideIcon {
+  if (!cache.has(id)) {
+    const C = ({ size = 18, className = "" }: { size?: number | string; className?: string }) => <BrandMark id={id} size={Number(size) + 2} className={className.replace(/text-\S+/g, "")} />;
+    C.displayName = `Brand(${id})`;
+    cache.set(id, C as unknown as LucideIcon);
+  }
+  return cache.get(id)!;
+}
+export const brandName = (id: BrandId) => BRANDS[id].name;

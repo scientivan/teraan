@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { Ban, BadgeCheck, Coins, Landmark, ReceiptText, ScrollText, Waves } from "lucide-react";
+import { Ban, BadgeCheck, ReceiptText, Waves } from "lucide-react";
 import { useRuns } from "@/lib/ui/store";
 import { ButtonLink, Card, CardHead, Chip, ExtLink, fmt } from "@/components/ui";
+import { BrandMark, brandIcon } from "@/components/brand";
 
 const TOPIC = "0.0.11750452";
 
@@ -23,7 +24,7 @@ export default function Receipts() {
     <>
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { icon: Coins, name: "Paid for answers", value: `${fmt(fees, 1)} HBAR`, sub: `${runs.length} runs in this browser`, t: "bg-white/10 text-ink-2" },
+          { icon: brandIcon("hbar"), name: "Paid for answers", value: `${fmt(fees, 1)} HBAR`, sub: `${runs.length} runs in this browser`, t: "bg-white/10 text-ink-2" },
           { icon: BadgeCheck, name: "Answers bought", value: String(bought), sub: "each after 9 proof checks", t: "bg-green/30 text-green-ink" },
           { icon: Waves, name: "Trade steps", value: String(trades), sub: "Uniswap and SaucerSwap", t: "bg-blue/35 text-blue-ink" },
         ].map(({ icon: Icon, name, value, sub, t }) => (
@@ -40,7 +41,7 @@ export default function Receipts() {
             <div className="segmented" role="group" aria-label="Filter runs">
               {([["all", "All"], ["act", "Acted"], ["hold", "Held"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
             </div>
-            <span className="px-2 text-[13px]"><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>
+            <span className="flex items-center gap-1.5 px-2 text-[13px]"><BrandMark id="hedera" size={16} /><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>
           </div>
           <div className="mt-3 overflow-x-auto">
             <table className="data-table">
@@ -87,14 +88,14 @@ function ReceiptPaper({ run }: { run: ReturnType<typeof useRuns>[0][number] }) {
           ))}
           {x?.steps.map((s) => (
             <div key={s.chain} className="flex items-center gap-2 border-b border-[#00000012] py-2.5 text-[13.5px]">
-              {s.chain === "unichain" ? <Waves size={15} className="shrink-0 text-[#2f5be6]" aria-hidden /> : <Landmark size={15} className="shrink-0 text-[#2f5be6]" aria-hidden />}
+              <BrandMark id={s.chain === "unichain" ? "uniswap" : "saucerswap"} size={16} />
               <span>{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"} {s.status}</span>
               <span className="ml-auto flex gap-2">{s.txs.map((t, i) => <a key={t.hash} className="font-semibold underline decoration-[#0003]" href={t.url} target="_blank" rel="noreferrer">tx {i + 1}</a>)}</span>
             </div>
           ))}
           {[...d.hcs, ...(x?.hcsSeq ? [{ kind: "swap", seq: x.hcsSeq }] : [])].map((h) => (
             <div key={h.seq} className="flex items-center gap-2 border-b border-[#00000012] py-2.5 text-[13.5px]">
-              <ScrollText size={15} className="shrink-0 text-[#6b625a]" aria-hidden /><span>Log {h.kind.replace("_", " ")}</span>
+              <BrandMark id="hedera" size={16} /><span>Log {h.kind.replace("_", " ")}</span>
               <a className="ml-auto font-semibold underline decoration-[#0003]" href={`https://hashscan.io/testnet/topic/${TOPIC}/message/${h.seq}`} target="_blank" rel="noreferrer">#{h.seq}</a>
             </div>
           ))}

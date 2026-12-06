@@ -2,11 +2,12 @@
 // Seller self-service: write a method, test it, seal it to the CVM in the browser, sign the
 // listing with your wallet, and have the verifier check it. Plaintext never leaves this page.
 import { useMemo, useState } from "react";
-import { BadgeCheck, Code2, FileLock2, FlaskConical, Globe, Loader2, PenLine, ShieldCheck, Store, Timer, Wallet } from "lucide-react";
+import { type LucideIcon, GitBranch, Tag, BadgeCheck, Code2, FileLock2, FlaskConical, Loader2, PenLine, ShieldCheck, Store, Timer, Wallet } from "lucide-react";
 import { encryptTo, ephemeralKeypair, sha256Hex, toHex } from "@/lib/harness/crypto";
 import { TEMPLATES } from "@/lib/sellers/templates";
 import { ensureChain, eth, useWallet } from "@/lib/ui/wallet";
 import { Button, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
+import { brandIcon } from "@/components/brand";
 
 const SERVICE_LABEL: Record<string, string> = { stress_test: "Stress test", exit_plan: "Exit plan", lp_range: "LP range", debt_repay: "Debt repayment" };
 const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
@@ -21,9 +22,10 @@ const REQUEST_TYPES = {
 };
 type Step = { label: string; state: "wait" | "run" | "done" | "fail"; detail?: React.ReactNode };
 
-function Field({ id, label, children, help }: { id: string; label: string; children: React.ReactNode; help?: string }) {
+function Field({ id, label, children, help, icon: Icon }: { id: string; label: string; children: React.ReactNode; help?: string; icon?: LucideIcon }) {
   return (
     <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+      {Icon && <Icon size={18} className="shrink-0 text-ink-3" aria-hidden />}
       <label htmlFor={id} className="flex-1"><span className="block text-[13.5px] font-semibold">{label}</span>{help && <span className="block text-[12.5px] text-ink-2">{help}</span>}</label>
       {children}
     </div>
@@ -93,28 +95,28 @@ export default function Sell() {
 
   return (
     <>
-      <PageHead title="Sell on Teraan" text="Package a method as a paid answer. Buyers find it on ENS, pay over x402, and get proof of what ran." />
+      <PageHead icon={Tag} title="Sell on Teraan" text="Package a method as a paid answer. Buyers find it on ENS, pay over x402, and get proof of what ran." />
       {!seller && <div className="mb-4"><Note icon={Wallet} title="Connect a wallet to sell" tone="amber">The listing is signed by your wallet, and that address is stored on ENS as the seller.</Note></div>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_1fr]">
         <Card>
           <div className="panel m-1">
-            <Field id="svc" label="Service" help="Buyers look for this kind of answer">
+            <Field id="svc" icon={Store} label="Service" help="Buyers look for this kind of answer">
               <select id="svc" value={service} onChange={(e) => pickService(e.target.value)} className={input}>{Object.keys(TEMPLATES).map((s) => <option key={s} value={s}>{SERVICE_LABEL[s]}</option>)}</select>
             </Field>
-            <Field id="lbl" label="ENS name" help={label ? name : "Your listing lives at <name>.teraan.eth"}>
+            <Field id="lbl" icon={brandIcon("ens")} label="ENS name" help={label ? name : "Your listing lives at <name>.teraan.eth"}>
               <input id="lbl" value={label} onChange={(e) => setLabel(e.target.value.toLowerCase())} placeholder="mystress" className={input} />
             </Field>
-            <Field id="ver" label="Version" help="Publish a new version to change the method or price"><input id="ver" value={version} onChange={(e) => setVersion(e.target.value)} className={input} /></Field>
-            <Field id="price" label="Price per answer" help="HBAR, at most 2"><input id="price" type="number" step="0.05" value={price} onChange={(e) => setPrice(e.target.value)} className={input} /></Field>
-            <Field id="pay" label="Paid to" help="Your Hedera testnet account"><input id="pay" value={payTo || hederaOf} onChange={(e) => setPayTo(e.target.value)} placeholder="0.0.12345" className={input} /></Field>
-            <Field id="model" label="Model for the explanation" help="The harness calls it and signs what answered">
+            <Field id="ver" icon={GitBranch} label="Version" help="Publish a new version to change the method or price"><input id="ver" value={version} onChange={(e) => setVersion(e.target.value)} className={input} /></Field>
+            <Field id="price" icon={brandIcon("hbar")} label="Price per answer" help="HBAR, at most 2"><input id="price" type="number" step="0.05" value={price} onChange={(e) => setPrice(e.target.value)} className={input} /></Field>
+            <Field id="pay" icon={brandIcon("hedera")} label="Paid to" help="Your Hedera testnet account"><input id="pay" value={payTo || hederaOf} onChange={(e) => setPayTo(e.target.value)} placeholder="0.0.12345" className={input} /></Field>
+            <Field id="model" icon={brandIcon("gemini")} label="Model for the explanation" help="The harness calls it and signs what answered">
               <select id="model" value={model} onChange={(e) => setModel(e.target.value)} className={input}>{MODELS.map((m) => <option key={m}>{m}</option>)}</select>
             </Field>
-            <Field id="eta" label="Answer time" help="Seconds, used by buyers with a deadline"><input id="eta" type="number" value={eta} onChange={(e) => setEta(Number(e.target.value))} className={input} /></Field>
-            <Field id="sum" label="One line for buyers"><input id="sum" value={summary} onChange={(e) => setSummary(e.target.value)} className={input} /></Field>
+            <Field id="eta" icon={Timer} label="Answer time" help="Seconds, used by buyers with a deadline"><input id="eta" type="number" value={eta} onChange={(e) => setEta(Number(e.target.value))} className={input} /></Field>
+            <Field id="sum" icon={PenLine} label="One line for buyers"><input id="sum" value={summary} onChange={(e) => setSummary(e.target.value)} className={input} /></Field>
           </div>
-          <CardHead icon={Store} title="Listing" text={<>Written to ENS under teraan.eth with your address and signature next to it. A separate verifier key then marks it active.<Explain term="Who writes what">ENS setter roles on this resolver are scoped per record key, not per name, so sellers do not get direct write access: one seller could overwrite another's price. You sign the listing, Teraan's operator writes exactly what you signed, and your signature is stored so anyone can check it.</Explain></>} />
+          <CardHead icon={brandIcon("ens")} title="Listing" text={<>Written to ENS under teraan.eth with your address and signature next to it. A separate verifier key then marks it active.<Explain term="Who writes what">ENS setter roles on this resolver are scoped per record key, not per name, so sellers do not get direct write access: one seller could overwrite another’s price. You sign the listing, Teraan’s operator writes exactly what you signed, and your signature is stored so anyone can check it.</Explain></>} />
         </Card>
 
         <Card>
@@ -147,7 +149,7 @@ export default function Sell() {
               </div>
             ))}
           </div>
-          <CardHead icon={Globe} title={`Publishing ${name}`} text="When the verifier marks it active, it appears on the Market page and buyers can pay for it. Purchases run in the Phala CVM, which must know the self-service gate (redeploy noted in the README)." />
+          <CardHead icon={brandIcon("ens")} title={`Publishing ${name}`} text="When the verifier marks it active, it appears on the Market page and buyers can pay for it. Purchases run in the Phala CVM, which must know the self-service gate (redeploy noted in the README)." />
         </Card>
       )}
     </>

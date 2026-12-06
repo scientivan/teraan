@@ -19,10 +19,10 @@ function subscribe(onChange: () => void) {
 export function LandingRail() {
   const section = useSyncExternalStore(subscribe, () => window.location.hash || "#home", () => "#home");
   return (
-    <nav aria-label="Page sections" className="nav-rail landing-rail">
+    <nav aria-label="Page sections" className="top-nav">
       {SECTIONS.map(({ href, label, icon: Icon }) => (
-        <a key={href} href={href} aria-label={label} aria-current={section === href ? "location" : undefined} className="nav-rail-item">
-          <Icon size={19} strokeWidth={1.9} aria-hidden /><span className="nav-rail-tip" aria-hidden>{label}</span>
+        <a key={href} href={href} aria-current={section === href ? "location" : undefined} className="top-nav-item">
+          <Icon size={17} strokeWidth={2} aria-hidden /><span>{label}</span>
         </a>
       ))}
     </nav>

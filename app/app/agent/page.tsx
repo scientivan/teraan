@@ -19,6 +19,7 @@ import { GAS_UNITS, HBAR_IN_UNITS } from "@/lib/agent/policy";
 import { Clock3, Signature } from "lucide-react";
 import { saveRun, useMandate } from "@/lib/ui/store";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
+import { BrandMark, brandIcon } from "@/components/brand";
 
 const PHASE_ICON: Record<string, typeof Bot> = {
   snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
@@ -43,7 +44,7 @@ function PlanBox({ plan, title }: { plan: Plan; title: string }) {
       <div className="flex items-center gap-2"><span className="text-[12.5px] font-semibold text-ink-2">{title}</span><span className="ml-auto"><Chip tone={tone}>{plan.feasible ? plan.label : "escalate"}</Chip></span></div>
       <p className="mt-2 text-[13px] text-ink-2">Peak <b className="text-ink tnum">{fmt(plan.peakExposure)}</b> units, after plan <b className="text-ink tnum">{fmt(plan.residualExposure)}</b></p>
       {plan.steps.map((s) => (
-        <p key={s.chain} className="mt-1 flex items-center gap-2 text-[13px]">{s.chain === "unichain" ? <Waves size={14} className="text-blue" aria-hidden /> : <Landmark size={14} className="text-blue" aria-hidden />}<span className="font-semibold">{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"}</span><span className="ml-auto tnum">{fmt(s.reduceUnits)} units</span></p>
+        <p key={s.chain} className="mt-1 flex items-center gap-2 text-[13px]">{s.chain === "unichain" ? <BrandMark id="uniswap" size={16} /> : <BrandMark id="saucerswap" size={16} />}<span className="font-semibold">{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"}</span><span className="ml-auto tnum">{fmt(s.reduceUnits)} units</span></p>
       ))}
       {!plan.feasible && plan.reason && <p className="mt-1 text-[12.5px] text-red">{plan.reason.split(";")[0]}</p>}
     </div>
@@ -64,7 +65,7 @@ function AiCard({ steps }: { steps: AiStep[] }) {
           </div>
         ))}
       </div>
-      <CardHead icon={Brain} title="Gemini proposes, the wallet checks" text="The model decides whether to buy, from whom, and which plan to take. Wallet code recomputes every number and overrides anything outside the mandate." />
+      <CardHead icon={brandIcon("gemini")} title="Gemini proposes, the wallet checks" text="The model decides whether to buy, from whom, and which plan to take. Wallet code recomputes every number and overrides anything outside the mandate." />
     </Card>
   );
 }
@@ -96,7 +97,7 @@ function Offers({ v }: { v: OfferVerdict[] }) {
           </div>
         ))}
       </div>
-      <CardHead icon={Store} title="Choosing a seller on ENS" text="Verified, covers the question, fits the budget. The cheapest such offer wins." />
+      <CardHead icon={brandIcon("ens")} title="Choosing a seller on ENS" text="Verified, covers the question, fits the budget. The cheapest such offer wins." />
     </Card>
   );
 }
@@ -149,7 +150,7 @@ function BudgetCard({ b }: { b: Budget }) {
           ))}
         </div>
       </div>
-      <CardHead icon={Wallet} title="Budget for expertise" text="A price is reserved before the payment is signed. It counts as paid only after settlement, and is released if the seller is refused." />
+      <CardHead icon={brandIcon("hbar")} title="Budget for expertise" text="A price is reserved before the payment is signed. It counts as paid only after settlement, and is released if the seller is refused." />
     </Card>
   );
 }
@@ -165,7 +166,7 @@ function ApprovalDetails({ d, signer }: { d: Decision; signer: string }) {
   return (
     <div className="panel mx-3 mb-3">
       {d.planAfter.steps.map((x) => (
-        <Row key={x.chain} icon={x.chain === "unichain" ? Waves : Landmark}
+        <Row key={x.chain} icon={x.chain === "unichain" ? brandIcon("uniswap") : brandIcon("saucerswap")}
           label={x.chain === "unichain" ? `Uniswap, Unichain Sepolia. Remove ${(x.fraction * 100).toFixed(1)}% of LP #${d.snapshot.unichain.tokenId}, swap ${fmt(x.swapUsdc)} USDC` : `SaucerSwap, Hedera testnet. Swap ${fmt(x.amountUsdc)} USDC`}
           value={x.chain === "unichain" ? `at least ${x.minOutWeth.toFixed(6)} WETH` : `at least ${fmt(x.minOutHbar, 3)} HBAR`} />
       ))}
@@ -253,7 +254,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   if (!mandate.approvedAt) {
     return (
       <>
-        <PageHead title="Agent" text="The agent works only inside a confirmed mandate." />
+        <PageHead icon={Bot} title="Agent" text="The agent works only inside a confirmed mandate." />
         {tabs}
         <Card className="max-w-xl"><CardHead icon={ShieldCheck} title="Confirm a mandate first" text="Set the exposure cap, trading limits, and the budget for expertise, then confirm it." /><div className="px-3 pb-3"><ButtonLink href="/app/mandate">Open the mandate</ButtonLink></div></Card>
       </>
@@ -262,7 +263,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
 
   return (
     <>
-      <PageHead title="Agent" text={`Mandate revision ${mandate.revision}. Cap ${mandate.goal.maxUnits} units, budget ${mandate.serviceBudget.perSessionHbar} HBAR for expertise.`}
+      <PageHead icon={Bot} title="Agent" text={`Mandate revision ${mandate.revision}. Cap ${mandate.goal.maxUnits} units, budget ${mandate.serviceBudget.perSessionHbar} HBAR for expertise.`}
         right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : events.length ? "Run again" : "Run the agent"}</Button>} />
       {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
@@ -308,7 +309,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
               )}
               {txs.length > 0 && (
                 <div className="panel mx-3 mb-3">
-                  {txs.map(({ t, hash }) => <Row key={t.label} icon={t.chain === "unichain" ? Waves : Landmark} label={t.detail} value={hash ? <ExtLink href={t.chain === "unichain" ? `https://sepolia.uniscan.xyz/tx/${hash}` : `https://hashscan.io/testnet/transaction/${hash}`}>{short(hash, 4)}</ExtLink> : "waiting for signature"} />)}
+                  {txs.map(({ t, hash }) => <Row key={t.label} icon={t.chain === "unichain" ? brandIcon("uniswap") : brandIcon("saucerswap")} label={t.detail} value={hash ? <ExtLink href={t.chain === "unichain" ? `https://sepolia.uniscan.xyz/tx/${hash}` : `https://hashscan.io/testnet/transaction/${hash}`}>{short(hash, 4)}</ExtLink> : "waiting for signature"} />)}
                 </div>
               )}
             </Card>
@@ -319,7 +320,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
                 {exec.steps.map((s) => (
                   <div key={s.chain + s.action} className="anim-row flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
                     {s.chain === "unichain" ? <Waves size={16} className="text-blue" aria-hidden /> : <Landmark size={16} className="text-blue" aria-hidden />}
-                    <span className="text-[13.5px] font-bold">{s.chain === "unichain" ? "Uniswap on Unichain" : "SaucerSwap on Hedera"}</span>
+                    <BrandMark id={s.chain === "unichain" ? "uniswap" : "saucerswap"} size={18} /><span className="text-[13.5px] font-bold">{s.chain === "unichain" ? "Uniswap on Unichain" : "SaucerSwap on Hedera"}</span>
                     <Chip tone={s.status === "done" ? "blue" : s.status === "skipped" ? "plain" : "red"}>{s.status}</Chip>
                     <span className="text-[12.5px] text-ink-2">{s.detail}</span>
                     <span className="ml-auto flex gap-3 text-[12.5px]">{s.txs.map((t, i) => <ExtLink key={t.hash} href={t.url}>tx {i + 1}</ExtLink>)}</span>
@@ -346,7 +347,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
             })}
             {(state === "deciding" || state === "executing") && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
           </div>
-          <CardHead icon={Radio} title="Live log" text="Every verdict also goes to a public Hedera topic, without the mandate or any private input." />
+          <CardHead icon={brandIcon("hedera")} title="Live log" text="Every verdict also goes to a public Hedera topic, without the mandate or any private input." />
         </Card>
       </div>
     </>
@@ -369,7 +370,7 @@ function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
         })}
         {busy && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
       </div>
-      <CardHead icon={Radio} title="Live log" text="Every verdict also goes to a public Hedera topic, without any private input." />
+      <CardHead icon={brandIcon("hedera")} title="Live log" text="Every verdict also goes to a public Hedera topic, without any private input." />
     </Card>
   );
 }
@@ -425,13 +426,13 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   };
   return (
     <>
-      <PageHead title="Agent" text="Reset the range of a small Uniswap test position. The main demo position is never touched."
+      <PageHead icon={Bot} title="Agent" text="Reset the range of a small Uniswap test position. The main demo position is never touched."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} />
       {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
-          {!events.length && <Card><CardHead icon={Layers} title="What happens when you press plan" text="The agent reads the position, buys one answer from lprange.teraan.eth, and checks the suggested range with its own math under the same ETH shocks. It offers the trade only if the worst case gets better." /></Card>}
+          {!events.length && <Card><CardHead icon={brandIcon("uniswap")} title="What happens when you press plan" text="The agent reads the position, buys one answer from lprange.teraan.eth, and checks the suggested range with its own math under the same ETH shocks. It offers the trade only if the worst case gets better." /></Card>}
           {purchaseEv && <PurchaseCard p={purchaseEv} />}
           {p && (
             <Card>
@@ -458,7 +459,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
                 ))}
               </div>
               <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
-              <CardHead icon={Layers} title={`New position #${result.newTokenId}`} text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+              <CardHead icon={brandIcon("uniswap")} title={`New position #${result.newTokenId}`} text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
             </Card>
           )}
         </div>
@@ -519,7 +520,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   };
   return (
     <>
-      <PageHead title="Agent" text="Repay a real USDC loan on Morpho, Unichain Sepolia. The agent swaps WETH on Uniswap only for the USDC the wallet is short."
+      <PageHead icon={Bot} title="Agent" text="Repay a real USDC loan on Morpho, Unichain Sepolia. The agent swaps WETH on Uniswap only for the USDC the wallet is short."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} />
       {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
@@ -530,7 +531,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
               <Coins size={16} className="text-ink-3" aria-hidden />
               <p className="flex-1 text-[13.5px] text-ink-2"><span className="block font-semibold text-ink">The debt is read from the chain</span>Morpho holds a USDC loan for this wallet, backed by WETH. Nothing here is typed in by hand.</p>
             </div>
-            <CardHead icon={Landmark} title="Loan on Morpho Blue, Unichain Sepolia" text="Morpho has no Unichain Sepolia deployment, so Teraan deployed the official Morpho Blue code there. Its price comes from our Uniswap pool, which is fine for a testnet and unsafe for real money." />
+            <CardHead icon={brandIcon("morpho")} title="Loan on Morpho Blue, Unichain Sepolia" text="Morpho has no Unichain Sepolia deployment, so Teraan deployed the official Morpho Blue code there. Its price comes from our Uniswap pool, which is fine for a testnet and unsafe for real money." />
           </Card>
           {purchaseEv && <PurchaseCard p={purchaseEv} />}
           {p && (
@@ -556,7 +557,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
                 {result.steps.map((x) => (
                   <div key={x.step} className="flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
                     <Landmark size={16} className="text-blue" aria-hidden />
-                    <span className="text-[13.5px] font-bold">{x.step === "swap" ? "Uniswap swap" : "Morpho repay"}</span>
+                    <BrandMark id={x.step === "swap" ? "uniswap" : "morpho"} size={18} /><span className="text-[13.5px] font-bold">{x.step === "swap" ? "Uniswap swap" : "Morpho repay"}</span>
                     <Chip tone={x.status === "done" ? "blue" : "plain"}>{x.status}</Chip>
                     <span className="text-[12.5px] text-ink-2">{x.detail}</span>
                     <span className="ml-auto text-[12.5px]"><ExtLink href={x.url}>Uniscan</ExtLink></span>
@@ -564,7 +565,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
                 ))}
               </div>
               <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
-              <CardHead icon={Coins} title="Repayment steps" text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+              <CardHead icon={brandIcon("morpho")} title="Repayment steps" text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
             </Card>
           )}
         </div>
@@ -577,8 +578,8 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
 type Goal = "exposure" | "lp" | "repay";
 const GOALS: { id: Goal; label: string; icon: typeof Bot }[] = [
   { id: "exposure", label: "Limit stablecoin exposure", icon: ShieldCheck },
-  { id: "lp", label: "Reset the LP range", icon: Layers },
-  { id: "repay", label: "Repay the loan", icon: Coins },
+  { id: "lp", label: "Reset the LP range", icon: brandIcon("uniswap") },
+  { id: "repay", label: "Repay the loan", icon: brandIcon("morpho") },
 ];
 
 export default function AgentPage() {
@@ -588,10 +589,10 @@ export default function AgentPage() {
     if (g === "lp" || g === "repay") setGoal(g);
   }, []);
   const tabs = (
-    <div role="tablist" aria-label="Goal" className="mb-4 flex flex-wrap gap-2">
+    <div role="tablist" aria-label="Goal" className="segmented mb-4 w-fit">
       {GOALS.map((g) => (
         <button key={g.id} role="tab" aria-selected={goal === g.id} onClick={() => { setGoal(g.id); window.history.replaceState(null, "", g.id === "exposure" ? "/app/agent" : `/app/agent?goal=${g.id}`); }}
-          className={`inline-flex h-[38px] items-center gap-2 rounded-[10px] border px-3 text-[13.5px] font-semibold transition-colors ${goal === g.id ? "border-blue bg-blue-soft text-blue-ink" : "border-line bg-card text-ink-2 hover:border-ink-3"}`}>
+          aria-pressed={goal === g.id} className="inline-flex items-center gap-2">
           <g.icon size={16} aria-hidden />{g.label}
         </button>
       ))}

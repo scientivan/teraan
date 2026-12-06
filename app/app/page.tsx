@@ -1,12 +1,13 @@
 "use client";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Coins, Droplets, Gauge, Landmark, Layers, RefreshCw, ShieldCheck, Wallet, Waves } from "lucide-react";
+import { ArrowRight, Coins, Gauge, Layers, RefreshCw, ShieldCheck, Target, Wallet } from "lucide-react";
 import type { Snapshot } from "@/lib/agent/types";
 import { useMandate } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
 import { DetailSheet } from "@/components/detail-sheet";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
+import { BrandMark, brandIcon } from "@/components/brand";
 
 const BALANCE_TABS = [
   { label: "All balances", source: "all" },
@@ -78,9 +79,9 @@ export default function Portfolio() {
 
   const s = data?.snapshot;
   const parts = s ? [
-    { source: "hedera", label: "Hedera balance", value: s.hedera.usdc, color: "bg-[#e4ae78]" },
-    { source: "unichain", label: "Unichain wallet", value: s.unichain.walletUsdc, color: "bg-[#8da8ff]" },
-    { source: "unichain", label: "Inside Uniswap LP", value: s.unichain.lpUsdc, color: "bg-[#85c8bd]" },
+    { source: "hedera", label: "Hedera balance", value: s.hedera.usdc, brand: "hedera" as const },
+    { source: "unichain", label: "Unichain wallet", value: s.unichain.walletUsdc, brand: "unichain" as const },
+    { source: "unichain", label: "Inside Uniswap LP", value: s.unichain.lpUsdc, brand: "uniswap" as const },
   ] : [];
   const total = data?.exposureNow;
   const limit = mandate.goal.maxUnits;
@@ -112,7 +113,7 @@ export default function Portfolio() {
 
   return (
     <>
-      <PageHead title="Portfolio" text="Live balances, liquidity, and debt across Hedera and Unichain."
+      <PageHead icon={Wallet} title="Portfolio" text="Live balances, liquidity, and debt across Hedera and Unichain."
         right={<div className="flex flex-wrap items-center gap-2">
           {data && <Chip tone={data.wallet === "connected" ? "blue" : "plain"} icon={Wallet}>{data.wallet === "connected" ? "Your wallet data" : "Demo wallet data"}</Chip>}
           <Button kind="ghost" icon={RefreshCw} onClick={() => setRevision((value) => value + 1)} disabled={loading}>{loading ? "Reading chains" : "Refresh"}</Button>
@@ -125,7 +126,7 @@ export default function Portfolio() {
         <section className="glass-tile exposure-tile" aria-labelledby="exposure-title">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 id="exposure-title" className="text-[19px] font-semibold tracking-tight">Stablecoin exposure</h2>
+              <h2 id="exposure-title" className="flex items-center gap-2 text-[19px] font-semibold tracking-tight"><BrandMark id="usdc" size={22} />Stablecoin exposure</h2>
               <p className="text-[13px] text-ink-3">Wallet balances and Uniswap LP</p>
             </div>
             <Explain term="Exposure">USDC held across your wallets and your liquidity position. The mandate cap applies to the combined amount.</Explain>
@@ -141,14 +142,14 @@ export default function Portfolio() {
             {BALANCE_TABS.map((tab, index) => (
               <button key={tab.source} id={`${tabsId}-tab-${index}`} type="button" role="tab"
                 aria-selected={index === activeTab} aria-controls={`${tabsId}-panel`} tabIndex={index === activeTab ? 0 : -1}
-                onClick={() => setActiveTab(index)}>{tab.label}</button>
+                onClick={() => setActiveTab(index)}><span className="inline-flex items-center justify-center gap-1.5">{tab.source !== "all" ? <BrandMark id={tab.source as "hedera" | "unichain"} size={16} /> : <Layers size={15} aria-hidden />}{tab.label}</span></button>
             ))}
           </div>
           <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-tab-${activeTab}`} tabIndex={0} className="min-h-[104px] pt-2">
             <ul className="divide-y divide-line-soft">
               {shownParts.map((part) => (
                 <li key={part.label} className="flex items-center gap-2 py-2 text-[13px]">
-                  <span className={`size-2 shrink-0 rounded-full ${part.color}`} aria-hidden />
+                  <BrandMark id={part.brand} size={20} />
                   <span className="text-ink-2">{part.label}</span>
                   <span className="ml-auto font-semibold tnum">{fmt(part.value)}</span>
                 </li>
@@ -179,8 +180,8 @@ export default function Portfolio() {
 
         <div className="position-tiles">
           <section className="glass-tile liquidity-tile detail-tile" aria-labelledby="liquidity-title">
-            <h2 id="liquidity-title" className="text-[16px] font-semibold">Uniswap liquidity</h2>
-            <p className="text-xs text-ink-2">WETH / USDC · Unichain</p>
+            <h2 id="liquidity-title" className="flex items-center gap-2 text-[16px] font-semibold"><BrandMark id="uniswap" size={22} />Uniswap liquidity</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-2"><BrandMark id="ethereum" size={14} /><BrandMark id="usdc" size={14} className="-ml-2.5" />WETH / USDC on <BrandMark id="unichain" size={14} />Unichain</p>
             <div className="widget-art widget-art-liquidity" aria-hidden />
             <p className="text-[26px] font-semibold leading-none tracking-tight tnum">{s ? fmt(s.unichain.lpUsdc) : "—"}<span className="ml-1.5 text-xs text-ink-2">USDC in LP</span></p>
             <button type="button" className="detail-trigger" aria-haspopup="dialog" onClick={() => setDetail("liquidity")}>
@@ -189,8 +190,8 @@ export default function Portfolio() {
           </section>
 
           <section className="glass-tile loan-tile detail-tile" aria-labelledby="loan-title">
-            <h2 id="loan-title" className="text-[16px] font-semibold">Morpho Blue loan</h2>
-            <p className="text-xs text-ink-3">USDC debt · Unichain</p>
+            <h2 id="loan-title" className="flex items-center gap-2 text-[16px] font-semibold"><BrandMark id="morpho" size={22} />Morpho Blue loan</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-3"><BrandMark id="usdc" size={14} />USDC debt on <BrandMark id="unichain" size={14} />Unichain</p>
             <p className="mt-4 text-[26px] font-semibold leading-none tracking-tight tnum">{data?.loan ? fmt(data.loan.debtUsdc, 4) : data ? "No loan" : "—"}{data?.loan && <span className="ml-1.5 text-xs text-ink-2">USDC</span>}</p>
             <div className="widget-art widget-art-vault" aria-hidden />
             <button type="button" className="detail-trigger" aria-haspopup="dialog" onClick={() => setDetail("loan")}>
@@ -204,7 +205,7 @@ export default function Portfolio() {
         <DetailSheet title="Uniswap liquidity" subtitle="WETH / USDC · Unichain" onClose={() => setDetail(undefined)}
           art={<div className="widget-art widget-art-liquidity" aria-hidden />}>
           <div className="panel p-2">
-            <Row icon={Coins} label="USDC in position" value={s ? fmt(s.unichain.lpUsdc) : "—"} />
+            <Row icon={brandIcon("usdc")} label="USDC in position" value={s ? fmt(s.unichain.lpUsdc) : "—"} />
             {lp && rangePosition && (
               <div className="rounded-lg bg-black/18 p-2">
                 <div className="relative my-1.5 h-1.5 rounded-full bg-white/25" role="img" aria-label={`Current price ${fmt(lp.p, 0)} USDC per WETH, range ${fmt(lp.pa, 0)} to ${fmt(lp.pb, 0)}`}>
@@ -214,8 +215,8 @@ export default function Portfolio() {
                 <p className="mt-2 text-center text-xs tnum">{fmt(lp.p, 0)} USDC / WETH</p>
               </div>
             )}
-            <Row icon={Droplets} label="WETH in position" value={s ? fmt(s.unichain.lpEth, 5) : "—"} />
-            <Row icon={Layers} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "—"} />
+            <Row icon={brandIcon("ethereum")} label="WETH in position" value={s ? fmt(s.unichain.lpEth, 5) : "—"} />
+            <Row icon={brandIcon("uniswap")} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "—"} />
             {lp && <>
               <Row label="Lower bound" value={`${fmt(lp.pa, 0)} USDC / WETH`} />
               <Row label="Upper bound" value={`${fmt(lp.pb, 0)} USDC / WETH`} />
@@ -229,22 +230,22 @@ export default function Portfolio() {
         <DetailSheet title="Morpho Blue loan" subtitle="USDC debt · Unichain" onClose={() => setDetail(undefined)}
           art={<div className="widget-art widget-art-vault" aria-hidden />}>
           <div className="panel p-2">
-            <Row icon={Coins} label="Debt" value={data?.loan ? `${fmt(data.loan.debtUsdc, 4)} USDC` : data ? "No loan" : "—"} />
-            <Row icon={Droplets} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "—"} />
+            <Row icon={brandIcon("usdc")} label="Debt" value={data?.loan ? `${fmt(data.loan.debtUsdc, 4)} USDC` : data ? "No loan" : "—"} />
+            <Row icon={brandIcon("ethereum")} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "—"} />
             <Row icon={Wallet} label="Borrower" value={data?.loan ? <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.borrower}`}>{short(data.loan.borrower, 4)}</ExtLink> : "—"} />
-            {data?.loan && <Row icon={Landmark} label="Market" value={<ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink>} />}
+            {data?.loan && <Row icon={brandIcon("morpho")} label="Market" value={<ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink>} />}
           </div>
           {data?.loan && <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href="/app/agent?goal=repay" icon={Coins}>Review repayment</ButtonLink></div>}
         </DetailSheet>
       )}
 
       <section aria-labelledby="goals-title" className="mt-4">
-        <h2 id="goals-title" className="mb-2 text-[16px] font-semibold">Choose an agent goal</h2>
+        <h2 id="goals-title" className="mb-2 flex items-center gap-2 px-1 text-[16px] font-semibold"><Target size={18} className="text-ink-3" aria-hidden />Choose an agent goal</h2>
         <div className="grid gap-2 md:grid-cols-3">
           {[
             { href: "/app/mandate", icon: ShieldCheck, label: "Limit exposure", text: "Set a cap for USDC exposure" },
-            { href: "/app/agent?goal=lp", icon: Layers, label: "Reset the LP range", text: "Get an expert recommendation" },
-            { href: "/app/agent?goal=repay", icon: Coins, label: "Repay the loan", text: data?.loan ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Clear a Morpho loan" },
+            { href: "/app/agent?goal=lp", icon: brandIcon("uniswap"), label: "Reset the LP range", text: "Get an expert recommendation" },
+            { href: "/app/agent?goal=repay", icon: brandIcon("morpho"), label: "Repay the loan", text: data?.loan ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Clear a Morpho loan" },
           ].map(({ href, icon: Icon, label, text }, index) => (
             <Link key={href} href={href} className={`panel group flex items-center gap-3 p-3 transition-colors hover:border-blue ${index === 0 ? "goal-primary" : ""}`}>
               <Icon size={20} className={index === 0 ? "shrink-0" : "shrink-0 text-blue"} aria-hidden />
@@ -257,8 +258,8 @@ export default function Portfolio() {
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         {[
-          { title: "SaucerSwap quotes", text: "Hedera · USDC to HBAR", icon: Landmark, ladder: s?.hedera.usdcToHbar, unit: "HBAR", d: 3 },
-          { title: "Uniswap quotes", text: "Unichain · USDC to WETH", icon: Waves, ladder: s?.unichain.usdcToWeth, unit: "WETH", d: 6 },
+          { title: "SaucerSwap quotes", text: "Hedera testnet, USDC to HBAR", icon: brandIcon("saucerswap"), ladder: s?.hedera.usdcToHbar, unit: "HBAR", d: 3 },
+          { title: "Uniswap quotes", text: "Unichain Sepolia, USDC to WETH", icon: brandIcon("uniswap"), ladder: s?.unichain.usdcToWeth, unit: "WETH", d: 6 },
         ].map((q) => (
           <Card key={q.title}>
             <CardHead icon={q.icon} title={q.title} text={q.text} />
