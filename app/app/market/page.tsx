@@ -19,7 +19,7 @@ function Listing({ l }: { l: ResolvedListing }) {
   return (
     <div className="panel flex flex-col">
       <div className="flex items-center gap-2 border-b border-line-soft px-3 py-2.5">
-        <span className="text-[15px] font-bold">{l.name}</span>
+        <span className="min-w-0 text-[16px] font-bold wrap-anywhere">{l.name}</span>
         <span className="ml-auto flex gap-1.5">
           {l.status === "active" && l.proofValid ? <Chip tone="blue" icon={BadgeCheck} title="Verifier signature over these records is valid">Verified</Chip> : <Chip tone="red">{l.status}</Chip>}
         </span>
@@ -36,14 +36,28 @@ function Listing({ l }: { l: ResolvedListing }) {
 
 export default function Market() {
   const [data, setData] = useState<{ resolvedAt: string; listings: ResolvedListing[] } | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const load = async () => {
-    setLoading(true); setErr(null);
-    try { const r = await fetch("/api/market"); if (!r.ok) throw new Error(await r.text()); setData(await r.json()); }
-    catch (e) { setErr(String(e).slice(0, 160)); } finally { setLoading(false); }
-  };
-  useEffect(() => { load(); }, []);
+  const [revision, setRevision] = useState(0);
+  const [resolved, setResolved] = useState<{ revision: number; error?: string }>();
+  const loading = resolved?.revision !== revision;
+  const err = loading ? undefined : resolved?.error;
+
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch("/api/market", { signal: abort.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(await response.text());
+        return response.json() as Promise<{ resolvedAt: string; listings: ResolvedListing[] }>;
+      })
+      .then((listings) => {
+        if (abort.signal.aborted) return;
+        setData(listings);
+        setResolved({ revision });
+      })
+      .catch((reason: unknown) => {
+        if (!abort.signal.aborted) setResolved({ revision, error: String(reason).slice(0, 160) });
+      });
+    return () => abort.abort();
+  }, [revision]);
   const by = (svc: string) => (data?.listings ?? []).filter((l) => l.service === svc);
   const stress = by("stress_test");
   const sellers = new Set((data?.listings ?? []).map((l) => l.payTo)).size;
@@ -51,13 +65,23 @@ export default function Market() {
   return (
     <>
       <PageHead title="Market" text="Every offer below is read from ENS on Sepolia when this page loads. Nothing here is hard coded."
-        right={<div className="flex items-center gap-2">{data && <Chip icon={Globe}>{data.listings.length} listings, {sellers} payout accounts, resolved {new Date(data.resolvedAt).toLocaleTimeString()}</Chip>}<Button kind="ghost" icon={RefreshCw} onClick={load} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button><ButtonLink href="/app/sell" icon={Store}>Sell an answer</ButtonLink></div>} />
+        right={
+          <div className="flex flex-wrap items-center gap-2">
+            {data && (
+              <Chip icon={Globe}>
+                <span className="whitespace-normal">{data.listings.length} listings, {sellers} payout accounts, resolved {new Date(data.resolvedAt).toLocaleTimeString()}</span>
+              </Chip>
+            )}
+            <Button kind="ghost" icon={RefreshCw} onClick={() => setRevision((value) => value + 1)} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button>
+            <ButtonLink href="/app/sell" icon={Store}>Sell an answer</ButtonLink>
+          </div>
+        } />
       {err && <div className="mb-4"><Note icon={Globe} title="ENS could not be read" tone="amber">{err}</Note></div>}
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ACTORS.map((a) => (
           <Card key={a.who}>
-            <div className="panel m-1 flex items-center gap-3 p-3"><span className="grid size-9 place-items-center rounded-lg bg-blue text-white"><a.icon size={18} aria-hidden /></span><span className="text-[15px] font-bold">{a.does}</span></div>
+            <div className="panel m-1 flex items-center gap-3 p-3"><span className="grid size-9 place-items-center rounded-lg bg-blue text-white"><a.icon size={18} aria-hidden /></span><span className="text-[16px] font-bold">{a.does}</span></div>
             <CardHead title={a.who} text={a.text} />
           </Card>
         ))}
