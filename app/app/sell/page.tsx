@@ -1,6 +1,7 @@
 "use client";
 
 import { IdeaField } from "@/components/idea-field";
+import { LATER_CATEGORIES } from "@/components/listing";
 import { Select } from "@/components/select";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
@@ -13,14 +14,6 @@ import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
-
-// Categories planned for later. Buyers' agents do not ask these questions yet, so they cannot be sold.
-const LATER_CATEGORIES = [
-  { label: "Depeg risk", question: "how likely a stablecoin is to drift from its peg?" },
-  { label: "Liquidation risk", question: "how close a loan is to liquidation under price moves?" },
-  { label: "Yield comparison", question: "where idle assets earn the most within a risk limit?" },
-  { label: "Impermanent loss", question: "how much an LP position could lose against holding?" },
-];
 
 const CATEGORIES: Record<string, { label: string; question: string; brand: "uniswap" | "saucerswap" | "morpho" | "hedera" }> = {
   stress_test: { brand: "hedera", label: "Stress test", question: "How much USDC is at risk if ETH drops?" },

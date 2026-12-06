@@ -5,12 +5,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ChainDecision, ChainPurchase } from "@/lib/hedera/log-read";
-import { ArrowLeft, Bot, ExternalLink, History, PenLine, RefreshCw, Star, UserCheck } from "lucide-react";
+import { ArrowLeft, Bot, ExternalLink, History, PenLine, RefreshCw, ShieldCheck, Star, UserCheck } from "lucide-react";
 import { togglePreferredExpert, useMandate } from "@/lib/ui/store";
 import { Avatar, Detail, SERVICE, Status } from "@/components/listing";
 import { BrandMark } from "@/components/brand";
-import { Button, ButtonLink, Note, short } from "@/components/ui";
-import { catalogTitle, useMarket } from "@/lib/ui/market";
+import { Button, ButtonLink, short } from "@/components/ui";
+import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import { useWallet } from "@/lib/ui/wallet";
 
 export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "seller" }) {
@@ -22,8 +22,8 @@ export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "sel
   const mine = !!l?.seller && wallet.accounts.some((a) => a.toLowerCase() === l.seller?.toLowerCase());
 
   return (
-    <div className="flex flex-col gap-3">
-      <Link href={mode === "seller" ? "/app/sell/listings" : "/app/market"} className="inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-[13px] font-semibold text-ink-2 hover:bg-white/10 hover:text-ink"><ArrowLeft size={15} aria-hidden />{mode === "seller" ? "Your Methods" : "Market"}</Link>
+    <div className="fit-page gap-3">
+      <Link href={mode === "seller" ? "/app/sell/listings" : "/app/market"} className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[13px] font-semibold text-ink-2 hover:bg-white/10 hover:text-ink"><ArrowLeft size={15} aria-hidden />{mode === "seller" ? "Your Methods" : "Market"}</Link>
       {!l ? (
         <section className="glass-tile flex items-center gap-3">
           <p className="flex-1 text-[14px] text-ink-2" role="status">{loading ? `Reading ${ens} from ENS…` : error ? error : `No listing named ${ens} on ENS.`}</p>
@@ -31,44 +31,41 @@ export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "sel
         </section>
       ) : (
         <>
-          <header className="glass-tile flex flex-wrap items-center gap-4">
-            <Avatar l={l} size={56} />
+          <header className="glass-tile flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+            <Avatar l={l} size={52} />
             <div className="min-w-0 flex-1">
-              <h1 className="text-[24px] font-semibold leading-tight tracking-tight wrap-anywhere">{catalogTitle(l)}</h1>
-              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13.5px] text-ink-2"><BrandMark id="ens" size={15} />{l.name}<span aria-hidden>·</span>{SERVICE[l.service] ?? l.service}<span aria-hidden>·</span>version {l.version || "unknown"}</p>
+              <h1 className="text-[22px] font-semibold leading-tight tracking-tight wrap-anywhere">{catalogTitle(l)}</h1>
+              <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-ink-2"><BrandMark id="ens" size={14} />{l.name}<span aria-hidden>·</span>{SERVICE[l.service] ?? l.service}<span aria-hidden>·</span>version {l.version || "unknown"}</p>
+              {catalogDescription(l) && <p className="mt-1 line-clamp-1 text-[13px] text-ink-3 wrap-anywhere">{catalogDescription(l)}</p>}
             </div>
             <Status l={l} />
             {mode === "seller" && mine
               ? <ButtonLink href={`/app/sell?name=${encodeURIComponent(catalogTitle(l))}`} icon={PenLine}>Publish a new version</ButtonLink>
               : <ChooseExpert name={l.name} service={l.service} />}
-          </header>
-          <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-            <section className="glass-tile" aria-label="Records on ENS"><Detail l={l} /></section>
-            <div className="flex flex-col gap-3">
-              <section className="glass-tile flex flex-col gap-2">
-                <h2 className="flex items-center gap-2 text-[16px] font-semibold"><BrandMark id="hedera" size={18} />Where Payments Land</h2>
-                <p className="text-[13px] text-ink-2">Each answer is paid over x402 straight to this Hedera account, after the buyer&apos;s proof checks pass.</p>
-                <div className="panel flex items-center justify-between px-3 py-2.5 text-[13.5px]"><span className="text-ink-3">Payout account</span><span className="font-semibold tnum">{l.payTo || "Not set"}</span></div>
-                {l.payTo && <a href={`https://hashscan.io/testnet/account/${l.payTo}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-ink underline underline-offset-2">See received payments on HashScan<ExternalLink size={13} aria-hidden /></a>}
-              </section>
-              <section className="glass-tile flex flex-col gap-2">
-                <h2 className="flex items-center gap-2 text-[16px] font-semibold"><UserCheck size={18} aria-hidden />Signed By</h2>
-                <div className="panel flex items-center justify-between px-3 py-2.5 text-[13.5px]"><span className="text-ink-3">Seller address</span>{l.seller ? <Link href={`/app/market/seller/${l.seller}`} className="font-semibold text-blue-ink underline underline-offset-2">{short(l.seller, 4)}</Link> : <span className="font-semibold">Teraan</span>}</div>
-                {mine
-                  ? <Note icon={UserCheck} title="This Is Your Listing">Your connected wallet signed these records, so only you can publish a new version under this name.</Note>
-                  : mode === "seller"
-                    ? <Note icon={UserCheck} title="Not Signed by Your Wallet" tone="amber">Connect the wallet that published this listing to change it.</Note>
-                    : <Note icon={UserCheck} title="Seller Signature on ENS">The seller signed these records with its wallet, and a separate verifier key marked them active.</Note>}
-              </section>
-              <VersionHistory ens={l.name} current={l.version} />
+            {/* Where the money goes and who signed: facts a buyer checks before trusting the listing. */}
+            <div className="flex w-full flex-wrap items-center gap-2 border-t border-line-soft pt-2.5">
+              <span className="header-fact" title="Each answer is paid over x402 straight to this Hedera account, after the buyer's proof checks pass.">
+                <BrandMark id="hedera" size={15} /><span className="text-ink-3">Payments land in</span>
+                {l.payTo ? <a href={`https://hashscan.io/testnet/account/${l.payTo}`} target="_blank" rel="noreferrer" className="font-semibold tnum underline decoration-line underline-offset-2 hover:decoration-ink">{l.payTo}<ExternalLink size={12} className="ml-1 inline" aria-label="opens HashScan" /></a> : <b>not set</b>}
+              </span>
+              <span className="header-fact" title="The seller signed these ENS records with its wallet. A separate verifier key marked them active.">
+                <UserCheck size={15} aria-hidden /><span className="text-ink-3">Signed by</span>
+                {l.seller ? <Link href={`/app/market/seller/${l.seller}`} className="font-semibold underline decoration-line underline-offset-2 hover:decoration-ink">{short(l.seller, 4)}</Link> : <b>Teraan</b>}
+                {mine && <span className="rounded-full bg-blue px-2 py-0.5 text-[11.5px] font-semibold text-white">your wallet</span>}
+              </span>
+              {mode === "seller" && !mine && <span className="header-fact text-amber"><UserCheck size={15} aria-hidden />Connect the wallet that published it to change it</span>}
+              <span className="header-fact"><ShieldCheck size={15} aria-hidden /><span className="text-ink-3">Verifier</span><b>{l.proofValid ? "signature matches" : "no valid signature"}</b></span>
             </div>
+          </header>
+          <div className="grid min-h-0 flex-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <section className="glass-tile min-h-0 overflow-y-auto" aria-label="Records on ENS"><Detail l={l} compact /></section>
+            <VersionHistory ens={l.name} current={l.version} />
           </div>
         </>
       )}
     </div>
   );
 }
-
 
 // Every version of this listing that buyers paid for or refused, read back from the public HCS
 // log (each purchase entry records the listing and its version). ENS keeps only the live records.
@@ -95,20 +92,22 @@ function VersionHistory({ ens, current }: { ens: string; current: string }) {
   const rows = [...versions].sort((a, b) => b[0].localeCompare(a[0], undefined, { numeric: true }));
   const day = (t: string) => new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short" });
   return (
-    <section className="glass-tile flex flex-col gap-2">
+    <section className="glass-tile flex min-h-0 flex-col gap-2" aria-label="Versions buyers used">
       <h2 className="flex items-center gap-2 text-[16px] font-semibold"><History size={18} aria-hidden />Versions Buyers Used</h2>
-      <p className="text-[13px] text-ink-2">Read from the public decision log on Hedera. Each purchase records the version it bought.</p>
-      <div className="panel p-1">
-        {!buys && <p className="px-2.5 py-2 text-[13px] text-ink-3">Reading the log…</p>}
+      <p className="text-[13px] text-ink-2">Newest first, read from the public decision log on Hedera. Each purchase records the version it bought.</p>
+      <ol className="version-list min-h-0 flex-1 overflow-y-auto">
+        {!buys && <li className="px-2.5 py-2 text-[13px] text-ink-3">Reading the log…</li>}
         {buys && rows.map(([v, x]) => (
-          <div key={v} className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-[13px]">
-            <span className="font-semibold tnum">v{v}</span>
-            {v === current && <span className="rounded-full bg-blue px-2 py-0.5 text-[11.5px] font-semibold text-white">live on ENS</span>}
-            <span className="ml-auto text-ink-2">{x.ok + x.refused ? `${x.ok} paid${x.refused ? `, ${x.refused} refused` : ""}, ${day(x.first)}${x.first.slice(0, 10) !== x.last.slice(0, 10) ? ` to ${day(x.last)}` : ""}` : "not bought yet"}</span>
-            {x.lastSeq > 0 && <a className="font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${topic}/message/${x.lastSeq}`} target="_blank" rel="noreferrer" aria-label={`Latest log entry for version ${v}`}>#{x.lastSeq}</a>}
-          </div>
+          <li key={v} className="version-item" data-live={v === current || undefined}>
+            <span className="version-dot" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 text-[14px] font-semibold"><span className="tnum">v{v}</span>{v === current && <span className="rounded-full bg-blue px-2 py-0.5 text-[11.5px] font-semibold text-white">live on ENS</span>}</p>
+              <p className="text-[12.5px] text-ink-2">{x.ok + x.refused ? `${x.ok} paid${x.refused ? `, ${x.refused} refused` : ""} · ${day(x.first)}${x.first.slice(0, 10) !== x.last.slice(0, 10) ? ` to ${day(x.last)}` : ""}` : "Not bought yet"}</p>
+            </div>
+            {x.lastSeq > 0 && <a className="shrink-0 text-[12.5px] font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${topic}/message/${x.lastSeq}`} target="_blank" rel="noreferrer" aria-label={`Latest log entry for version ${v}`}>#{x.lastSeq}</a>}
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }

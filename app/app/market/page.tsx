@@ -3,8 +3,9 @@
 // viewport; only the grid scrolls. View opens the full records in a glass dialog.
 import { Select } from "@/components/select";
 import { useState } from "react";
-import { Avatar, Detail, OfferCard, ORDER, SERVICE, isVerified, priceOf } from "@/components/listing";
-import { ArrowUpDown, Bot, FileLock2, Globe, Info, RefreshCw, Search, ShieldCheck, Store, UserCheck } from "lucide-react";
+import Link from "next/link";
+import { Avatar, Detail, LATER_CATEGORIES, OfferCard, ORDER, SERVICE, isVerified, priceOf } from "@/components/listing";
+import { ArrowRight, ArrowUpDown, Bot, FileLock2, Globe, Info, RefreshCw, Search, ShieldCheck, Store, UserCheck } from "lucide-react";
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import { useMandate } from "@/lib/ui/store";
 import { Note } from "@/components/ui";
@@ -74,6 +75,12 @@ export default function Market() {
         {err && <div className="px-1 pb-2"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
         <div className="market-grid" aria-busy={loading}>
           {rows.map((l) => <OfferCard key={l.name} l={l} onView={() => setOpen(l.name)} />)}
+          {service === "all" && !query && LATER_CATEGORIES.map(({ label, question }) => (
+            <div key={label} className="later-offer" aria-disabled="true">
+              <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">{label}<span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold">Coming later</span></span>
+              <span className="text-[13px] text-ink-2">Experts will answer {question} No seller can list this yet, because buyer agents do not ask it.</span>
+            </div>
+          ))}
           {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? (service === "chosen" && !chosenNames.length ? "No favored experts yet. Tap the star on a stress test or exit plan to favor one." : "No offer matches this search.") : "Offers are unavailable."}</p>}
         </div>
       </section>
@@ -81,7 +88,7 @@ export default function Market() {
       {viewing && (
         <DetailSheet title={catalogTitle(viewing)} subtitle={`${viewing.name}, ${SERVICE[viewing.service] ?? viewing.service}`} onClose={() => setOpen(undefined)} art={<Avatar l={viewing} size={56} />}>
           <Detail l={viewing} />
-          <a href={`/app/market/${viewing.name.replace(/\.teraan\.eth$/, "")}`} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-ink underline underline-offset-2">Open the full listing page</a>
+          <Link href={`/app/market/${viewing.name.replace(/\.teraan\.eth$/, "")}`} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-blue px-4.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc,inset_0_1px_#ffffff38] transition-[background-color,scale] duration-200 hover:bg-blue-hover active:scale-[.97]">Open the full listing page<ArrowRight size={16} aria-hidden /></Link>
         </DetailSheet>
       )}
       {about && (

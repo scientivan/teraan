@@ -677,7 +677,7 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
           <section className="glass-tile flow-step-card" key={step}>
             <FlowStepHeading step={step} total={5} title={STEP_TITLES[step - 1]} text={STEP_TEXT[step - 1]} />
             {step === 1 && <>
-              <div className="mt-5 grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="Portfolio goals">
+              <div className="mt-4 grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="Portfolio goals">
                 {GOALS.map(({ id, icon: Icon, title, text }) => (
                   <button key={id} type="button" role="radio" aria-checked={goal === id} onClick={() => chooseGoal(id)} className="choice-card flex-col">
                     <Icon size={24} className="shrink-0" aria-hidden />
@@ -685,9 +685,8 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
                   </button>
                 ))}
                 {LATER_GOALS.map(({ title, text }) => (
-                  <div key={title} className="choice-card choice-later flex-col" aria-disabled="true">
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11.5px] font-semibold">Coming later</span>
-                    <span><span className="block text-[15px] font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
+                  <div key={title} className="choice-card choice-later" aria-disabled="true">
+                    <span className="min-w-0"><span className="flex flex-wrap items-center gap-x-2 text-[14px] font-semibold">{title}<span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold">Coming later</span></span><span className="mt-0.5 block text-[12.5px] text-ink-2">{text}</span></span>
                   </div>
                 ))}
               </div>

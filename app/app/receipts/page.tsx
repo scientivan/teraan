@@ -43,12 +43,12 @@ export default function Receipts() {
   const trades = all.reduce((a, d) => a + d.steps.length, 0);
 
   return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="fit-page">
+      <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-3">
         <PageHead icon={ReceiptText} title="Wallet Receipts" text="Every decision the agent wrote to its public log on Hedera, with the payments and trades it points to." />
         <button type="button" onClick={retry} className="inline-flex h-10 items-center gap-2 rounded-full bg-white/10 px-4 text-[13.5px] font-semibold hover:bg-white/15"><RefreshCw size={15} aria-hidden className={loading ? "animate-spin" : ""} />Read the log again</button>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid shrink-0 gap-3 sm:grid-cols-3">
         {[
           { icon: brandIcon("hbar"), name: "Paid for Answers", value: `${fmt(fees, 1)} HBAR`, sub: `${all.length} decisions on the log`, t: "bg-white/10 text-ink-2" },
           { icon: BadgeCheck, name: "Answers Bought", value: String(bought), sub: `${refused} refused before payment`, t: "bg-green/30 text-green-ink" },
@@ -61,8 +61,8 @@ export default function Receipts() {
         ))}
       </div>
 
-      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-label="Decisions" className="glass-tile p-3">
+      <div className="mt-3 grid min-h-0 flex-1 items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section aria-label="Decisions" className="glass-tile flex min-h-0 flex-col p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="segmented" role="group" aria-label="Filter decisions">
               {([["all", "All"], ["mine", "Started here"], ["traded", "Traded"], ["refused", "Refused"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
@@ -70,7 +70,7 @@ export default function Receipts() {
             <span className="flex items-center gap-1.5 px-2 text-[13px]"><BrandMark id="hedera" size={16} /><ExtLink href={`https://hashscan.io/testnet/topic/${log?.topic ?? "0.0.11750452"}`}>Topic {log?.topic ?? "0.0.11750452"} on HashScan</ExtLink></span>
           </div>
           {error && <div className="mt-3"><Note icon={Ban} title="Log Unavailable" tone="amber">{error}</Note></div>}
-          <div className="mt-3 max-h-[52vh] overflow-auto">
+          <div className="mt-3 min-h-0 flex-1 overflow-auto max-lg:max-h-[52vh]">
             <table className="data-table">
               <thead><tr><th>Decision</th><th>Type</th><th>Plan or result</th><th>Date</th><th className="text-right">Fees</th></tr></thead>
               <tbody>
@@ -95,7 +95,7 @@ export default function Receipts() {
         </section>
         {selected && <ReceiptPaper d={selected} topic={log!.topic} mine={mine.has(selected.id)} />}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -103,7 +103,7 @@ export default function Receipts() {
 function ReceiptPaper({ d, topic, mine }: { d: ChainDecision; topic: string; mine: boolean }) {
   const seq = (n: number) => <a className="ml-auto font-semibold underline decoration-line" href={`https://hashscan.io/testnet/topic/${topic}/message/${n}`} target="_blank" rel="noreferrer">#{n}</a>;
   return (
-    <aside aria-label={`Receipt ${d.id}`} className="glass-tile p-3" key={d.id}>
+    <aside aria-label={`Receipt ${d.id}`} className="glass-tile min-h-0 overflow-y-auto p-3" key={d.id}>
       <div className="receipt-paper detail-swap">
         <div className="flex items-center justify-between gap-2"><p className="text-[16px] font-bold">{KIND_LABEL[d.kind]}</p>{mine && <Chip tone="blue">started here</Chip>}</div>
         <p className="mt-1 break-all text-[12.5px] text-ink-3">{d.id}</p>

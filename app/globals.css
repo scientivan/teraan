@@ -838,3 +838,15 @@ textarea.flow-input { padding: 12px 14px; line-height: 1.5; }
 .choice-card.choice-later:hover { background: transparent; transform: none; }
 /* Inside the glass window a nested backdrop blur cannot see the page, so the list needs a dense fill. */
 .ui-select-list.glass-pop { background: #1c1c20f2; }
+
+/* Pages that fit one desktop viewport: the page fills the content area and only inner lists scroll. */
+.workspace-content > .fit-page { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+@media (max-width: 1023px) { .workspace-content > .fit-page { height: auto; } }
+.header-fact { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: #ffffff10; border: 1px solid var(--line-soft); font-size: 13px; }
+.version-list { display: flex; flex-direction: column; position: relative; padding: 4px 2px; }
+.version-item { position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 10px 8px 10px 4px; }
+.version-item:not(:last-child)::after { content: ""; position: absolute; left: 10px; top: 28px; bottom: -6px; width: 2px; background: var(--line); }
+.version-dot { margin-top: 5px; width: 14px; height: 14px; flex-shrink: 0; border-radius: 999px; border: 2px solid var(--ink-3); background: transparent; }
+.version-item[data-live] .version-dot { border-color: var(--blue); background: var(--blue); box-shadow: 0 0 0 4px #3e6bf733; }
+.choice-card.choice-later { padding: 10px 14px; }
+.later-offer { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 18px; border-radius: 18px; border: 1px dashed #ffffff26; opacity: .55; filter: grayscale(1); cursor: not-allowed; min-height: 140px; }

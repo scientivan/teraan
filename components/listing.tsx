@@ -30,17 +30,19 @@ export function Avatar({ l, size = 34 }: { l: ResolvedListing; size?: number }) 
 export function Status({ l }: { l: ResolvedListing }) {
   return isVerified(l) ? <Chip tone="green">Verified</Chip> : <Chip tone="red">{l.status === "active" ? "Unverified" : l.status || "No status"}</Chip>;
 }
-export function Detail({ l }: { l: ResolvedListing }) {
+export function Detail({ l, compact = false }: { l: ResolvedListing; compact?: boolean }) {
   const selfService = !LISTING_LABELS.includes(label(l));
   const description = catalogDescription(l);
   return (
     <div className="flex flex-col items-center text-center">
       <div className="flex w-full flex-col items-center">
-        {description && <p className="w-full text-left text-[14px] text-ink-2 wrap-anywhere">{description}</p>}
-        <p className="mt-0.5 text-[13.5px] text-ink-3">{SERVICE[l.service] ?? l.service} · version {l.version || "unknown"}</p>
-        <div className="mt-2 flex gap-1.5"><Status l={l} />{selfService && <Chip tone="blue">Self-service</Chip>}</div>
+        {!compact && <>
+          {description && <p className="w-full text-left text-[14px] text-ink-2 wrap-anywhere">{description}</p>}
+          <p className="mt-0.5 text-[13.5px] text-ink-3">{SERVICE[l.service] ?? l.service} · version {l.version || "unknown"}</p>
+          <div className="mt-2 flex gap-1.5"><Status l={l} />{selfService && <Chip tone="blue">Self-service</Chip>}</div>
+        </>}
 
-        <div className="mt-4 grid w-full grid-cols-3 gap-2">
+        <div className={`${compact ? "" : "mt-4 "}grid w-full grid-cols-3 gap-2`}>
           <a href={`https://sepolia.app.ens.domains/${l.name}`} target="_blank" rel="noreferrer" className="action-tile action-tile-primary"><BrandMark id="ens" size={20} />ENS</a>
           <a href={l.payTo ? `https://hashscan.io/testnet/account/${l.payTo}` : undefined} target="_blank" rel="noreferrer" className="action-tile"><BrandMark id="hedera" size={20} />Payee</a>
           <a href={l.endpoint} target="_blank" rel="noreferrer" className="action-tile"><BrandMark id="x402" size={20} />Endpoint</a>
@@ -142,3 +144,10 @@ export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => voi
   );
 }
 
+// Categories planned for later. Buyers' agents do not ask these questions yet, so they cannot be sold.
+export const LATER_CATEGORIES = [
+  { label: "Depeg risk", question: "how likely a stablecoin is to drift from its peg?" },
+  { label: "Liquidation risk", question: "how close a loan is to liquidation under price moves?" },
+  { label: "Yield comparison", question: "where idle assets earn the most within a risk limit?" },
+  { label: "Impermanent loss", question: "how much an LP position could lose against holding?" },
+];
