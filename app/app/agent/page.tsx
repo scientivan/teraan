@@ -12,6 +12,8 @@ import type { Execution } from "@/lib/agent/execute";
 import { Coins, Layers } from "lucide-react";
 import { postSse } from "@/lib/ui/sse";
 import { runWalletFlow, useWallet, type Sent } from "@/lib/ui/wallet";
+import { readFeeAuth } from "@/lib/ui/fee";
+import { ScheduleCard } from "@/components/schedule-card";
 import type { TxReq } from "@/lib/wallet/exec";
 import { GAS_UNITS, HBAR_IN_UNITS } from "@/lib/agent/policy";
 import { Clock3, Signature } from "lucide-react";
@@ -176,8 +178,17 @@ function ApprovalDetails({ d, signer }: { d: Decision; signer: string }) {
   );
 }
 
+// The signed fee authorisation for this mandate, if the user opened a fee account on the Mandate page.
+function useFeeAuth(mandateId: string) {
+  const w = useWallet();
+  const [m] = useMandate();
+  const who = m.limits.accounts?.uniWallet ?? w.discovery?.owner?.uniWallet ?? w.accounts[0];
+  return readFeeAuth(who, mandateId);
+}
+
 function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const [mandate] = useMandate();
+  const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [run, setRun] = useState<{ decision: Decision; mac: string } | null>(null);
   const [exec, setExec] = useState<Execution | null>(null);
@@ -201,7 +212,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const start = async () => {
     setEvents([]); setRun(null); setExec(null); setErr(null); setState("deciding"); sentRef.current = []; setSentN(0); setTxs([]);
     try {
-      await postSse("/api/agent/decide", { mandate, owner: owner ?? undefined }, (ev, data) => {
+      await postSse("/api/agent/decide", { mandate, owner: owner ?? undefined, feeAuth }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "decision") { const r = data as { decision: Decision; mac: string }; setRun(r); saveRun({ ...r, savedAt: new Date().toISOString() }); }
         if (ev === "error") setErr((data as { message: string }).message);
@@ -261,6 +272,7 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
           {!events.length && (
             <Card><CardHead icon={Bot} title="What happens when you press run" text="The agent reads both chains, tries to decide from public data, and pays for an expert answer only when that answer could change what it does. Payment settles only after the seller's proof checks pass." /></Card>
           )}
+          {!events.length && <ScheduleCard mandate={mandate} />}
           {budget && <BudgetCard b={budget} />}
           {q1 && <QuestionCard q={q1} />}
           {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
@@ -364,6 +376,7 @@ function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
 
 function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   const [mandate] = useMandate();
+  const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [signed, setSigned] = useState<{ plan: RerangePlan; mac: string } | null>(null);
   const [result, setResult] = useState<{ newTokenId: string; txs: { hash: string; url: string }[]; hcsSeq?: string } | null>(null);
@@ -381,7 +394,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
     try {
       sentRef.current = []; setSentN(0);
-      await postSse("/api/agent/rerange", { mandateRevision: mandate.revision, owner: owner?.uniWallet, skipTokenId: owner?.tokenId }, (ev, data) => {
+      await postSse("/api/agent/rerange", { mandateRevision: mandate.revision, owner: owner?.uniWallet, skipTokenId: owner?.tokenId, feeAuth, maxPriceHbar: mandate.serviceBudget.perCallHbar }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RerangePlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -457,6 +470,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
 
 function RepayAgent({ tabs }: { tabs: ReactNode }) {
   const [mandate] = useMandate();
+  const feeAuth = useFeeAuth(mandate.id);
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [signed, setSigned] = useState<{ plan: RepayPlan; mac: string } | null>(null);
   const [result, setResult] = useState<{ steps: { step: string; status: string; detail: string; url: string }[]; hcsSeq?: string } | null>(null);
@@ -474,7 +488,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   const plan = async () => {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning"); sentRef.current = []; setSentN(0);
     try {
-      await postSse("/api/agent/repay", { mandateRevision: mandate.revision, borrower: borrower ?? undefined }, (ev, data) => {
+      await postSse("/api/agent/repay", { mandateRevision: mandate.revision, borrower: borrower ?? undefined, feeAuth, maxPriceHbar: mandate.serviceBudget.perCallHbar }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);

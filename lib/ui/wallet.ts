@@ -7,7 +7,7 @@ import type { Discovery } from "../wallet/discover";
 import type { TxReq } from "../wallet/exec";
 
 type Eth = { request: (a: { method: string; params?: unknown[] }) => Promise<unknown>; on?: (e: string, f: (x: unknown) => void) => void; removeListener?: (e: string, f: (x: unknown) => void) => void };
-const eth = () => (typeof window === "undefined" ? undefined : (window as unknown as { ethereum?: Eth }).ethereum);
+export const eth = () => (typeof window === "undefined" ? undefined : (window as unknown as { ethereum?: Eth }).ethereum);
 const KEY = "teraan.wallet";
 
 const CHAINS: Record<number, { chainName: string; rpcUrls: string[]; nativeCurrency: { name: string; symbol: string; decimals: number }; blockExplorerUrls: string[] }> = {
@@ -60,7 +60,7 @@ export function useWallet() {
   return { available: !!eth(), connected, accounts, discovery, busy, err, connect, disconnect, refresh: () => load(accounts) };
 }
 
-async function ensureChain(p: Eth, chainId: number) {
+export async function ensureChain(p: Eth, chainId: number) {
   const hex = "0x" + chainId.toString(16);
   if ((await p.request({ method: "eth_chainId" })) === hex) return;
   try { await p.request({ method: "wallet_switchEthereumChain", params: [{ chainId: hex }] }); }

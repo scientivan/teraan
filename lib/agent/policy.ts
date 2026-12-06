@@ -25,9 +25,16 @@ export function lpUsdcExact(lp: Snapshot["unichain"]["lp"], price: number) {
 }
 // Scope "hedera": only the Hedera balance counts toward the cap, so the Unichain wallet and the
 // LP are left out of every estimate and plan.
+export const placesOf = (m: Mandate) => m.goal.places ?? (m.goal.scope === "hedera" ? ["hedera"] : ["hedera", "uni_wallet", "uni_lp"]);
 export function scopeSnapshot(s: Snapshot, m: Mandate): Snapshot {
-  if (m.goal.scope !== "hedera") return s;
-  return { ...s, unichain: { ...s.unichain, walletUsdc: 0, lpUsdc: 0, lpEth: 0, lp: { ...s.unichain.lp, L: 0 } } };
+  const p = placesOf(m);
+  if (p.length === 3) return s;
+  const lpOut = !p.includes("uni_lp");
+  return {
+    ...s,
+    hedera: { ...s.hedera, usdc: p.includes("hedera") ? s.hedera.usdc : 0 },
+    unichain: { ...s.unichain, walletUsdc: p.includes("uni_wallet") ? s.unichain.walletUsdc : 0, ...(lpOut ? { lpUsdc: 0, lpEth: 0, lp: { ...s.unichain.lp, L: 0 } } : {}) },
+  };
 }
 export const otherUsdc = (s: Snapshot) => s.hedera.usdc + s.unichain.walletUsdc;
 export const exposureNow = (s: Snapshot) => otherUsdc(s) + s.unichain.lpUsdc;

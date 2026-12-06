@@ -5,13 +5,16 @@ import { DEFAULT_MANDATE } from "@/lib/agent/reasoner";
 import { signDecision } from "@/lib/agent/seal";
 import type { Mandate } from "@/lib/agent/types";
 import { isAddress, type Hex } from "viem";
+import { checkAuth, feePayer, type FeeAuth } from "@/lib/wallet/fee";
 
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => ({}))) as { mandate?: Mandate; owner?: { hederaEvm: string; uniWallet: string; tokenId: string } };
+  const body = (await request.json().catch(() => ({}))) as { feeAuth?: FeeAuth; mandate?: Mandate; owner?: { hederaEvm: string; uniWallet: string; tokenId: string } };
   // A connected wallet: decide on the user's own portfolio. Otherwise the demo wallets.
-  const o = body.owner;
+  // Accounts named in the mandate win over the browser's choice.
+  const ma = body.mandate?.limits?.accounts;
+  const o = ma?.hederaEvm && ma.uniWallet && ma.tokenId ? { hederaEvm: ma.hederaEvm, uniWallet: ma.uniWallet, tokenId: ma.tokenId } : body.owner;
   const owner = o && isAddress(o.hederaEvm) && isAddress(o.uniWallet) && /^\d+$/.test(o.tokenId) ? { hederaEvm: o.hederaEvm as Hex, uniWallet: o.uniWallet as Hex, tokenId: BigInt(o.tokenId) } : undefined;
   const mandate = body.mandate ?? DEFAULT_MANDATE;
   const origin = new URL(request.url).origin;
@@ -20,7 +23,12 @@ export async function POST(request: Request) {
       const send = (event: string, data: unknown) => controller.enqueue(new TextEncoder().encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       try {
         // Seller endpoints live in this same app; call them on this origin.
-        const d = await decide({ mandate, owner, baseUrl: origin, emit: (e) => send("step", e) });
+        // A signed fee authorisation: answers are paid from the user's own fee account.
+        const auth = await checkAuth(body.feeAuth);
+        const fp = auth ? await feePayer(auth) : null;
+        const payer = fp ? { accountId: fp.accountId, key: fp.key, label: `your fee account, funded from ${auth!.owner.slice(0, 6)}…${auth!.owner.slice(-4)} (${fp.balanceHbar.toFixed(2)} HBAR)` } : undefined;
+        if (fp && fp.balanceHbar < mandate.serviceBudget.perSessionHbar) mandate.serviceBudget.perSessionHbar = Math.max(0, fp.balanceHbar - 0.05);
+        const d = await decide({ mandate, owner, payer, baseUrl: origin, emit: (e) => send("step", e) });
         send("decision", signDecision(d));
       } catch (e) {
         send("error", { message: String(e).slice(0, 300) });

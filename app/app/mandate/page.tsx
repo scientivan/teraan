@@ -7,6 +7,10 @@ import type { Mandate } from "@/lib/agent/types";
 import { DEFAULT_MANDATE } from "@/lib/agent/defaults";
 import { DEMO_PRESETS } from "@/lib/agent/presets";
 import { useMandate } from "@/lib/ui/store";
+import { useWallet } from "@/lib/ui/wallet";
+import { useFeeAccount } from "@/lib/ui/fee";
+import { HandCoins, Signature, Undo2 } from "lucide-react";
+import { placesOf } from "@/lib/agent/policy";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, Note, PageHead, Row, short } from "@/components/ui";
 
 // Fields that are missing, out of range, or contradict each other. Confirm stays off until none are left.
@@ -17,6 +21,7 @@ function problems(m: Mandate): Record<string, string> {
   if ((m.goal.onBreach ?? "plan") === "plan" && !(m.limits.maxSellUnits > 0)) p.maxSellUnits = "To prepare a plan the agent must be allowed to sell something. Set above 0, or choose notify only.";
   if (!(m.limits.maxSlippageBps > 0) || m.limits.maxSlippageBps > 1000) p.maxSlippageBps = "Slippage must be between 1 and 1000 bps.";
   if (m.limits.sizeToleranceUnits < 0) p.sizeToleranceUnits = "Tolerance cannot be negative.";
+  if (!placesOf(m).length) p.places = "Pick at least one USDC holding to count.";
   if ((m.goal.trigger?.ethMovePct ?? 0) < 0 || (m.goal.trigger?.ethMovePct ?? 0) > 90) p.ethMovePct = "The trigger must be between 0 and 90%.";
   if (!(m.limits.quoteMaxAgeSec >= 60)) p.quoteMaxAgeSec = "Quotes must be allowed to live at least 60 seconds.";
   if (!((m.limits.decisionDeadlineSec ?? 180) >= 30)) p.decisionDeadlineSec = "The deadline must be at least 30 seconds.";
@@ -50,6 +55,23 @@ function NumField({ label, value, onChange, unit, icon: Icon, step = 1, help, er
     </div>
   );
 }
+
+function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onClick}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? "bg-blue" : "bg-line"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left] ${on ? "left-[22px]" : "left-0.5"}`} /></button>
+  );
+}
+
+const PLACES = [
+  { id: "hedera", label: "USDC in the Hedera balance", text: "Hedera testnet account" },
+  { id: "uni_wallet", label: "USDC in the Unichain wallet", text: "Unichain Sepolia account" },
+  { id: "uni_lp", label: "USDC inside the Uniswap position", text: "Grows when ETH rises" },
+] as const;
+const NETS = [
+  { id: "unichain", label: "Unichain Sepolia, Uniswap", text: "Remove part of the LP and swap USDC to WETH", actions: ["uni_decrease_lp", "uni_swap"] },
+  { id: "hedera", label: "Hedera testnet, SaucerSwap", text: "Swap USDC to HBAR", actions: ["saucer_swap"] },
+] as const;
 
 export default function MandatePage() {
   const [saved, setSaved] = useMandate();
@@ -88,6 +110,14 @@ export default function MandatePage() {
   const preset = (k: keyof typeof DEMO_PRESETS) => setM({ ...structuredClone(DEFAULT_MANDATE), goal: { ...DEFAULT_MANDATE.goal, maxUnits: DEMO_PRESETS[k].maxUnits }, limits: { ...DEFAULT_MANDATE.limits, maxSlippageBps: DEMO_PRESETS[k].maxSlippageBps }, revision: saved.revision + 1 });
   const endSession = () => { setSaved({ ...structuredClone(saved), approvedAt: undefined, revision: saved.revision + 1 }); setM(null); };
   const up = Math.max(...cur.goal.stressShocksPct);
+  const w = useWallet();
+  const places = placesOf(cur);
+  const acc = cur.limits.accounts;
+  // Accounts the user can name: each connected account with what it holds, plus the demo wallets.
+  const opts = (w.discovery?.accounts ?? []);
+  // Answers are paid from a fee account that the owner's wallet funds (lib/wallet/fee.ts).
+  const feeOwner = acc?.uniWallet ?? w.discovery?.owner?.uniWallet ?? w.accounts[0] ?? null;
+  const fee = useFeeAccount(feeOwner, cur.id);
 
   return (
     <>
@@ -115,8 +145,8 @@ export default function MandatePage() {
 
         <Card>
           <div className="panel m-1 flex-1 p-4 text-[14px] leading-relaxed">
-            <p>Keep USDC {scope === "hedera" ? "in the Hedera balance" : "across the Hedera balance and the Uniswap position"} at or below <b className="tnum">{cur.goal.maxUnits} units</b> for <b className="tnum">{cur.goal.horizonHours} hours</b>, tested against ETH moves of <b className="tnum">{cur.goal.stressShocksPct.join(", ")}%</b>{path ? " and replayed price paths" : ""}.</p>
-            <p className="mt-2">Sell at most <b className="tnum">{cur.limits.maxSellUnits} units</b> with slippage up to <b className="tnum">{(cur.limits.maxSlippageBps / 100).toFixed(2)}%</b>. Spend up to <b className="tnum">{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b className="tnum">{cur.serviceBudget.perSessionHbar} HBAR</b> per session on expertise.</p>
+            <p>Keep USDC {places.length === 3 ? "across the Hedera balance, the Unichain wallet, and the Uniswap position" : `in ${places.map((x) => ({ hedera: "the Hedera balance", uni_wallet: "the Unichain wallet", uni_lp: "the Uniswap position" })[x]).join(" and ")}`}{acc?.uniWallet ? <> of account <b>{short(acc.uniWallet, 4)}</b></> : ""} at or below <b className="tnum">{cur.goal.maxUnits} units</b> for <b className="tnum">{cur.goal.horizonHours} hours</b>, tested against ETH moves of <b className="tnum">{cur.goal.stressShocksPct.join(", ")}%</b>{path ? " and replayed price paths" : ""}.</p>
+            <p className="mt-2">Trade only on <b>{NETS.filter((n) => n.actions.every((x) => cur.limits.allowedActions.includes(x))).map((n) => n.label).join(" and ") || "no network, so the agent can only report"}</b>. Sell at most <b className="tnum">{cur.limits.maxSellUnits} units</b> with slippage up to <b className="tnum">{(cur.limits.maxSlippageBps / 100).toFixed(2)}%</b>. Spend up to <b className="tnum">{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b className="tnum">{cur.serviceBudget.perSessionHbar} HBAR</b> per session on expertise.</p>
             {(cur.goal.trigger?.ethMovePct ?? 0) > 0 && <p className="mt-2">The agent only starts working once ETH has moved <b className="tnum">{cur.goal.trigger!.ethMovePct}%</b> from {cur.goal.trigger?.baselineEthPrice ? <b className="tnum">{Math.round(cur.goal.trigger.baselineEthPrice)} USDC</b> : "the price when you confirm"}. The cap above is a separate limit in units.</p>}
             <p className="mt-2">{onBreach === "notify" ? "If the cap is at risk the agent tells you and does not prepare trades." : "If the cap is at risk the agent prepares a plan, and trades wait for your approval."} A stress up to {up}% is a test case, not a forecast.</p>
           </div>
@@ -142,8 +172,8 @@ export default function MandatePage() {
             </div>
           ) : (
             <div className="grid gap-2 md:grid-cols-2">
-              <Choice picked={scope === "all"} onPick={() => edit((x) => { x.goal.scope = "all"; })} icon={Layers} title="Every place the wallet found USDC" text="Hedera balance, Unichain wallet, and the USDC inside the Uniswap position." />
-              <Choice picked={scope === "hedera"} onPick={() => edit((x) => { x.goal.scope = "hedera"; })} icon={Wallet} title="The Hedera balance only" text="The Uniswap position is left out, so ETH moves cannot push the total up." />
+              <Choice picked={scope === "all"} onPick={() => edit((x) => { x.goal.scope = "all"; x.goal.places = undefined; })} icon={Layers} title="Every place the wallet found USDC" text="Hedera balance, Unichain wallet, and the USDC inside the Uniswap position." />
+              <Choice picked={scope === "hedera"} onPick={() => edit((x) => { x.goal.scope = "hedera"; x.goal.places = undefined; })} icon={Wallet} title="The Hedera balance only" text="The Uniswap position is left out, so ETH moves cannot push the total up." />
             </div>
           )}
           <div className="mt-2 flex gap-2">
@@ -190,7 +220,77 @@ export default function MandatePage() {
             {confirmed && <ButtonLink href="/app/agent" icon={Sparkles}>Run the agent</ButtonLink>}
           </div>
         </Card>
+
+        <Card>
+          <div className="panel m-1">
+            <Row icon={Wallet} label="Paid by" value={!feeOwner ? "The app's demo buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
+            <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
+            {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
+          </div>
+          <CardHead icon={HandCoins} title="Pay for answers from your wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="Why a fee account">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
+          {fee.err && <p className="px-3 text-[12.5px] font-semibold text-red">{fee.err}</p>}
+          <div className="mt-auto flex flex-wrap gap-2 px-3 pb-3">
+            {!feeOwner ? <span className="text-[12.5px] text-ink-2">Connect a wallet in the sidebar to pay with your own HBAR.</span>
+              : !fee.auth ? <Button icon={Signature} onClick={fee.authorize} disabled={!!fee.busy}>{fee.busy ?? "Sign to open the fee account"}</Button>
+              : <>
+                <Button icon={HandCoins} onClick={() => fee.fund(cur.serviceBudget.perSessionHbar)} disabled={!!fee.busy || cur.serviceBudget.perSessionHbar <= 0}>{fee.busy === "Waiting for your wallet" ? fee.busy : `Fund ${cur.serviceBudget.perSessionHbar} HBAR`}</Button>
+                <Button kind="ghost" icon={Undo2} onClick={fee.refund} disabled={!!fee.busy || !fee.status?.balanceHbar}>{fee.busy === "Returning unspent HBAR" ? fee.busy : "Return unspent HBAR"}</Button>
+              </>}
+          </div>
+        </Card>
       </div>
+
+      <Card className="mt-4">
+        <div className="m-1 grid gap-2 lg:grid-cols-3">
+          <div className="panel">
+            {PLACES.map((pl) => {
+              const on = places.includes(pl.id);
+              return (
+                <div key={pl.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                  <Coins size={16} className="text-ink-3" aria-hidden />
+                  <span className="flex-1"><span className="block text-[13.5px] font-semibold">{pl.label}</span><span className="block text-[12.5px] text-ink-2">{pl.text}</span></span>
+                  <Switch on={on} label={pl.label} onClick={() => edit((x) => { const p = placesOf(x).filter((y) => y !== pl.id); x.goal.places = on ? p : [...p, pl.id]; x.goal.scope = undefined; })} />
+                </div>
+              );
+            })}
+          </div>
+          <div className="panel">
+            {NETS.map((n) => {
+              const on = n.actions.every((a) => cur.limits.allowedActions.includes(a));
+              return (
+                <div key={n.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                  <Route size={16} className="text-ink-3" aria-hidden />
+                  <span className="flex-1"><span className="block text-[13.5px] font-semibold">{n.label}</span><span className="block text-[12.5px] text-ink-2">{n.text}</span></span>
+                  <Switch on={on} label={n.label} onClick={() => edit((x) => { const rest = x.limits.allowedActions.filter((a) => !(n.actions as readonly string[]).includes(a)); x.limits.allowedActions = on ? rest : [...rest, ...n.actions]; })} />
+                </div>
+              );
+            })}
+          </div>
+          <div className="panel">
+            <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5">
+              <Wallet size={16} className="text-ink-3" aria-hidden />
+              <label htmlFor="acct" className="flex-1"><span className="block text-[13.5px] font-semibold">Account the agent works on</span><span className="block text-[12.5px] text-ink-2">{opts.length ? "Same address on Hedera and Unichain" : "Connect a wallet to pick your own"}</span></label>
+              <select id="acct" value={acc?.uniWallet ?? ""} disabled={!opts.length}
+                onChange={(e) => edit((x) => { const a = opts.find((y) => y.address === e.target.value); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
+                className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
+                <option value="">{opts.length ? "Connected wallet" : "Demo wallets"}</option>
+                {opts.map((a) => <option key={a.address} value={a.address}>{short(a.address, 4)}</option>)}
+              </select>
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2.5">
+              <Layers size={16} className="text-ink-3" aria-hidden />
+              <label htmlFor="pos" className="flex-1"><span className="block text-[13.5px] font-semibold">Uniswap position</span><span className="block text-[12.5px] text-ink-2">USDC/WETH 0.3% on Unichain</span></label>
+              <select id="pos" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
+                onChange={(e) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: e.target.value || undefined }; })}
+                className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
+                {!acc?.uniWallet && <option value="">Automatic</option>}
+                {(opts.find((a) => a.address === acc?.uniWallet)?.positions ?? []).map((p) => <option key={p.tokenId} value={p.tokenId}>#{p.tokenId}</option>)}
+              </select>
+            </div>
+          </div>
+        </div>
+        <CardHead icon={ShieldCheck} title="Accounts, networks, and assets" text="What counts toward the cap, where the agent may trade, and on which account. Every plan is checked against these before anything is signed." />
+      </Card>
 
       <details className="card mt-4 p-2">
         <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5"><span className="grid size-8 place-items-center rounded-lg bg-blue-soft text-blue"><Settings2 size={17} aria-hidden /></span><span className="flex-1"><span className="block text-[16px] font-bold">Advanced settings</span><span className="block text-[13.5px] text-ink-2">Quote age, decision deadline, and the contracts the agent may touch.</span></span><Chip>Show</Chip></summary>

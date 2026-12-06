@@ -46,7 +46,7 @@ export async function testPositionId(owner: Hex = env("EVM_WALLET") as Hex, skip
   throw new Error("no second LP position with liquidity to reset (the main position is kept for the exposure goal)");
 }
 
-export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; owner?: Hex; skipTokenId?: bigint }): Promise<RerangePlan> {
+export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; owner?: Hex; skipTokenId?: bigint; payer?: { accountId: string; key: string; label: string }; maxPriceHbar?: number }): Promise<RerangePlan> {
   const emit = (phase: string, message: string, data?: unknown) => opts.emit?.({ at: new Date().toISOString(), phase, message, data });
   const id = `lp-${Date.now().toString(36)}-${randomUUID().slice(0, 4)}`;
   const owner = opts.owner ?? (env("EVM_WALLET") as Hex);
@@ -60,8 +60,11 @@ export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEven
 
   let listing = await readListing("lprange.teraan.eth", env("ENS_VERIFIER_WALLET") as Hex, ENS_RESOLVER);
   if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
+  if (opts.maxPriceHbar !== undefined && Number(listing.price.replace(/\s*HBAR/i, "")) > opts.maxPriceHbar) throw new Error(`${listing.name} costs ${listing.price}, above the mandate limit of ${opts.maxPriceHbar} HBAR per answer`);
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   emit("market", `Asking ${listing.name} (${listing.price}, models ${listing.model}) which width to use`);
-  const r = await purchase({ listing, input: { p, widthsPct: WIDTHS, shocksPct: SHOCKS, depositUsd: valueUsd }, buyerAccountId: await accountIdFor(env("BUYER_WALLET")), buyerKey: env("BUYER_KEY") });
+  const r = await purchase({ listing, input: { p, widthsPct: WIDTHS, shocksPct: SHOCKS, depositUsd: valueUsd }, buyerAccountId: payer.accountId, buyerKey: payer.key });
   const failed = r.checks.filter((c) => !c.ok).map((c) => c.id);
   const h1 = await logDecision({ kind: r.accepted ? "purchase_accepted" : "purchase_rejected", decisionId: id, listing: listing.name, version: listing.version, reason: r.accepted ? "all checks passed" : `failed: ${failed.join(",")}`, digest: r.receipt?.responseSha256, txIds: r.settlementTx ? [r.settlementTx] : [] }).catch(() => null);
   const purchaseOut: Purchase = { listing: listing.name, service: listing.service, priceHbar: Number(listing.price.replace(/\s*HBAR/i, "")), accepted: r.accepted, refusedBy: r.refusedBy, checks: r.checks, settlementTx: r.settlementTx, result: r.output?.result, explanation: r.output?.explanation, hcsSeq: h1?.sequence, status: r.status, paymentTxId: r.paymentTxId };

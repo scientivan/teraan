@@ -34,7 +34,7 @@ export type RepayPlan = {
 
 // borrower: whose Morpho loan to repay (a connected wallet). Default: the demo wallet. Answers are
 // always paid from the agent's own Hedera account (BUYER_KEY), never from the borrower.
-export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; borrower?: Hex }): Promise<RepayPlan> {
+export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; borrower?: Hex; payer?: { accountId: string; key: string; label: string }; maxPriceHbar?: number }): Promise<RepayPlan> {
   const emit = (phase: string, message: string, data?: unknown) => opts.emit?.({ at: new Date().toISOString(), phase, message, data });
   const id = `repay-${Date.now().toString(36)}-${randomUUID().slice(0, 4)}`;
   const me = opts.borrower ?? (env("BUYER_WALLET") as Hex);
@@ -51,9 +51,13 @@ export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent)
 
   let listing = await readListing("repay.teraan.eth", env("ENS_VERIFIER_WALLET") as Hex, ENS_RESOLVER);
   if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
+  // The mandate's per-answer limit applies here too: a listing priced above it is not bought.
+  if (opts.maxPriceHbar !== undefined && Number(listing.price.replace(/\s*HBAR/i, "")) > opts.maxPriceHbar) throw new Error(`${listing.name} costs ${listing.price}, above the mandate limit of ${opts.maxPriceHbar} HBAR per answer`);
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   emit("market", `Asking ${listing.name} v${listing.version} (${listing.price}) to size the repayment`);
   const r = await purchase({
-    listing, buyerAccountId: await accountIdFor(env("BUYER_WALLET")), buyerKey: env("BUYER_KEY"),
+    listing, buyerAccountId: payer.accountId, buyerKey: payer.key,
     input: { debtAsset: "USDC", debtAmount: debtUsdc, walletBalance: walletUsdc, payWith: "WETH", pricePerUnit: wethPerUsdc, maxSlippageBps: 100, bufferBps: 20, venue: "uniswap_v3" },
   });
   const failed = r.checks.filter((c) => !c.ok).map((c) => c.id);

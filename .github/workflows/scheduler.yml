@@ -1,0 +1,15 @@
+# Runs due scheduled checks (see app/api/scheduler/tick). GitHub may delay scheduled runs.
+name: scheduler
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run due checks
+        run: |
+          curl -sS --fail-with-body -m 290 -X POST \
+            -H "Authorization: Bearer ${{ secrets.SCHEDULER_SECRET }}" \
+            https://teraan.vercel.app/api/scheduler/tick

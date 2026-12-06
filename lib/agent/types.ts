@@ -9,6 +9,8 @@ export type Mandate = {
     asset: "USDC"; maxUnits: number; horizonHours: number; stressShocksPct: number[]; requiredScenarios: ("fixed_shock" | "path_replay")[];
     // What counts toward the cap: every place the wallet found USDC, or the Hedera balance only.
     scope?: "all" | "hedera";
+    // Finer choice of the same thing: which USDC holdings count. Overrides scope when set.
+    places?: ("hedera" | "uni_wallet" | "uni_lp")[];
     // When the cap is at risk: prepare a plan for approval, or only tell the user.
     onBreach?: "plan" | "notify";
     // Evaluation trigger, separate from the unit cap: the agent only works when ETH has moved at
@@ -18,6 +20,8 @@ export type Mandate = {
   limits: {
     maxSellUnits: number; maxSlippageBps: number; sizeToleranceUnits: number; allowedActions: ("uni_decrease_lp" | "uni_swap" | "saucer_swap")[]; quoteMaxAgeSec: number;
     decisionDeadlineSec?: number; // an answer that cannot arrive and be checked before this is not bought
+    // Accounts the agent may read and trade. Unset: the connected wallet, or the demo wallets.
+    accounts?: { hederaEvm?: string; uniWallet?: string; tokenId?: string };
   };
   serviceBudget: { perCallHbar: number; perSessionHbar: number };
   approvedAt?: string;

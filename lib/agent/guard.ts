@@ -8,6 +8,13 @@ const ALLOWED_ACTIONS: Record<string, Mandate["limits"]["allowedActions"][number
   swap_usdc_hbar: ["saucer_swap"],
 };
 
+// The plan must trade the accounts named in the mandate, when the mandate names them.
+function accountsOk(m: Mandate, s: Snapshot) {
+  const a = m.limits.accounts, eq = (x?: string, y?: string) => !x || (!!y && x.toLowerCase() === y.toLowerCase());
+  if (!a) return true;
+  return eq(a.hederaEvm, s.hedera.evm) && eq(a.uniWallet, s.unichain.wallet) && (!a.tokenId || a.tokenId === s.unichain.tokenId);
+}
+
 export function guardPlan(plan: Plan, m: Mandate, s: Snapshot, approval: { approvedRevision?: number; approvedAt?: string }, now = Date.now()): GuardCheck[] {
   const sold = plan.steps.reduce((a, x) => a + x.reduceUnits, 0);
   const ageSec = (now - Date.parse(s.takenAt)) / 1000;
@@ -18,6 +25,7 @@ export function guardPlan(plan: Plan, m: Mandate, s: Snapshot, approval: { appro
     { id: "actions_allowed", ok: plan.steps.every((x) => ALLOWED_ACTIONS[x.action]?.every((a) => m.limits.allowedActions.includes(a))), detail: plan.steps.map((x) => x.action).join(", ") || "no actions" },
     { id: "max_sell", ok: sold <= m.limits.maxSellUnits + 1e-9, detail: `sells ${sold.toFixed(2)} of max ${m.limits.maxSellUnits}` },
     { id: "min_out_set", ok: plan.steps.every((x) => (x.chain === "hedera" ? x.minOutHbar : x.minOutWeth) > 0), detail: "every swap has a minimum output" },
+    { id: "accounts_allowed", ok: accountsOk(m, s), detail: m.limits.accounts ? `mandate accounts Hedera ${m.limits.accounts.hederaEvm ?? "any"}, Unichain ${m.limits.accounts.uniWallet ?? "any"}` : "no account restriction in the mandate" },
     { id: "quote_age", ok: ageSec <= m.limits.quoteMaxAgeSec, detail: `snapshot ${ageSec.toFixed(0)} s old, max ${m.limits.quoteMaxAgeSec} s` },
   ];
 }

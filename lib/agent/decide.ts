@@ -1,12 +1,13 @@
 // One decision: snapshot -> public plan -> (maybe) buy a stress test -> (maybe) buy an exit plan
 // -> final plan waiting for approval. Every step is emitted as an event for the UI.
+import { accountIdFor } from "../hedera/client";
 import { randomUUID } from "node:crypto";
 import type { Hex } from "viem";
 import { paymentStatus, purchase } from "../buyer/purchase";
 import { logDecision } from "../hedera/hcs";
 import type { ResolvedListing } from "../ens/read";
 import { chooseSeller, hbarOf, resolveMarket } from "./market";
-import { bestPlan, buildPlan, exitInput, exitQuestion, HBAR_IN_UNITS, publicUniCap, round, scopeSnapshot, stressInput, stressQuestion, unitsToReduce } from "./policy";
+import { placesOf, bestPlan, buildPlan, exitInput, exitQuestion, HBAR_IN_UNITS, publicUniCap, round, scopeSnapshot, stressInput, stressQuestion, unitsToReduce } from "./policy";
 import { explain } from "./reasoner";
 import { acceptBuy, acceptPlan, proposeBuy, proposePlan } from "./proposer";
 import { takeSnapshot } from "./snapshot";
@@ -21,6 +22,9 @@ export type DecideOptions = {
   // Whose portfolio to read: a connected wallet (Hedera EVM address, Unichain address, LP token id).
   // Default: the demo wallets from the environment.
   owner?: Owner;
+  // Who pays for answers: the user's fee account (funded from their wallet). Default: the app's
+  // demo buyer account. Never the owner's trading account, whose key the server does not hold.
+  payer?: { accountId: string; key: string; label: string };
 };
 export type Owner = { hederaEvm: Hex; uniWallet: Hex; tokenId: bigint };
 export const demoOwner = (): Owner => ({ hederaEvm: env("BUYER_WALLET") as Hex, uniWallet: env("EVM_WALLET") as Hex, tokenId: demoTokenId() });
@@ -50,10 +54,12 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   const t0 = Date.now();
   const secondsLeft = () => (m.limits.decisionDeadlineSec ?? 180) - (Date.now() - t0) / 1000;
   const owner = opts.owner ?? demoOwner();
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   const snap = async () => scopeSnapshot(await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId }), m);
   const raw: Snapshot = await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId });
   let s = scopeSnapshot(raw, m);
-  if (s !== raw) emit("snapshot", "Mandate counts the Hedera balance only, so the Unichain wallet and the LP are left out");
+  if (s !== raw) emit("snapshot", `Mandate counts ${placesOf(m).join(", ")} only; other USDC holdings are left out`);
   emit("snapshot", `Hedera ${s.hedera.usdc.toFixed(2)} USDC, Unichain wallet ${s.unichain.walletUsdc.toFixed(2)} USDC, LP ${s.unichain.lpUsdc.toFixed(2)} USDC at ${s.unichain.lp.p.toFixed(0)} USDC/WETH`, s);
 
   const q1 = stressQuestion(s, m);
@@ -111,7 +117,7 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
     emit("purchase", `Paying ${listing.price} to ${listing.name} over x402 (settles only if proof checks pass)`);
     let r: Awaited<ReturnType<typeof purchase>>;
     try {
-      r = await purchase({ listing, input, buyerAccountId: s.hedera.account, buyerKey: env("BUYER_KEY"), testDropFirstResponseMs: Number(process.env.TEST_DROP_FIRST_RESPONSE_MS) || undefined });
+      r = await purchase({ listing, input, buyerAccountId: payer.accountId, buyerKey: payer.key, testDropFirstResponseMs: Number(process.env.TEST_DROP_FIRST_RESPONSE_MS) || undefined });
     } catch (e) {
       // Failed before the payment was sent (session, 402, payee mismatch): nothing can settle.
       reserved -= price;
