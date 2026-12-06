@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Avatar, Detail, OfferCard, ORDER, SERVICE, isVerified, priceOf } from "@/components/listing";
 import { ArrowUpDown, Bot, FileLock2, Globe, Info, RefreshCw, Search, ShieldCheck, Store, UserCheck } from "lucide-react";
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
+import { useMandate } from "@/lib/ui/store";
 import { Note } from "@/components/ui";
 import { DetailSheet } from "@/components/detail-sheet";
 import { BrandMark, brandIcon } from "@/components/brand";
@@ -23,11 +24,13 @@ export default function Market() {
   const [sort, setSort] = useState<"price" | "eta" | "name">("price");
   const [open, setOpen] = useState<string>();
   const [about, setAbout] = useState(false);
+  const [mandate] = useMandate();
+  const chosenNames = mandate.serviceBudget.preferred ?? [];
 
   const listings = data?.listings ?? [];
   const term = query.trim().toLowerCase();
   const rows = listings
-    .filter((l) => (service === "all" || l.service === service) && [l.name, l.model, catalogTitle(l), catalogDescription(l), SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)))
+    .filter((l) => (service === "all" || l.service === service || (service === "chosen" && chosenNames.includes(l.name))) && [l.name, l.model, catalogTitle(l), catalogDescription(l), SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)))
     .sort((a, b) => sort === "price" ? priceOf(a) - priceOf(b) : sort === "eta" ? (a.etaSec || 999) - (b.etaSec || 999) : catalogTitle(a).localeCompare(catalogTitle(b)));
   const viewing = listings.find((l) => l.name === open);
   const verified = listings.filter(isVerified).length;
@@ -48,7 +51,7 @@ export default function Market() {
       <section aria-label="Offers" className="glass-tile market-board">
         <div className="market-toolbar">
           <div className="segmented" role="group" aria-label="Filter by category">
-            {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]])].map(([id, name]) => (
+            {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]]), ["chosen", `Chosen${chosenNames.length ? ` (${chosenNames.length})` : ""}`]].map(([id, name]) => (
               <button key={id} type="button" aria-pressed={service === id} onClick={() => setService(id)}>{name}</button>
             ))}
           </div>
@@ -70,7 +73,7 @@ export default function Market() {
         {err && <div className="px-1 pb-2"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
         <div className="market-grid" aria-busy={loading}>
           {rows.map((l) => <OfferCard key={l.name} l={l} onView={() => setOpen(l.name)} />)}
-          {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? "No offer matches this search." : "Offers are unavailable."}</p>}
+          {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? (service === "chosen" && !chosenNames.length ? "No chosen experts yet. Tap the star on a stress test or exit plan to choose one." : "No offer matches this search.") : "Offers are unavailable."}</p>}
         </div>
       </section>
 

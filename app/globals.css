@@ -799,3 +799,6 @@ textarea.flow-input { padding: 12px 14px; line-height: 1.5; }
 /* The header popover sits inside the glass window, where Chrome cannot blur the page behind it,
    so it carries a denser glass to keep its text readable. */
 .wallet-popover { background: #1c1c20eb; }
+
+/* The owner's chosen experts: a solid amber chip on the card, matching the star button. */
+.offer-chip.offer-chip-chosen { background: #ffd590; color: #3a2a08; border-color: transparent; }

@@ -1,7 +1,8 @@
 "use client";
 // Shared pieces for showing one ENS listing: Market cards and dialog, and the seller's detail page.
 import Link from "next/link";
-import { Activity, Fingerprint, Tag, Timer } from "lucide-react";
+import { Activity, Fingerprint, Star, Tag, Timer } from "lucide-react";
+import { togglePreferredExpert, useMandate } from "@/lib/ui/store";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { catalogDescription, catalogTitle } from "@/lib/ui/market";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
@@ -99,12 +100,17 @@ export function OfferArt({ l }: { l: ResolvedListing }) {
 export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => void }) {
   const description = catalogDescription(l);
   const seller = l.seller ? short(l.seller, 4) : "Teraan";
+  const [mandate] = useMandate();
+  const chosen = mandate.serviceBudget.preferred?.includes(l.name) ?? false;
+  // Only services with competing sellers can be narrowed to chosen experts.
+  const choosable = l.service === "stress_test" || l.service === "exit_plan";
   return (
-    <article className="offer-card">
+    <article className="offer-card" data-chosen={chosen || undefined}>
       <OfferArt l={l} />
       <div className="flex items-center gap-2">
         <span className="offer-chip"><BrandMark id={SERVICE_BRAND[l.service] ?? "ens"} size={14} />{SERVICE[l.service] ?? l.service}</span>
         {!LISTING_LABELS.includes(label(l)) && <span className="offer-chip">Self-service</span>}
+        {chosen && <span className="offer-chip offer-chip-chosen"><Star size={13} fill="currentColor" aria-hidden />Chosen</span>}
       </div>
       <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight wrap-anywhere">{catalogTitle(l)}</h3>
       <p className="line-clamp-2 min-h-[2.6em] text-[13.5px] leading-snug text-ink-2 wrap-anywhere">{description || "No description on ENS yet."}</p>
@@ -120,7 +126,17 @@ export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => voi
       </div>
       <div className="offer-foot">
         <span className="text-[12.5px] text-ink-3">Per answer <b className="ml-1 inline-flex items-center gap-1 text-[17px] text-ink"><BrandMark id="hbar" size={15} />{l.price || "n/a"}</b></span>
-        <button type="button" onClick={onView} className="offer-view" aria-label={`View ${l.name}`}>View</button>
+        <span className="flex items-center gap-2">
+          {choosable && (
+            <button type="button" onClick={() => togglePreferredExpert(l.name)} aria-pressed={chosen}
+              aria-label={chosen ? `Remove ${l.name} from my chosen experts` : `Add ${l.name} to my chosen experts`}
+              title={chosen ? "Remove from my chosen experts" : "Add to my chosen experts. Your agent then pays only chosen experts for this service."}
+              className={`grid size-10 place-items-center rounded-full transition-colors ${chosen ? "bg-[#ffd590] text-[#3a2a08]" : "bg-white/10 text-ink hover:bg-white/20"}`}>
+              <Star size={17} fill={chosen ? "currentColor" : "none"} aria-hidden />
+            </button>
+          )}
+          <button type="button" onClick={onView} className="offer-view" aria-label={`View ${l.name}`}>View</button>
+        </span>
       </div>
     </article>
   );
