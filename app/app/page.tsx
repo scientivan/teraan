@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Coins, Droplets, Gauge, Landmark, Layers, RefreshCw, ShieldCheck, Waves } from "lucide-react";
+import { ArrowRight, Coins, Droplets, Gauge, HandCoins, Landmark, Layers, RefreshCw, ShieldCheck, Wallet, Waves } from "lucide-react";
 import type { Snapshot } from "@/lib/agent/types";
 import { useMandate } from "@/lib/ui/store";
-import { Button, Card, CardHead, Chip, ExtLink, Note, PageHead, Row, fmt } from "@/components/ui";
+import { useWallet } from "@/lib/ui/wallet";
+import { Button, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
 
-type Data = { snapshot: Snapshot; exposureNow: number };
+type Data = { snapshot: Snapshot; exposureNow: number; wallet: "demo" | "connected"; loan: { borrower: string; morpho: string; debtUsdc: number; collateralWeth: number } | null };
 
 function slipBps(ladder: { in: number; out: number }[], i: number) {
   const ref = ladder[0].out / ladder[0].in;
@@ -18,16 +19,20 @@ export default function Portfolio() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [mandate] = useMandate();
+  const w = useWallet();
+  const o = w.discovery?.owner;
+  const q = o ? `?hedera=${o.hederaEvm}&uni=${o.uniWallet}&tokenId=${o.tokenId}${w.discovery?.loanWallet ? `&loan=${w.discovery.loanWallet}` : ""}` : "";
 
   const load = async () => {
     setLoading(true); setError(null);
     try {
-      const r = await fetch("/api/snapshot");
+      const r = await fetch(`/api/snapshot${q}`);
       if (!r.ok) throw new Error(await r.text());
       setData(await r.json());
     } catch (e) { setError(String(e).slice(0, 160)); } finally { setLoading(false); }
   };
-  useEffect(() => { load(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!w.busy) load(); }, [q, w.busy]);
 
   const s = data?.snapshot;
   const parts = s ? [
@@ -42,7 +47,8 @@ export default function Portfolio() {
   return (
     <>
       <PageHead title="Portfolio" text="What the wallet found on Hedera and Unichain, read live from both chains."
-        right={<Button kind="ghost" icon={RefreshCw} onClick={load} disabled={loading}>{loading ? "Reading chains" : "Refresh"}</Button>} />
+        right={<div className="flex items-center gap-2"><Chip tone={data?.wallet === "connected" ? "blue" : "plain"} icon={Wallet}>{data?.wallet === "connected" ? "Your wallet" : "Demo wallets"}</Chip><Button kind="ghost" icon={RefreshCw} onClick={load} disabled={loading}>{loading ? "Reading chains" : "Refresh"}</Button></div>} />
+      {w.connected && w.discovery && !w.discovery.owner && <div className="mb-4"><Note icon={Wallet} title="Your wallet is connected, but the demo wallets are shown" tone="amber">The agent needs {w.discovery.missing.join(" and ")} on one of the connected accounts. Until then it reads and trades the demo wallets.</Note></div>}
 
       {error && <div className="mb-4"><Note icon={Gauge} title="Could not read the chains" tone="amber">{error}. Try Refresh in a few seconds.</Note></div>}
 
@@ -72,7 +78,7 @@ export default function Portfolio() {
               ))}
             </div>
           </div>
-          <CardHead title="One asset, three places" text="The same stablecoin sits in a Hedera balance, an Unichain wallet, and inside a Uniswap position. The LP part grows when ETH rises, which is the risk the agent watches." />
+          <CardHead title="One asset, three places" text={<>The same stablecoin sits in a Hedera balance, an Unichain wallet, and inside a Uniswap position. The LP part grows when ETH rises, which is the risk the agent watches.<Explain term="Exposure">How many USDC units you hold in total. The cap in your mandate is the most you want to hold, even after an ETH move.</Explain></>} />
         </Card>
 
         <Card>
@@ -98,7 +104,7 @@ export default function Portfolio() {
           <Row icon={Coins} label="USDC in position" value={s ? fmt(s.unichain.lpUsdc) : "…"} />
           <Row icon={Droplets} label="WETH in position" value={s ? fmt(s.unichain.lpEth, 5) : "…"} />
           <Row icon={Layers} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "…"} />
-          <CardHead title="Uniswap v3 LP on Unichain" text="WETH and USDC, 0.3% pool. Inside the blue range the position holds both tokens." />
+          <CardHead title="Uniswap v3 LP on Unichain" text={<>WETH and USDC, 0.3% pool. Inside the blue range the position holds both tokens.<Explain term="LP position">You lent two tokens to a trading pool and earn fees. As ETH moves, the pool swaps your tokens, so the USDC inside changes.</Explain></>} />
         </Card>
       </div>
 
@@ -127,26 +133,35 @@ export default function Portfolio() {
         ))}
 
         <Card>
-          <div className="flex flex-1 flex-col gap-2 p-1">
-            <Link href="/app/mandate" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
-              <ShieldCheck size={18} className="text-blue" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Limit stablecoin exposure</span><span className="block text-[12.5px] text-ink-2">Keep USDC on both chains under a cap, even if ETH moves</span></span>
-              <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-            <Link href="/app/agent?goal=lp" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
-              <Layers size={18} className="text-blue" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Ask an expert for a safer range on a small test position</span></span>
-              <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
-            <Link href="/app/agent?goal=repay" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
-              <Coins size={18} className="text-blue" aria-hidden />
-              <span className="flex-1"><span className="block text-[14px] font-bold">Prepare a loan repayment</span><span className="block text-[12.5px] text-ink-2">Get the USDC for a Hedera loan, paid with HBAR</span></span>
-              <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
-            </Link>
+          <div className="panel m-1">
+            <Row icon={Landmark} label="Debt on Morpho" value={data?.loan ? `${fmt(data.loan.debtUsdc, 4)} USDC` : data ? "No loan" : "…"} />
+            <Row icon={Droplets} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "…"} />
+            <Row icon={Wallet} label="Borrower" value={data?.loan ? <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.borrower}`}>{short(data.loan.borrower, 4)}</ExtLink> : "…"} />
           </div>
-          <CardHead title="Pick what you want done" text="Goals are offered from what the wallet found. All three run on testnet from the Agent page." />
+          <CardHead icon={HandCoins} title="Loan on Morpho Blue, Unichain" text={<>A USDC loan backed by WETH, read from the Morpho contract{data?.loan ? <> at <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink></> : ""}.<Explain term="Loan with collateral">You borrowed USDC and locked WETH as a deposit. Repaying the USDC unlocks the WETH. If ETH falls too far, the deposit can be sold to cover the loan.</Explain></>} />
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <div className="grid gap-2 p-1 md:grid-cols-3">
+          <Link href="/app/mandate" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
+            <ShieldCheck size={18} className="text-blue" aria-hidden />
+            <span className="flex-1"><span className="block text-[14px] font-bold">Limit stablecoin exposure</span><span className="block text-[12.5px] text-ink-2">Keep the USDC above under a cap, even if ETH moves</span></span>
+            <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+          <Link href="/app/agent?goal=lp" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
+            <Layers size={18} className="text-blue" aria-hidden />
+            <span className="flex-1"><span className="block text-[14px] font-bold">Reset the LP range</span><span className="block text-[12.5px] text-ink-2">Ask an expert for a safer range on a small test position</span></span>
+            <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+          <Link href="/app/agent?goal=repay" className="panel group flex items-center gap-3 p-3 transition-colors hover:border-blue">
+            <Coins size={18} className="text-blue" aria-hidden />
+            <span className="flex-1"><span className="block text-[14px] font-bold">Repay the loan</span><span className="block text-[12.5px] text-ink-2">{data?.loan ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho, swapping only the shortfall` : "Clear a Morpho loan, swapping only the shortfall"}</span></span>
+            <ArrowRight size={16} className="text-ink-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+        </div>
+        <CardHead title="Pick what you want done" text="Goals are offered from what the wallet found. All three run on testnet from the Agent page." />
+      </Card>
     </>
   );
 }

@@ -17,6 +17,8 @@ import { checkTx } from "./receipts";
 import { MARKET, MORPHO, morphoAbi, debtOf } from "../uniswap/morpho";
 import { logDecision } from "../hedera/hcs";
 import type { RepayPlan } from "../agent/repay";
+import type { RerangePlan } from "../agent/rerange";
+import { collectedIn, readPosition, usdcPerEthToTick } from "../uniswap/unichain";
 
 export const CHAIN = { unichain: 1301, hedera: 296 } as const;
 export type TxReq = { chain: keyof typeof CHAIN; chainId: number; from: Hex; to: Hex; data: Hex; value: string; gas: string; label: string; detail: string };
@@ -149,4 +151,54 @@ export async function walletRepayStep(plan: RepayPlan, sent: Sent[]): Promise<Re
   const steps = sent.map((t) => ({ step: t.label, status: "done", detail: t.label === "repay" ? `debt now ${(Number(after.debtUsdc) / 1e6).toFixed(4)} USDC` : "confirmed on chain", url: uniscan(t.hash) }));
   const h = await logDecision({ kind: "swap", decisionId: plan.id, reason: steps.map((x) => `${x.step}:${x.status}`).join(","), txIds: sent.map((t) => t.hash) }).catch(() => null);
   return { result: { steps, hcsSeq: h?.sequence, debtAfterUsdc: Number(after.debtUsdc) / 1e6 } };
+}
+
+// ---------- LP range reset from the user's wallet: close the old position, mint the new range ----------
+export type RerangeWalletStep = { next?: TxReq[]; result?: { oldTokenId: string; newTokenId: string; txs: { hash: string; url: string }[]; hcsSeq?: string }; note?: string };
+
+export async function walletRerangeStep(plan: RerangePlan, sent: Sent[]): Promise<RerangeWalletStep> {
+  if (plan.verdict !== "approve" || !plan.recommended) return { note: "the wallet did not approve this plan" };
+  const me = (plan.owner ?? "") as Hex, c = uniPublic(), npm = U.positionManager as Hex, tokenId = BigInt(plan.tokenId);
+  if (!sent.length) {
+    const age = (Date.now() - Date.parse(plan.createdAt)) / 1000;
+    if (age > 600) return { note: `plan is ${age.toFixed(0)} s old, max 600 s; plan again` };
+  }
+  for (const t of sent) {
+    const st = await checkTx("unichain", t.hash);
+    if (st.status !== "success" || st.from?.toLowerCase() !== me.toLowerCase()) return { note: `${t.label} ${t.hash} is ${st.status}; nothing else is sent` };
+  }
+  const did = (l: string) => sent.find((t) => t.label === l);
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+  const close = did("close");
+  if (!close) {
+    const pos = await readPosition(tokenId);
+    if (!(plan.recommended.priceLower < pos.lp.p && pos.lp.p < plan.recommended.priceUpper)) return { note: `price ${pos.lp.p.toFixed(0)} left the new range; plan again` };
+    const calls = [
+      ...(pos.liquidityRaw > 0n ? [encodeFunctionData({ abi: npmAbi, functionName: "decreaseLiquidity", args: [{ tokenId, liquidity: pos.liquidityRaw, amount0Min: 0n, amount1Min: 0n, deadline }] })] : []),
+      encodeFunctionData({ abi: npmAbi, functionName: "collect", args: [{ tokenId, recipient: me, amount0Max: maxUint128, amount1Max: maxUint128 }] }),
+    ];
+    return { next: [req("unichain", me, npm, encodeFunctionData({ abi: npmAbi, functionName: "multicall", args: [calls] }), 500_000n, "close", `Close LP #${tokenId} and collect both tokens`)] };
+  }
+  const { usdc, weth } = await collectedIn(close.hash, tokenId);
+  const mint = did("mint");
+  if (!mint) {
+    const next: TxReq[] = [];
+    for (const [t, amt, l] of [[U.usdc, usdc, "approve_usdc"], [U.weth, weth, "approve_weth"]] as const) {
+      const al = await c.readContract({ address: t as Hex, abi: erc20, functionName: "allowance", args: [me, npm] });
+      if (al < amt && !did(l)) next.push(req("unichain", me, t as Hex, encodeFunctionData({ abi: erc20, functionName: "approve", args: [npm, 2n ** 255n] }), 100_000n, l, `Let the position manager use ${l === "approve_usdc" ? "USDC" : "WETH"}`));
+    }
+    if (next.length) return { next };
+    const tickLower = Math.floor(usdcPerEthToTick(plan.recommended.priceUpper) / 60) * 60;
+    const tickUpper = Math.ceil(usdcPerEthToTick(plan.recommended.priceLower) / 60) * 60;
+    const params = { token0: U.usdc as Hex, token1: U.weth as Hex, fee: 3000, tickLower, tickUpper, amount0Desired: usdc, amount1Desired: weth, amount0Min: 0n, amount1Min: 0n, recipient: me, deadline };
+    const sim = await c.simulateContract({ account: me, address: npm, abi: npmAbi, functionName: "mint", args: [params] });
+    const [, , a0, a1] = sim.result;
+    const data = encodeFunctionData({ abi: npmAbi, functionName: "mint", args: [{ ...params, amount0Min: (a0 * 9900n) / 10000n, amount1Min: (a1 * 9900n) / 10000n }] });
+    return { next: [req("unichain", me, npm, data, 600_000n, "mint", `Mint the new range ${plan.recommended.priceLower.toFixed(0)} to ${plan.recommended.priceUpper.toFixed(0)} USDC per WETH (1% floor)`)] };
+  }
+  const r = await c.getTransactionReceipt({ hash: mint.hash });
+  const transfer = r.logs.find((l) => l.address.toLowerCase() === npm.toLowerCase() && l.topics[0]?.startsWith("0xddf252ad"));
+  const newTokenId = transfer?.topics[3] ? BigInt(transfer.topics[3]).toString() : "unknown";
+  const h = await logDecision({ kind: "decision", decisionId: plan.id, reason: `rerange ${plan.recommended.widthPct}%: ${plan.reason}`, digest: undefined, txIds: sent.map((t) => t.hash) }).catch(() => null);
+  return { result: { oldTokenId: plan.tokenId, newTokenId, txs: sent.map((t) => ({ hash: t.hash, url: uniscan(t.hash) })), hcsSeq: h?.sequence } };
 }

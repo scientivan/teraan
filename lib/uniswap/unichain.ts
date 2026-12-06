@@ -147,7 +147,7 @@ const collectEvent = parseAbi(["event Collect(uint256 indexed tokenId, address r
 
 // Amounts collected, read from the Collect event in the close receipt (not from balances, which a
 // lagging RPC node may not have caught up on; seen: "Requested resource not found").
-async function collectedIn(closeTx: Hex, tokenId: bigint) {
+export async function collectedIn(closeTx: Hex, tokenId: bigint) {
   const { parseEventLogs } = await import("viem");
   const r = await uniPublic().waitForTransactionReceipt({ hash: closeTx });
   const ev = parseEventLogs({ abi: collectEvent, logs: r.logs }).find((e) => e.args.tokenId === tokenId);

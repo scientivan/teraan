@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RerangePlan } from "@/lib/agent/rerange";
 import type { RepayPlan } from "@/lib/agent/repay";
 import Link from "next/link";
@@ -11,8 +11,12 @@ import type { AgentEvent, Budget, Decision, OfferVerdict, Plan, Purchase, Questi
 import type { Execution } from "@/lib/agent/execute";
 import { Coins, Layers } from "lucide-react";
 import { postSse } from "@/lib/ui/sse";
+import { runWalletFlow, useWallet, type Sent } from "@/lib/ui/wallet";
+import type { TxReq } from "@/lib/wallet/exec";
+import { GAS_UNITS, HBAR_IN_UNITS } from "@/lib/agent/policy";
+import { Clock3, Signature } from "lucide-react";
 import { saveRun, useMandate } from "@/lib/ui/store";
-import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, fmt } from "@/components/ui";
+import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
 
 const PHASE_ICON: Record<string, typeof Bot> = {
   snapshot: Radio, public_plan: Calculator, decide_buy: HelpCircle, market: Store, purchase: Scale, hcs: ScrollText,
@@ -148,6 +152,30 @@ function BudgetCard({ b }: { b: Budget }) {
   );
 }
 
+// What the user is about to approve: every trade with its minimum output, the network fee estimate,
+// fees already paid for answers, how the risk changes, and until when the quotes are valid.
+function ApprovalDetails({ d, signer }: { d: Decision; signer: string }) {
+  const until = Date.parse(d.snapshot.takenAt) + d.mandate.limits.quoteMaxAgeSec * 1000;
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const left = Math.max(0, Math.round((until - now) / 1000));
+  const gas = d.planAfter.steps.reduce((a, x) => a + GAS_UNITS[x.chain], 0);
+  return (
+    <div className="panel mx-3 mb-3">
+      {d.planAfter.steps.map((x) => (
+        <Row key={x.chain} icon={x.chain === "unichain" ? Waves : Landmark}
+          label={x.chain === "unichain" ? `Uniswap, Unichain Sepolia. Remove ${(x.fraction * 100).toFixed(1)}% of LP #${d.snapshot.unichain.tokenId}, swap ${fmt(x.swapUsdc)} USDC` : `SaucerSwap, Hedera testnet. Swap ${fmt(x.amountUsdc)} USDC`}
+          value={x.chain === "unichain" ? `at least ${x.minOutWeth.toFixed(6)} WETH` : `at least ${fmt(x.minOutHbar, 3)} HBAR`} />
+      ))}
+      <Row icon={Gauge} label="Network fees, estimated from measured receipts" value={`about ${fmt(gas, 3)} units (${fmt(gas / HBAR_IN_UNITS, 3)} HBAR)`} />
+      <Row icon={Store} label="Already paid for expert answers" value={`${d.feesPaidHbar} HBAR`} />
+      <Row icon={ShieldCheck} label="Peak USDC under the stress, before and after" value={`${fmt(d.planAfter.peakExposure)} to ${fmt(d.planAfter.residualExposure)} units`} />
+      <Row icon={Clock3} label="Quotes valid for" value={left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "expired, run again"} />
+      <Row icon={Signature} label="Signed by" value={signer} />
+    </div>
+  );
+}
+
 function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const [mandate] = useMandate();
   const [events, setEvents] = useState<AgentEvent[]>([]);
@@ -156,6 +184,11 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const [state, setState] = useState<"idle" | "deciding" | "decided" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [passcode, setPasscode] = useState("");
+  const w = useWallet();
+  const owner = w.discovery?.owner ?? null;
+  const sentRef = useRef<Sent[]>([]);
+  const [sentN, setSentN] = useState(0); // sent hashes so far, for the "Continue" label
+  const [txs, setTxs] = useState<{ t: TxReq; phase: "ask" | "sent"; hash?: string }[]>([]);
 
   const q1 = events.find((e) => e.phase === "public_plan")?.data as Question | undefined;
   const aiSteps = events.filter((e) => e.phase === "ai" && e.data).map((e) => e.data as AiStep);
@@ -166,9 +199,9 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
   const budget = budgetEvents.length ? (budgetEvents[budgetEvents.length - 1].data as Budget) : null;
 
   const start = async () => {
-    setEvents([]); setRun(null); setExec(null); setErr(null); setState("deciding");
+    setEvents([]); setRun(null); setExec(null); setErr(null); setState("deciding"); sentRef.current = []; setSentN(0); setTxs([]);
     try {
-      await postSse("/api/agent/decide", { mandate }, (ev, data) => {
+      await postSse("/api/agent/decide", { mandate, owner: owner ?? undefined }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "decision") { const r = data as { decision: Decision; mac: string }; setRun(r); saveRun({ ...r, savedAt: new Date().toISOString() }); }
         if (ev === "error") setErr((data as { message: string }).message);
@@ -176,8 +209,25 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
     } catch (e) { setErr(String(e)); }
     setState("decided");
   };
+  const isWallet = !!(d?.snapshot.unichain.wallet && owner && d.snapshot.unichain.wallet.toLowerCase() === owner.uniWallet.toLowerCase());
+  // Wallet path: the server builds each transaction, the user's wallet signs it. Sent hashes are
+  // kept, so after a rejection or a wrong account "Continue" resumes without resending anything.
+  const approveWallet = async () => {
+    if (!run) return;
+    setState("executing"); setErr(null);
+    const note = (message: string) => setEvents((x) => [...x, { at: new Date().toISOString(), phase: "execute", message }]);
+    try {
+      const j = await runWalletFlow<{ execution: Execution }>("/api/agent/wallet", { ...run, approvedRevision: mandate.revision }, sentRef.current, (t, phase, hash) => {
+        setTxs((x) => phase === "ask" ? [...x, { t, phase }] : x.map((y) => (y.t.label === t.label && !y.hash ? { t, phase, hash } : y)));
+        note(phase === "ask" ? `Waiting for your wallet: ${t.detail}` : `Sent ${t.label} ${hash}`);
+      });
+      setExec(j.execution); saveRun({ ...run, execution: j.execution, savedAt: new Date().toISOString() });
+      setState("done");
+    } catch (e) { setErr(String((e as { message?: string }).message ?? e)); setSentN(sentRef.current.length); setState("decided"); }
+  };
   const approve = async () => {
     if (!run) return;
+    if (isWallet) return approveWallet();
     setState("executing"); setErr(null);
     try {
       await postSse("/api/agent/execute", { ...run, approvedRevision: mandate.revision, passcode }, (ev, data) => {
@@ -234,13 +284,19 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
                   <p className="text-[13.5px] text-ink-2"><b className="text-ink">The mandate changed after this plan.</b> This plan was made under revision {d.mandate.revision} and the mandate is now revision {mandate.revision}, so it can no longer be approved. Run the agent again.</p>
                 </div>
               )}
+              {d.outcome === "act" && !exec && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "demo wallets, after the passcode"} />}
               {d.outcome === "act" && (exec || d.mandate.revision === mandate.revision) && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  <label htmlFor="passcode" className="sr-only">Demo passcode</label>
+                  {!isWallet && <><label htmlFor="passcode" className="sr-only">Demo passcode</label>
                   <input id="passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
-                    className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
-                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "decided"}>{state === "executing" ? "Executing" : exec ? "Executed" : "Approve and execute"}</Button>
-                  <span className="text-[12.5px] text-ink-2">Trades move testnet funds, so the public demo asks for a passcode. Uniswap runs first. Then the agent re-reads both chains and sizes the SaucerSwap trade again.</span>
+                    className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+                  <Button icon={state === "executing" ? Loader2 : isWallet ? Signature : BadgeCheck} onClick={approve} disabled={state !== "decided" || !!exec}>{state === "executing" ? "Waiting for the wallet" : exec ? "Executed" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and execute"}</Button>
+                  <span className="text-[12.5px] text-ink-2">{isWallet ? "Your wallet asks you to sign each trade. Uniswap goes first, then the agent re-reads both chains and sizes the SaucerSwap trade from what happened." : "Trades move testnet funds from the demo wallets, so the public demo asks for a passcode. Connect your own wallet to sign trades yourself."}<Explain term="Two approvals">Confirming the mandate only lets the agent buy answers. Trades need this second approval, after the plan and fresh quotes are shown.</Explain></span>
+                </div>
+              )}
+              {txs.length > 0 && (
+                <div className="panel mx-3 mb-3">
+                  {txs.map(({ t, hash }) => <Row key={t.label} icon={t.chain === "unichain" ? Waves : Landmark} label={t.detail} value={hash ? <ExtLink href={t.chain === "unichain" ? `https://sepolia.uniscan.xyz/tx/${hash}` : `https://hashscan.io/testnet/transaction/${hash}`}>{short(hash, 4)}</ExtLink> : "waiting for signature"} />)}
                 </div>
               )}
             </Card>
@@ -314,12 +370,18 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [passcode, setPasscode] = useState("");
+  const w = useWallet();
+  const owner = w.discovery?.owner ?? null;
+  const sentRef = useRef<Sent[]>([]);
+  const [sentN, setSentN] = useState(0); // sent hashes so far, for the "Continue" label
+  const isWallet = !!(signed?.plan.owner && owner && signed.plan.owner.toLowerCase() === owner.uniWallet.toLowerCase());
   const p = signed?.plan;
   const purchaseEv = events.find((e) => e.phase === "purchase" && e.data)?.data as Purchase | undefined;
   const plan = async () => {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
     try {
-      await postSse("/api/agent/rerange", { mandateRevision: mandate.revision }, (ev, data) => {
+      sentRef.current = []; setSentN(0);
+      await postSse("/api/agent/rerange", { mandateRevision: mandate.revision, owner: owner?.uniWallet, skipTokenId: owner?.tokenId }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RerangePlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -329,6 +391,15 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   };
   const approve = async () => {
     if (!signed) return;
+    if (isWallet) {
+      setState("executing"); setErr(null);
+      try {
+        const j = await runWalletFlow<{ result: NonNullable<typeof result> }>("/api/agent/rerange/wallet", { ...signed, mandateRevision: mandate.revision }, sentRef.current, (t, phase, hash) =>
+          setEvents((x) => [...x, { at: new Date().toISOString(), phase: "execute", message: phase === "ask" ? `Waiting for your wallet: ${t.detail}` : `Sent ${t.label} ${hash}` }]));
+        setResult(j.result); setState("done");
+      } catch (e) { setErr(String((e as { message?: string }).message ?? e)); setSentN(sentRef.current.length); setState("planned"); }
+      return;
+    }
     setState("executing"); setErr(null);
     try {
       await postSse("/api/agent/rerange/execute", { ...signed, passcode, mandateRevision: mandate.revision }, (ev, data) => {
@@ -358,9 +429,9 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range ready for your approval" : "The wallet keeps the current range"} text={<>Wallet check: {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
               {p.verdict === "approve" && !result && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  <label htmlFor="lp-passcode" className="sr-only">Demo passcode</label>
-                  <input id="lp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
-                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and reset"}</Button>
+                  {!isWallet && <><label htmlFor="lp-passcode" className="sr-only">Demo passcode</label>
+                  <input id="lp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Waiting" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and reset"}</Button>
                   <span className="text-[12.5px] text-ink-2">Closes the position and mints the new range with a 1% slippage floor.</span>
                 </div>
               )}
@@ -392,12 +463,18 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [passcode, setPasscode] = useState("");
+  const w = useWallet();
+  // A connected wallet with a Morpho loan repays its own loan and signs every step itself.
+  const borrower = w.discovery?.loanWallet ?? null;
+  const sentRef = useRef<Sent[]>([]);
+  const [sentN, setSentN] = useState(0); // sent hashes so far, for the "Continue" label
   const p = signed?.plan;
+  const isWallet = !!(p?.borrower && borrower && p.borrower.toLowerCase() === borrower.toLowerCase());
   const purchaseEv = events.find((e) => e.phase === "purchase" && e.data)?.data as Purchase | undefined;
   const plan = async () => {
-    setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
+    setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning"); sentRef.current = []; setSentN(0);
     try {
-      await postSse("/api/agent/repay", { mandateRevision: mandate.revision }, (ev, data) => {
+      await postSse("/api/agent/repay", { mandateRevision: mandate.revision, borrower: borrower ?? undefined }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -407,6 +484,15 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   };
   const approve = async () => {
     if (!signed) return;
+    if (isWallet) {
+      setState("executing"); setErr(null);
+      try {
+        const j = await runWalletFlow<{ result: NonNullable<typeof result> }>("/api/agent/repay/wallet", { ...signed, mandateRevision: mandate.revision }, sentRef.current, (t, phase, hash) =>
+          setEvents((x) => [...x, { at: new Date().toISOString(), phase: "execute", message: phase === "ask" ? `Waiting for your wallet: ${t.detail}` : `Sent ${t.label} ${hash}` }]));
+        setResult(j.result); setState("done");
+      } catch (e) { setErr(String((e as { message?: string }).message ?? e)); setSentN(sentRef.current.length); setState("planned"); }
+      return;
+    }
     setState("executing"); setErr(null);
     try {
       await postSse("/api/agent/repay/execute", { ...signed, passcode, mandateRevision: mandate.revision }, (ev, data) => {
@@ -443,9 +529,9 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
               {p.verdict === "approve" && !result && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  <label htmlFor="rp-passcode" className="sr-only">Demo passcode</label>
-                  <input id="rp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
-                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and repay"}</Button>
+                  {!isWallet && <><label htmlFor="rp-passcode" className="sr-only">Demo passcode</label>
+                  <input id="rp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Waiting" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and repay"}</Button>
                 </div>
               )}
             </Card>
@@ -478,7 +564,7 @@ type Goal = "exposure" | "lp" | "repay";
 const GOALS: { id: Goal; label: string; icon: typeof Bot }[] = [
   { id: "exposure", label: "Limit stablecoin exposure", icon: ShieldCheck },
   { id: "lp", label: "Reset the LP range", icon: Layers },
-  { id: "repay", label: "Prepare a loan repayment", icon: Coins },
+  { id: "repay", label: "Repay the loan", icon: Coins },
 ];
 
 export default function AgentPage() {

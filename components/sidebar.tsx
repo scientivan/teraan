@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bot, FileCheck2, ReceiptText, Store, Wallet, Stamp, FlaskConical } from "lucide-react";
+import { WalletButton } from "./wallet-button";
 
 const NAV = [
   { href: "/app", label: "Portfolio", icon: Wallet, text: "Balances and LP" },
@@ -35,7 +36,8 @@ export function Sidebar() {
           );
         })}
       </nav>
-      <div className="panel mt-auto flex gap-2.5 p-3 max-lg:hidden">
+      <div className="mt-auto max-lg:mt-2"><WalletButton /></div>
+      <div className="panel mt-2 flex gap-2.5 p-3 max-lg:hidden">
         <FlaskConical size={16} className="mt-0.5 shrink-0 text-amber" aria-hidden />
         <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-bold text-ink">Testnet demo.</span> Hedera testnet, Unichain Sepolia, and ENS on Sepolia. The seller gate runs in a Phala TDX machine.</p>
       </div>

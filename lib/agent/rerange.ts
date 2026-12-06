@@ -24,7 +24,7 @@ const lpUsdc = (L: number, pa: number, pb: number, p: number) => (p <= pa ? 0 : 
 const env = (n: string) => { const v = process.env[n]; if (!v) throw new Error(`Missing ${n}`); return v; };
 
 export type RerangePlan = {
-  id: string; createdAt: string; tokenId: string;
+  id: string; createdAt: string; tokenId: string; owner?: string;
   current: { pa: number; pb: number; p: number; valueUsd: number; worstUsdc: number };
   recommended?: { widthPct: number; priceLower: number; priceUpper: number };
   worstNewUsdc?: number; inside?: boolean; better?: boolean;
@@ -32,23 +32,25 @@ export type RerangePlan = {
 };
 
 // Newest position the wallet owns that still has liquidity, other than the main demo position.
-export async function testPositionId(): Promise<bigint> {
-  const c = uniPublic(), owner = env("EVM_WALLET") as Hex;
+// owner/skip: a connected wallet, and the position the exposure goal uses (never closed here).
+export async function testPositionId(owner: Hex = env("EVM_WALLET") as Hex, skip: bigint = demoTokenId()): Promise<bigint> {
+  const c = uniPublic();
   const abi = parseAbi(["function balanceOf(address) view returns (uint256)", "function tokenOfOwnerByIndex(address,uint256) view returns (uint256)", "function positions(uint256) view returns (uint96,address,address,address,uint24,int24,int24,uint128,uint256,uint256,uint128,uint128)"]);
   const n = await c.readContract({ address: U.positionManager as Hex, abi, functionName: "balanceOf", args: [owner] });
   for (let i = n - 1n; i >= 0n; i--) {
     const id = await c.readContract({ address: U.positionManager as Hex, abi, functionName: "tokenOfOwnerByIndex", args: [owner, i] });
-    if (id === demoTokenId()) continue;
+    if (id === skip) continue;
     const p = await c.readContract({ address: U.positionManager as Hex, abi, functionName: "positions", args: [id] });
     if (p[7] > 0n) return id;
   }
-  throw new Error("no test LP position with liquidity; run scripts/uniswap/rerange.ts --mint-test");
+  throw new Error("no second LP position with liquidity to reset (the main position is kept for the exposure goal)");
 }
 
-export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void }): Promise<RerangePlan> {
+export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; owner?: Hex; skipTokenId?: bigint }): Promise<RerangePlan> {
   const emit = (phase: string, message: string, data?: unknown) => opts.emit?.({ at: new Date().toISOString(), phase, message, data });
   const id = `lp-${Date.now().toString(36)}-${randomUUID().slice(0, 4)}`;
-  const tokenId = await testPositionId();
+  const owner = opts.owner ?? (env("EVM_WALLET") as Hex);
+  const tokenId = await testPositionId(owner, opts.skipTokenId ?? demoTokenId());
   const pos = await readPosition(tokenId);
   const { L, pa, pb, p } = pos.lp;
   const valueUsd = pos.amounts.usdc + pos.amounts.eth * p;
@@ -65,7 +67,7 @@ export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEven
   const purchaseOut: Purchase = { listing: listing.name, service: listing.service, priceHbar: Number(listing.price.replace(/\s*HBAR/i, "")), accepted: r.accepted, refusedBy: r.refusedBy, checks: r.checks, settlementTx: r.settlementTx, result: r.output?.result, explanation: r.output?.explanation, hcsSeq: h1?.sequence, status: r.status, paymentTxId: r.paymentTxId };
   emit("purchase", r.accepted ? `${listing.name} accepted, fee settled` : `${listing.name} refused (${failed.join(", ")}), no fee paid`, purchaseOut);
   const hcs = [h1?.sequence].filter(Boolean) as string[];
-  if (!r.accepted) return { id, createdAt: new Date().toISOString(), tokenId: tokenId.toString(), current, purchase: purchaseOut, verdict: "no_answer", reason: "no verified answer, the range stays as it is", hcs };
+  if (!r.accepted) return { id, createdAt: new Date().toISOString(), tokenId: tokenId.toString(), owner, current, purchase: purchaseOut, verdict: "no_answer", reason: "no verified answer, the range stays as it is", hcs };
 
   // Wallet re-check with its own math: same deposit, recommended range, same shocks.
   const rec = (r.output!.result as { recommended: { widthPct: number; priceLower: number; priceUpper: number } }).recommended;
@@ -79,7 +81,7 @@ export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEven
     : !better ? `worst-case USDC would be ${worstNewUsdc.toFixed(2)}, not lower than ${worstUsdc.toFixed(2)} now`
     : `worst-case USDC drops from ${worstUsdc.toFixed(2)} to ${worstNewUsdc.toFixed(2)}`;
   emit("plan", `Seller recommends a ${rec.widthPct}% range, ${rec.priceLower.toFixed(0)} to ${rec.priceUpper.toFixed(0)}. Wallet check: ${reason}.`);
-  return { id, createdAt: new Date().toISOString(), tokenId: tokenId.toString(), current, recommended: rec, worstNewUsdc, inside, better, purchase: purchaseOut, verdict, reason, hcs };
+  return { id, createdAt: new Date().toISOString(), tokenId: tokenId.toString(), owner, current, recommended: rec, worstNewUsdc, inside, better, purchase: purchaseOut, verdict, reason, hcs };
 }
 
 export async function executeRerange(plan: RerangePlan, emitFn?: (e: AgentEvent) => void) {

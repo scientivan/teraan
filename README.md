@@ -16,7 +16,7 @@ Everything here runs on testnets. "Units" are testnet USDC, not money.
 1. Open `/app` (Portfolio). It reads a real Hedera USDC balance and a real Uniswap v3 LP position on Unichain Sepolia.
 2. Open `/app/mandate`, pick the preset **"Demo, hard case"**, confirm.
 3. Open `/app/agent`, press **Run agent**. You will see the public plan, the question worth paying for, the ENS market with refused sellers and the reason, the x402 purchase with nine proof checks, and the final plan. The verdicts land on the HCS topic above.
-4. Execution needs a demo passcode, so the public app cannot spend the demo wallets. Receipts from earlier executions are linked below.
+4. Execution with the demo wallets needs a demo passcode, so the public app cannot spend them. Receipts from earlier executions are linked below. To sign trades yourself, see "Use your own wallet" below.
 5. Pick the preset **"Demo, two services"** and run again. The stress answer shows a cut too big for the Uniswap sizes the wallet was quoted, so the agent also buys an exit plan, and the plan moves from a Hedera split to Uniswap only.
 6. Pick the preset **"Demo, public data is enough"** and run again. The agent holds without buying anything.
 
@@ -114,7 +114,7 @@ Useful scripts:
 
 ```bash
 npx tsx scripts/agent.ts --cap=230        # one agent run from the terminal
-npx tsx scripts/demo/reset.ts --dry       # check that both demo presets still branch
+npx tsx scripts/demo/reset.ts --dry       # check that the three demo presets still branch
 npx tsx scripts/test/guards.ts <run.json> # deadline, stale quote, notify-only guards
 npx tsx scripts/ens/revoke.ts             # ENS permission test on Sepolia
 npx tsx eval/run.ts v3 test               # replay (needs MOCK_SEAL_KEY to open seller methods)
@@ -122,6 +122,21 @@ npx tsx scripts/morpho/reborrow.ts        # reopen the demo Morpho loan after a 
 npx tsx eval/run.ts pick-fixed            # dev-only choice of the fixed seller
 node tee/harness/build.mjs                # rebuild the CVM compose file
 ```
+
+### Use your own wallet
+
+Press **Connect your wallet** in the sidebar (MetaMask or any injected EVM wallet). The app reads every connected account and looks for three things: a Hedera testnet account with USDC, a Uniswap v3 USDC/WETH 0.3% position on Unichain Sepolia, and an open Morpho loan in the test market. When it finds them, Portfolio, the agent, and the repay and LP range goals work on that wallet.
+
+The server never holds your key. It builds each transaction, your wallet signs and sends it, and the server checks the receipt (status and sender) before it builds the next one. A rejected or pending transaction stops the flow, and **Continue** resumes without sending anything twice. The wallet adds or switches to Unichain Sepolia (1301) and Hedera testnet (296) when needed.
+
+Limits, stated plainly:
+
+- Answers are still paid by the app's buyer account on Hedera, not by your wallet. x402 from a browser wallet is not built.
+- If one of the three positions is missing, the app says which one and keeps using the demo wallets.
+- The "contracts the agent may touch" list in the mandate is fixed in code. It is shown, not editable.
+- Tested with scripts that sign exactly as a wallet would (`scripts/test/wallet-e2e.ts`, `repay-wallet-e2e.ts`, `rerange-wallet-e2e.ts`), not with a person clicking MetaMask.
+
+To try it with the demo assets, import the demo testnet keys from your own `.env.local` into MetaMask yourself. Never paste real keys anywhere.
 
 Seller method sources (`sellers/*.js`) are private to the seller and are not in the repo. The repo carries them sealed (`lib/harness/sealed.generated.json`, `tee/harness/sealed.cvm.json`), and ENS publishes their hashes.
 

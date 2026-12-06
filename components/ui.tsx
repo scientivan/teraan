@@ -3,6 +3,8 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Explain } from "./explain";
+export { Explain };
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`card p-2 flex flex-col ${className}`}>{children}</section>;

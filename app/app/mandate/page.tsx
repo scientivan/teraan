@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
-import { BadgeCheck, Bell, Clock, Coins, Gauge, Layers, ListChecks, LogOut, Route, ShieldCheck, Sparkles, Store, Target, Wand2, Wallet } from "lucide-react";
+import { BadgeCheck, Bell, Clock, Coins, FileCode2, Gauge, Layers, ListChecks, LogOut, Route, Settings2, ShieldCheck, Sparkles, Store, Target, Timer, TrendingUp, Wand2, Wallet } from "lucide-react";
+import type { ReactNode } from "react";
+import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
 import type { Mandate } from "@/lib/agent/types";
 import { DEFAULT_MANDATE } from "@/lib/agent/defaults";
 import { DEMO_PRESETS } from "@/lib/agent/presets";
 import { useMandate } from "@/lib/ui/store";
-import { Button, ButtonLink, Card, CardHead, Chip, Note, PageHead } from "@/components/ui";
+import { Button, ButtonLink, Card, CardHead, Chip, Explain, Note, PageHead, Row, short } from "@/components/ui";
 
 // Fields that are missing, out of range, or contradict each other. Confirm stays off until none are left.
 function problems(m: Mandate): Record<string, string> {
@@ -15,6 +17,9 @@ function problems(m: Mandate): Record<string, string> {
   if ((m.goal.onBreach ?? "plan") === "plan" && !(m.limits.maxSellUnits > 0)) p.maxSellUnits = "To prepare a plan the agent must be allowed to sell something. Set above 0, or choose notify only.";
   if (!(m.limits.maxSlippageBps > 0) || m.limits.maxSlippageBps > 1000) p.maxSlippageBps = "Slippage must be between 1 and 1000 bps.";
   if (m.limits.sizeToleranceUnits < 0) p.sizeToleranceUnits = "Tolerance cannot be negative.";
+  if ((m.goal.trigger?.ethMovePct ?? 0) < 0 || (m.goal.trigger?.ethMovePct ?? 0) > 90) p.ethMovePct = "The trigger must be between 0 and 90%.";
+  if (!(m.limits.quoteMaxAgeSec >= 60)) p.quoteMaxAgeSec = "Quotes must be allowed to live at least 60 seconds.";
+  if (!((m.limits.decisionDeadlineSec ?? 180) >= 30)) p.decisionDeadlineSec = "The deadline must be at least 30 seconds.";
   if (m.serviceBudget.perCallHbar < 0) p.perCallHbar = "The per answer limit cannot be negative.";
   if (m.serviceBudget.perSessionHbar < 0) p.perSessionHbar = "The session budget cannot be negative.";
   else if (m.serviceBudget.perSessionHbar > 0 && m.serviceBudget.perCallHbar > m.serviceBudget.perSessionHbar) p.perCallHbar = "One answer cannot cost more than the whole session budget.";
@@ -32,12 +37,12 @@ function Choice({ picked, onPick, icon: Icon, title, text }: { picked: boolean; 
   );
 }
 
-function NumField({ label, value, onChange, unit, icon: Icon, step = 1, help, error }: { label: string; value: number; onChange: (v: number) => void; unit: string; icon: typeof Gauge; step?: number; help: string; error?: string }) {
+function NumField({ label, value, onChange, unit, icon: Icon, step = 1, help, error, explain }: { label: string; value: number; onChange: (v: number) => void; unit: string; icon: typeof Gauge; step?: number; help: string; error?: string; explain?: ReactNode }) {
   const id = label.replace(/\W+/g, "-").toLowerCase();
   return (
     <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
       <Icon size={16} className="shrink-0 text-ink-3" aria-hidden />
-      <label htmlFor={id} className="flex-1"><span className="block text-[13.5px] font-semibold text-ink">{label}</span><span className={`block text-[12.5px] ${error ? "font-semibold text-red" : "text-ink-2"}`}>{error ?? help}</span></label>
+      <label htmlFor={id} className="flex-1"><span className="flex items-center text-[13.5px] font-semibold text-ink">{label}{explain && <Explain term={label}>{explain}</Explain>}</span><span className={`block text-[12.5px] ${error ? "font-semibold text-red" : "text-ink-2"}`}>{error ?? help}</span></label>
       <div className={`flex h-[38px] items-center overflow-hidden rounded-[10px] border bg-card focus-within:border-blue ${error ? "border-red" : "border-line"}`}>
         <input id={id} type="number" step={step} value={value} aria-invalid={!!error} onChange={(e) => onChange(Number(e.target.value))} className="h-full w-24 bg-transparent px-3 text-right text-[14px] font-semibold tnum outline-none" />
         <span className="border-l border-line-soft px-2.5 text-[12.5px] font-semibold text-ink-3">{unit}</span>
@@ -64,7 +69,15 @@ export default function MandatePage() {
       setM(j.mandate);
     } catch (e) { setErr(String(e).replace(/^Error: /, "")); } finally { setBusy(false); }
   };
-  const confirm = () => { const x = { ...structuredClone(cur), revision: (saved.approvedAt && m === null) ? cur.revision : Math.max(cur.revision, saved.revision + 1), approvedAt: new Date().toISOString() }; setSaved(x); setM(null); };
+  // Confirming records the ETH price now as the trigger's baseline, so "moved 5%" has a fixed start.
+  const confirm = async () => {
+    const x = { ...structuredClone(cur), revision: (saved.approvedAt && m === null) ? cur.revision : Math.max(cur.revision, saved.revision + 1), approvedAt: new Date().toISOString() };
+    if ((x.goal.trigger?.ethMovePct ?? 0) > 0) {
+      const p = await fetch("/api/price").then((r) => r.json()).catch(() => null);
+      x.goal.trigger = { ethMovePct: x.goal.trigger!.ethMovePct, baselineEthPrice: p?.usdcPerEth, baselineAt: p?.at };
+    }
+    setSaved(x); setM(null);
+  };
   const confirmed = !!cur.approvedAt && m === null;
   const path = cur.goal.requiredScenarios.includes("path_replay");
   const bad = problems(cur);
@@ -104,6 +117,7 @@ export default function MandatePage() {
           <div className="panel m-1 flex-1 p-4 text-[14px] leading-relaxed">
             <p>Keep USDC {scope === "hedera" ? "in the Hedera balance" : "across the Hedera balance and the Uniswap position"} at or below <b className="tnum">{cur.goal.maxUnits} units</b> for <b className="tnum">{cur.goal.horizonHours} hours</b>, tested against ETH moves of <b className="tnum">{cur.goal.stressShocksPct.join(", ")}%</b>{path ? " and replayed price paths" : ""}.</p>
             <p className="mt-2">Sell at most <b className="tnum">{cur.limits.maxSellUnits} units</b> with slippage up to <b className="tnum">{(cur.limits.maxSlippageBps / 100).toFixed(2)}%</b>. Spend up to <b className="tnum">{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b className="tnum">{cur.serviceBudget.perSessionHbar} HBAR</b> per session on expertise.</p>
+            {(cur.goal.trigger?.ethMovePct ?? 0) > 0 && <p className="mt-2">The agent only starts working once ETH has moved <b className="tnum">{cur.goal.trigger!.ethMovePct}%</b> from {cur.goal.trigger?.baselineEthPrice ? <b className="tnum">{Math.round(cur.goal.trigger.baselineEthPrice)} USDC</b> : "the price when you confirm"}. The cap above is a separate limit in units.</p>}
             <p className="mt-2">{onBreach === "notify" ? "If the cap is at risk the agent tells you and does not prepare trades." : "If the cap is at risk the agent prepares a plan, and trades wait for your approval."} A stress up to {up}% is a test case, not a forecast.</p>
           </div>
           <CardHead icon={ShieldCheck} title="The mandate in one paragraph" text="This is what the agent is allowed to do. Confirming it allows buying answers within the budget, never trading." />
@@ -143,7 +157,8 @@ export default function MandatePage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
         <Card>
           <div className="panel m-1">
-            <NumField icon={Target} label="Exposure cap" help="Highest USDC allowed at any point" unit="units" error={bad.maxUnits} value={cur.goal.maxUnits} onChange={(v) => edit((x) => { x.goal.maxUnits = v; })} />
+            <NumField icon={Target} label="Exposure cap" help="Highest USDC allowed at any point" unit="units" error={bad.maxUnits} value={cur.goal.maxUnits} onChange={(v) => edit((x) => { x.goal.maxUnits = v; })} explain="The most USDC you want to hold across the places counted, after an ETH move. 1 USDC is 1 unit." />
+            <NumField icon={TrendingUp} label="Wake-up trigger" help="ETH move from the price at confirmation. 0 checks on every run" unit="%" step={0.5} error={bad.ethMovePct} value={cur.goal.trigger?.ethMovePct ?? 0} onChange={(v) => edit((x) => { x.goal.trigger = { ethMovePct: v }; })} explain="A trigger decides when the agent looks again. It is not the cap. With 5%, the agent waits until ETH is 5% above or below the price recorded when you confirmed. Prices can move past it before any trade." />
             <NumField icon={Clock} label="Horizon" help="How far ahead to test" unit="hours" error={bad.horizonHours} value={cur.goal.horizonHours} onChange={(v) => edit((x) => { x.goal.horizonHours = v; })} />
             <div className="flex items-center gap-3 px-3 py-2.5">
               <Route size={16} className="text-ink-3" aria-hidden />
@@ -158,15 +173,15 @@ export default function MandatePage() {
         <Card>
           <div className="panel m-1">
             <NumField icon={Coins} label="Most it may sell" help="Total across both chains" unit="units" error={bad.maxSellUnits} value={cur.limits.maxSellUnits} onChange={(v) => edit((x) => { x.limits.maxSellUnits = v; })} />
-            <NumField icon={Gauge} label="Slippage limit" help="Worst price impact per swap" unit="bps" error={bad.maxSlippageBps} value={cur.limits.maxSlippageBps} onChange={(v) => edit((x) => { x.limits.maxSlippageBps = v; })} />
-            <NumField icon={Route} label="Size tolerance" help="Differences this small do not justify paying" unit="units" error={bad.sizeToleranceUnits} value={cur.limits.sizeToleranceUnits} onChange={(v) => edit((x) => { x.limits.sizeToleranceUnits = v; })} />
+            <NumField icon={Gauge} label="Slippage limit" help="Worst price impact per swap" unit="bps" error={bad.maxSlippageBps} value={cur.limits.maxSlippageBps} onChange={(v) => edit((x) => { x.limits.maxSlippageBps = v; })} explain="How much worse than the quoted price a swap may fill. 100 bps is 1%. Every swap carries a minimum output from this limit, so it fails instead of filling worse." />
+            <NumField icon={Route} label="Size tolerance" help="Differences this small do not justify paying" unit="units" error={bad.sizeToleranceUnits} value={cur.limits.sizeToleranceUnits} onChange={(v) => edit((x) => { x.limits.sizeToleranceUnits = v; })} explain="If two possible answers only change a trade by this many units or less, the agent does not pay to find out. After the Uniswap step, the Hedera trade may also differ from the approved size by this much, no more." />
           </div>
           <CardHead icon={ShieldCheck} title="Limits on funds" text="Allowed actions are Uniswap remove liquidity and swap, and SaucerSwap swap." />
         </Card>
 
         <Card>
           <div className="panel m-1">
-            <NumField icon={Store} label="Per answer" help="Most one seller can charge" unit="HBAR" step={0.1} error={bad.perCallHbar} value={cur.serviceBudget.perCallHbar} onChange={(v) => edit((x) => { x.serviceBudget.perCallHbar = v; })} />
+            <NumField icon={Store} label="Per answer" help="Most one seller can charge" unit="HBAR" step={0.1} error={bad.perCallHbar} value={cur.serviceBudget.perCallHbar} onChange={(v) => edit((x) => { x.serviceBudget.perCallHbar = v; })} explain="Expert answers are paid per call, like a stress test that projects your USDC under ETH moves. The fee only moves after the answer passes its proof checks." />
             <NumField icon={Coins} label="Per session" help="Set 0 to turn buying off" unit="HBAR" step={0.1} error={bad.perSessionHbar} value={cur.serviceBudget.perSessionHbar} onChange={(v) => edit((x) => { x.serviceBudget.perSessionHbar = v; })} />
           </div>
           <CardHead icon={Store} title="Budget for expertise" text="Paid over x402 on Hedera, and only after the seller's proof checks pass. It never adds to the trading limit." />
@@ -176,6 +191,23 @@ export default function MandatePage() {
           </div>
         </Card>
       </div>
+
+      <details className="card mt-4 p-2">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5"><span className="grid size-8 place-items-center rounded-lg bg-blue-soft text-blue"><Settings2 size={17} aria-hidden /></span><span className="flex-1"><span className="block text-[16px] font-bold">Advanced settings</span><span className="block text-[13.5px] text-ink-2">Quote age, decision deadline, and the contracts the agent may touch.</span></span><Chip>Show</Chip></summary>
+        <div className="mt-2 grid gap-4 lg:grid-cols-2">
+          <div className="panel m-1">
+            <NumField icon={Timer} label="Quote age limit" help="Older quotes are refreshed before sizing, and block a trade" unit="sec" step={30} error={bad.quoteMaxAgeSec} value={cur.limits.quoteMaxAgeSec} onChange={(v) => edit((x) => { x.limits.quoteMaxAgeSec = v; })} explain="A quote is a price for a given size at a given moment. Old quotes can be wrong, so the agent re-reads prices when half this time has passed, and refuses to trade on older ones." />
+            <NumField icon={Clock} label="Decision deadline" help="Answers that cannot arrive and be checked in time are not bought" unit="sec" step={10} error={bad.decisionDeadlineSec} value={cur.limits.decisionDeadlineSec ?? 180} onChange={(v) => edit((x) => { x.limits.decisionDeadlineSec = v; })} />
+          </div>
+          <div className="panel m-1">
+            <Row icon={FileCode2} label="Uniswap position manager" value={short(UNICHAIN_SEPOLIA.positionManager, 4)} />
+            <Row icon={FileCode2} label="Uniswap swap router" value={short("0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166", 4)} />
+            <Row icon={FileCode2} label="SaucerSwap router" value={short(HEDERA_TESTNET.saucerswapV2.swapRouter.evm, 4)} />
+            <Row icon={FileCode2} label="Morpho Blue, loan repayment only" value={short("0xcd36b06f92fbe259f94280ceb29d73350649ec9e", 4)} />
+            <Row icon={FileCode2} label="Tokens" value="USDC, WETH, HBAR" />
+          </div>
+        </div>
+      </details>
     </>
   );
 }
