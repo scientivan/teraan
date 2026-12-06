@@ -24,7 +24,7 @@
 **[Fakta]** Pada 6 Desember 2026, Codex menggunakan ImageGen untuk membuat [logo](public/brand/teraan-logo.png) dan [cover](public/brand/teraan-cover.png) berdasarkan arahan Dien untuk tampilan elegan dan sederhana.
 
 
-**[Fakta]** Atas arahan Dien, Codex menggunakan ImageGen untuk merevisi logo menjadi amplop tertutup dengan lipatan berbentuk mata pena. Codex kemudian memakai logo tersebut sebagai referensi ImageGen untuk cap pada cover.
+**[Fakta]** Atas arahan Dien, Codex menggunakan ImageGen untuk merevisi logo menjadi amplop tertutup dengan lipatan berbentuk mata pena. Codex kemudian memakai logo tersebut sebagai referensi ImageGen untuk cap pada cover. Pada revisi berikutnya, ImageGen menghasilkan cover transparan dengan logo kaca hijau kebiruan dan tulisan putih mutiara.
 
 
 **[Inferensi]** Tambahkan entri saat AI membantu pekerjaan, lalu lengkapi dengan kontribusi serta bukti review yang benar-benar dilakukan. Catat alat lain beserta hasil yang dipakai jika kontribusinya masuk repo. Tautkan paket kerja, file, dan commit terkait saat tersedia. Gunakan konfigurasi contoh dan fixture publik untuk bukti yang dibagikan.
