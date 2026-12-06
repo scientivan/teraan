@@ -746,3 +746,51 @@ textarea.flow-input { padding: 12px 14px; line-height: 1.5; }
   .flow-rail li + li::before { display: none; }
   .glass-tile.flow-guide { flex-wrap: wrap; }
 }
+
+/* Market: header, then one board whose toolbar stays put and whose grid scrolls. */
+.workspace-content > .market-page { height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.market-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; }
+.market-stat { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-soft); background: #0000001f; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.market-board { display: flex; flex: 1; min-height: 0; flex-direction: column; padding: 10px; }
+.market-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 2px 2px 12px; border-bottom: 1px solid var(--line-soft); }
+.market-toolbar .market-search { flex: 1; width: auto; min-width: 220px; max-width: 520px; min-height: 42px; margin-inline: auto; border-radius: 999px; padding-inline: 14px; }
+.market-toolbar .market-search input { font-size: 14px; }
+.market-sort { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #0000001f; font-size: 13.5px; font-weight: 600; }
+.market-sort select { background: transparent; font-weight: 700; color: var(--ink); outline: none; }
+.market-grid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; align-content: start; padding: 12px 2px 4px; overscroll-behavior: contain; }
+.offer-card { display: flex; flex-direction: column; gap: 10px; padding: 8px 8px 12px; border-radius: 18px; border: 1px solid #ffffff1c; background: #ffffff0d; transition: background-color 180ms ease, translate 220ms cubic-bezier(.16, 1, .3, 1), border-color 180ms ease; }
+.offer-card > :not(.offer-art) { margin-inline: 6px; }
+.offer-card:hover { background: #ffffff16; border-color: #ffffff2e; translate: 0 -2px; }
+.offer-art { padding: 10px; border-radius: 12px; box-shadow: inset 0 1px #ffffff40; }
+.offer-art-inner { padding: 10px 12px; border-radius: 10px; background: #15151acc; box-shadow: 0 6px 16px -8px #0009; }
+.offer-badge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--green); color: #fff; font-size: 10.5px; font-weight: 800; letter-spacing: .04em; }
+.offer-badge-off { background: var(--red-dot); }
+.offer-bar { height: 6px; flex: 1; min-width: 12px; border-radius: 999px; background: #ffffffb3; }
+.offer-chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line-soft); background: #0000001f; font-size: 12.5px; font-weight: 600; }
+.offer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px dashed #ffffff26; }
+.offer-view { height: 34px; padding: 0 16px; border-radius: 999px; background: #fff; color: #1f1f23; font-size: 13.5px; font-weight: 700; transition: background-color 160ms ease; }
+.offer-view:hover { background: #e7e9ef; }
+@media (max-width: 760px) { .workspace-content > .market-page { height: auto; } .market-grid { overflow: visible; } }
+
+/* Role switch: a blue sliding thumb, unlike the white pill of the page tabs, so the two never read alike. */
+.role-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: none; padding: 4px; border-radius: 14px; background: #0000003d; box-shadow: inset 0 1px 2px #0006, 0 0 0 1px #ffffff14; }
+.role-thumb { position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--blue); box-shadow: 0 6px 16px -6px var(--blue), inset 0 1px #ffffff40; transition: translate 260ms cubic-bezier(.16, 1, .3, 1); }
+.role-switch[data-role="sell"] .role-thumb { translate: 100% 0; }
+.role-switch button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600; color: var(--ink-3); white-space: nowrap; transition: color 200ms ease; }
+.role-switch button[aria-checked="true"] { color: #fff; }
+.role-switch button:not([aria-checked="true"]):hover { color: var(--ink); }
+
+/* Ask bar: one sentence to the agent, or a method name for an expert. */
+.ask-bar { display: flex; align-items: center; gap: 8px; width: clamp(200px, 22vw, 320px); height: 44px; padding: 0 6px 0 6px; border-radius: 999px; border: 1px solid #ffffff24; background: #ffffff12; box-shadow: inset 0 1px #ffffff14; transition: border-color 160ms ease, background-color 160ms ease; }
+.ask-bar:focus-within { border-color: #8fa7ff; background: #ffffff1a; }
+.ask-orb { width: 30px; height: 30px; flex: none; border-radius: 999px; background: radial-gradient(circle at 30% 30%, #ffd0e8, transparent 45%), conic-gradient(from 200deg, #ff6aa8, #ffb35c, #5ce1ff, #6a7bff, #c86bff, #ff6aa8); box-shadow: inset 0 0 6px #fff6; animation: orb-turn 9s linear infinite; }
+@keyframes orb-turn { to { filter: hue-rotate(360deg); } }
+.ask-bar input { flex: 1; min-width: 0; background: transparent; font-size: 14px; font-weight: 500; color: var(--ink); outline: none; }
+.ask-bar input::placeholder { color: var(--ink-3); }
+.ask-btn { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 999px; color: var(--ink-2); }
+.ask-btn:hover { background: #ffffff14; color: var(--ink); }
+.ask-btn[data-on] { background: var(--red-dot); color: #fff; }
+.ask-send { background: var(--blue); color: #fff; }
+.ask-send:hover { background: var(--blue-hover); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .ask-orb { animation: none; } .role-thumb { transition: none; } }
+@media (max-width: 1280px) { .ask-bar { width: 44px; padding: 0 6px; } .ask-bar input, .ask-bar .ask-btn { display: none; } .ask-bar:focus-within { width: 260px; } .ask-bar:focus-within input, .ask-bar:focus-within .ask-btn { display: grid; } }

@@ -604,10 +604,10 @@ const STEP_TEXT = [
   "Check the plan and fresh quotes. Funds move only after you approve.",
 ];
 
-function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
+function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string }) {
   const [goal, setGoal] = useState<AgentGoal>(initialGoal ?? "exposure");
-  const [chosen, setChosen] = useState(false);
-  const [step, setStep] = useState(1);
+  const [chosen, setChosen] = useState(!!ask);
+  const [step, setStep] = useState(ask ? 2 : 1);
   const [draftReady, setDraftReady] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [run, setRun] = useState<RunStatus>({ busy: false, ready: false, complete: false });
@@ -670,7 +670,7 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
                 <span className="text-[13px] text-ink-2">New to liquidity positions?<Explain term="LP">You supply two assets to a trading pool. The price range decides when your assets are available for trades.</Explain></span>
               </div>
             </>}
-      <MandateEditor key={goal} goal={goal} step={step} onDraft={() => setDirty(true)}
+      <MandateEditor key={goal} goal={goal} step={step} initialText={ask} onDraft={() => setDirty(true)}
         onTextChange={() => { setDirty(true); setDraftReady(false); }}
         onReview={() => { setDirty(true); setDraftReady(true); setStep(3); }}
         onConfirm={(revision) => { updateAgentProgress({ goal, confirmation: { goal, revision } }); setDraftReady(false); setDirty(false); setStep(4); }}
@@ -693,9 +693,11 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
 }
 
 function AgentFromUrl() {
-  const value = useSearchParams().get("goal");
+  const params = useSearchParams();
+  const value = params.get("goal");
+  const ask = params.get("ask")?.slice(0, 600) || undefined;
   const goal = value === "exposure" || value === "lp" || value === "repay" ? value : undefined;
-  return <AgentFlow key={goal ?? "default"} initialGoal={goal} />;
+  return <AgentFlow key={`${goal ?? "default"}:${ask ?? ""}`} initialGoal={goal} ask={ask} />;
 }
 
 export default function AgentPage() {

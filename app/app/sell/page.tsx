@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import { BadgeCheck, ChevronDown, FileLock2, FlaskConical, Loader2, PenLine, ShieldCheck, Store, Tag, Timer, Wallet } from "lucide-react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { BadgeCheck, ChevronDown, FileLock2, FlaskConical, Loader2, PenLine, ShieldCheck, Tag, Timer, Wallet } from "lucide-react";
 import { encryptTo, ephemeralKeypair, sha256Hex, toHex } from "@/lib/harness/crypto";
 import { TEMPLATES } from "@/lib/sellers/templates";
 import { ensureChain, eth, useWallet } from "@/lib/ui/wallet";
@@ -9,7 +10,6 @@ import { DESCRIPTION_LIMIT, LABEL_PATTERN, REQUEST_TYPES, requestDomain, TITLE_L
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
-import { FlowGuide } from "@/components/flow-guide";
 import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
 
 const CATEGORIES: Record<string, { label: string; question: string; brand: "uniswap" | "saucerswap" | "morpho" | "hedera" }> = {
@@ -52,14 +52,14 @@ function suggestLabel(name: string) {
   return name.toLowerCase().normalize("NFKD").replace(/\p{Mark}/gu, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 31).replace(/-+$/, "");
 }
 
-export default function Sell() {
+function SellWizard({ initialName = "" }: { initialName?: string }) {
   const w = useWallet();
   const seller = w.accounts[0];
   const hederaOf = w.discovery?.accounts.find((a) => a.address.toLowerCase() === seller?.toLowerCase())?.hederaAccount ?? "";
   const [step, setStep] = useState(1);
   const [visited, setVisited] = useState(1);
   const [showError, setShowError] = useState(false);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [description, setDescription] = useState("");
   const [service, setService] = useState("stress_test");
   const [customLabel, setLabel] = useState<string>();
@@ -339,4 +339,13 @@ export default function Sell() {
       </div>
     </div>
   );
+}
+
+function SellFromUrl() {
+  const name = useSearchParams().get("name")?.slice(0, 80) || undefined;
+  return <SellWizard key={name ?? "new"} initialName={name} />;
+}
+
+export default function Sell() {
+  return <Suspense fallback={null}><SellFromUrl /></Suspense>;
 }

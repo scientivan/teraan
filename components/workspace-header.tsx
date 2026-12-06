@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, ReceiptText, Stamp } from "lucide-react";
+import { Brain, ChevronDown, ReceiptText, Stamp, Wallet } from "lucide-react";
+import { AskBar } from "./ask-bar";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { NAV, type WorkspaceRole } from "./nav";
 import { WalletButton } from "./wallet-button";
@@ -57,9 +58,14 @@ export function WorkspaceHeader() {
         </span>
       </Link>
 
-      <div className="segmented workspace-role" role="group" aria-label="Marketplace role">
-        <button type="button" aria-pressed={role === "buy"} onClick={() => switchRole("buy")}>Buy answers</button>
-        <button type="button" aria-pressed={role === "sell"} onClick={() => switchRole("sell")}>Sell methods</button>
+      <div className="role-switch" role="radiogroup" aria-label="Who you are using Teraan as" data-role={role}>
+        <span className="role-thumb" aria-hidden />
+        <button type="button" role="radio" aria-checked={role === "buy"} onClick={() => switchRole("buy")} title="Your agent buys expert answers for your wallet">
+          <Wallet size={16} aria-hidden /><span>Wallet Owner</span>
+        </button>
+        <button type="button" role="radio" aria-checked={role === "sell"} onClick={() => switchRole("sell")} title="You sell methods that agents pay for">
+          <Brain size={16} aria-hidden /><span>Expert</span>
+        </button>
       </div>
 
       <nav aria-label="Workspace" className="top-nav">
@@ -71,6 +77,7 @@ export function WorkspaceHeader() {
       </nav>
 
       <div className="flex shrink-0 items-center gap-2">
+        <AskBar role={role} />
         <details ref={menu} className="relative z-30" onKeyDown={(e) => { if (e.key === "Escape" && e.currentTarget.open) { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
           <summary aria-label="Wallet" className="account-trigger">
             <span className="account-avatar">{address ? address.slice(2, 3).toUpperCase() : "D"}<span className="account-status" data-connected={wallet.connected || undefined} aria-hidden /></span>

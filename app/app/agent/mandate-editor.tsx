@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, HandCoins, LogOut, Route, Settings2, ShieldCheck, Signature, Store, Target, Timer, TrendingUp, Undo2, Wallet } from "lucide-react";
+import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, HandCoins, LogOut, Route, Settings2, Signature, Store, Target, Timer, TrendingUp, Undo2, Wallet } from "lucide-react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
 import type { Mandate } from "@/lib/agent/types";
 import { DEMO_PRESETS } from "@/lib/agent/presets";
@@ -9,7 +9,7 @@ import { useMandate, type AgentGoal } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
 import { useFeeAccount } from "@/lib/ui/fee";
 import { placesOf } from "@/lib/agent/policy";
-import { Button, Card, CardHead, Explain, Note, Row, short } from "@/components/ui";
+import { Button, CardHead, Explain, Note, Row, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 
 // Fields that are missing, out of range, or contradict each other. Confirm stays off until none are left.
@@ -76,8 +76,9 @@ const EXAMPLES = {
   ],
 };
 
-export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onConfirm, onEnd }: {
+export function MandateEditor({ goal, step, initialText = "", onDraft, onTextChange, onReview, onConfirm, onEnd }: {
   goal: AgentGoal;
+  initialText?: string;
   step: number;
   onDraft: () => void;
   onTextChange: () => void;
@@ -87,7 +88,7 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
 }) {
   const [saved, setSaved] = useMandate();
   const [draft, setDraft] = useState<Mandate | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string>();
   const cur = draft ?? saved;

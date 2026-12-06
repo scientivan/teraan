@@ -1,18 +1,22 @@
 "use client";
-// Market: every listing resolved live from ENS, as a table with a detail panel beside it.
-// Picking a row swaps the panel; search, filters and the selection stay in place.
+// Market: every listing resolved live from ENS, as a grid of offer cards. The page fits the
+// viewport; only the grid scrolls. View opens the full records in a glass dialog.
 import { useState } from "react";
-import { Activity, BadgeCheck, Bot, ChevronDown, FileLock2, Fingerprint, Globe, RefreshCw, Search, ShieldCheck, Store, Tag, Timer, UserCheck } from "lucide-react";
+import { Activity, ArrowUpDown, BadgeCheck, Bot, FileLock2, Fingerprint, Globe, Info, RefreshCw, Search, ShieldCheck, Store, Tag, Timer, UserCheck } from "lucide-react";
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
-import { Button, ButtonLink, Chip, Note, PageHead, short } from "@/components/ui";
+import { Chip, Note, short } from "@/components/ui";
+import { DetailSheet } from "@/components/detail-sheet";
 import { BrandMark, brandIcon } from "@/components/brand";
 
 const SERVICE: Record<string, string> = { stress_test: "Stress test", exit_plan: "Exit plan", lp_range: "LP range", debt_repay: "Debt repayment" };
 const ORDER = ["stress_test", "exit_plan", "lp_range", "debt_repay"];
 // One solid avatar colour per service, so a row's kind reads at a glance.
-const AVATAR: Record<string, string> = { stress_test: "#8b5cf6", exit_plan: "#e8913a", lp_range: "#22a99a", debt_repay: "#3e6bf7" };
+const AVATAR: Record<string, string> = { stress_test: "#7c5ce0", exit_plan: "#d9822b", lp_range: "#1f9e8f", debt_repay: "#3e6bf7" };
+const SERVICE_BRAND: Record<string, "hedera" | "saucerswap" | "uniswap" | "morpho"> = { stress_test: "hedera", exit_plan: "saucerswap", lp_range: "uniswap", debt_repay: "morpho" };
+const QUESTION: Record<string, string> = { stress_test: "USDC at risk if ETH drops", exit_plan: "Trades that cut a position", lp_range: "Safer Uniswap price range", debt_repay: "USDC needed to repay a loan" };
+const priceOf = (l: { price: string }) => Number.parseFloat(l.price) || 0;
 
 const ACTORS = [
   { icon: Store, who: "Seller", text: "Writes price, model, method hash, and endpoint under its own ENS name." },
@@ -33,30 +37,13 @@ function Avatar({ l, size = 34 }: { l: ResolvedListing; size?: number }) {
 function Status({ l }: { l: ResolvedListing }) {
   return isVerified(l) ? <Chip tone="green">Verified</Chip> : <Chip tone="red">{l.status === "active" ? "Unverified" : l.status || "No status"}</Chip>;
 }
-function Kpi({ icon: Icon, label: name, value, sub, tone }: { icon: typeof Store; label: string; value: string; sub: string; tone?: "green" | "blue" }) {
-  const t = tone === "green" ? "bg-green/30 text-green-ink" : tone === "blue" ? "bg-blue/35 text-blue-ink" : "bg-white/10 text-ink-2";
-  return (
-    <div className="glass-tile flex items-center gap-4 py-4">
-      <span className={`grid size-11 shrink-0 place-items-center rounded-[13px] ${t}`}><Icon size={19} aria-hidden /></span>
-      <div className="min-w-0">
-        <p className="text-[13px] text-ink-3">{name}</p>
-        <p className="text-[28px] font-semibold leading-tight tracking-[-0.02em] tnum">{value}</p>
-        <p className="text-[12.5px] text-ink-3">{sub}</p>
-      </div>
-    </div>
-  );
-}
-
 function Detail({ l }: { l: ResolvedListing }) {
   const selfService = !LISTING_LABELS.includes(label(l));
   const description = catalogDescription(l);
   return (
-    <aside aria-label={`Offer ${l.name}`} className="glass-tile flex flex-col items-center text-center" key={l.name}>
-      <div className="detail-swap flex w-full flex-col items-center">
-        <Avatar l={l} size={72} />
-        <h2 className="mt-3 text-[21px] font-semibold tracking-[-0.01em] wrap-anywhere">{catalogTitle(l)}</h2>
-        <p className="text-[13px] text-ink-3 wrap-anywhere">{l.name}</p>
-        {description && <p className="mt-2 text-sm text-ink-2 wrap-anywhere">{description}</p>}
+    <div className="flex flex-col items-center text-center">
+      <div className="flex w-full flex-col items-center">
+        {description && <p className="w-full text-left text-[14px] text-ink-2 wrap-anywhere">{description}</p>}
         <p className="mt-0.5 text-[13.5px] text-ink-3">{SERVICE[l.service] ?? l.service} · version {l.version || "unknown"}</p>
         <div className="mt-2 flex gap-1.5"><Status l={l} />{selfService && <Chip tone="blue">Self-service</Chip>}</div>
 
@@ -89,7 +76,60 @@ function Detail({ l }: { l: ResolvedListing }) {
           {isVerified(l) ? "The verifier's signature matches these records, so a buyer agent may pay this seller after its proof checks pass." : "No valid verifier signature over these records. Buyer Agents skip this offer."}
         </p>
       </div>
-    </aside>
+    </div>
+  );
+}
+
+// A real slice of the listing, drawn as the card's picture: what it answers and what it covers.
+function OfferArt({ l }: { l: ResolvedListing }) {
+  const rows = [...l.coverage.scenarios, ...l.coverage.chains].map((x) => x.replace(/[_-]/g, " ")).slice(0, 3);
+  return (
+    <div className="offer-art" style={{ background: AVATAR[l.service] ?? "#6b7280" }}>
+      <div className="offer-art-inner">
+        <div className="flex items-start justify-between gap-2">
+          <span className="line-clamp-2 text-[13px] font-bold leading-snug">{QUESTION[l.service] ?? SERVICE[l.service] ?? l.service}</span>
+          <span className={`offer-badge ${isVerified(l) ? "" : "offer-badge-off"}`}>{isVerified(l) ? "VERIFIED" : "UNVERIFIED"}</span>
+        </div>
+        <ul className="mt-1.5 space-y-1">
+          {rows.map((r, i) => (
+            <li key={r + i} className="flex items-center gap-2 text-[12px] font-semibold capitalize text-ink-2">
+              <span className="shrink-0">{r}</span>
+              <span className="offer-bar" style={{ opacity: 1 - i * 0.25 }} aria-hidden />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => void }) {
+  const description = catalogDescription(l);
+  const seller = l.seller ? short(l.seller, 4) : "Teraan";
+  return (
+    <article className="offer-card">
+      <OfferArt l={l} />
+      <div className="flex items-center gap-2">
+        <span className="offer-chip"><BrandMark id={SERVICE_BRAND[l.service] ?? "ens"} size={14} />{SERVICE[l.service] ?? l.service}</span>
+        {!LISTING_LABELS.includes(label(l)) && <span className="offer-chip">Self-service</span>}
+      </div>
+      <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight wrap-anywhere">{catalogTitle(l)}</h3>
+      <p className="line-clamp-2 min-h-[2.6em] text-[13.5px] leading-snug text-ink-2 wrap-anywhere">{description || "No description on ENS yet."}</p>
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+        <span className="inline-flex items-center gap-1"><Timer size={13} aria-hidden />{l.etaSec ? `${l.etaSec}s` : "n/a"}</span>
+        <span className="h-3 w-px bg-white/20" aria-hidden />
+        <span className="inline-flex min-w-0 items-center gap-1"><BrandMark id="gemini" size={13} /><span className="truncate">{l.model.split(",")[0]}</span></span>
+        <span className="h-3 w-px bg-white/20" aria-hidden />
+        <span>v{l.version || "?"}</span>
+      </div>
+      <div className="flex items-center gap-2 text-[13px] font-semibold">
+        <Avatar l={l} size={24} /><span className="truncate">{l.name}</span><span className="ml-auto shrink-0 text-[12px] text-ink-3">by {seller}</span>
+      </div>
+      <div className="offer-foot">
+        <span className="text-[12.5px] text-ink-3">Per answer <b className="ml-1 inline-flex items-center gap-1 text-[17px] text-ink"><BrandMark id="hbar" size={15} />{l.price || "n/a"}</b></span>
+        <button type="button" onClick={onView} className="offer-view" aria-label={`View ${l.name}`}>View</button>
+      </div>
+    </article>
   );
 }
 
@@ -97,81 +137,74 @@ export default function Market() {
   const { data, loading, error: err, retry } = useMarket();
   const [service, setService] = useState("all");
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<string>();
+  const [sort, setSort] = useState<"price" | "eta" | "name">("price");
+  const [open, setOpen] = useState<string>();
+  const [about, setAbout] = useState(false);
 
   const listings = data?.listings ?? [];
   const term = query.trim().toLowerCase();
-  const rows = listings.filter((l) => (service === "all" || l.service === service) && [l.name, l.model, catalogTitle(l), catalogDescription(l), SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)));
-  const selected = rows.find((l) => l.name === picked) ?? rows[0];
+  const rows = listings
+    .filter((l) => (service === "all" || l.service === service) && [l.name, l.model, catalogTitle(l), catalogDescription(l), SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)))
+    .sort((a, b) => sort === "price" ? priceOf(a) - priceOf(b) : sort === "eta" ? (a.etaSec || 999) - (b.etaSec || 999) : catalogTitle(a).localeCompare(catalogTitle(b)));
+  const viewing = listings.find((l) => l.name === open);
   const verified = listings.filter(isVerified).length;
-  const selfService = listings.filter((l) => !LISTING_LABELS.includes(label(l))).length;
-  const payees = new Set(listings.map((l) => l.payTo).filter(Boolean)).size;
 
   return (
-    <>
-      <div className="mb-3"><PageHead title="Market" icon={Store} text="Expert answers listed on ENS. Every one is checked by the verifier before an agent can pay for it." /></div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon={brandIcon("ens")} label="Listings on ENS" value={data ? String(listings.length) : "…"} sub={data ? `read ${new Date(data.resolvedAt).toLocaleTimeString()}` : "reading Sepolia"} />
-        <Kpi icon={BadgeCheck} label="Verified" value={data ? String(verified) : "…"} sub="proof matches records" tone="green" />
-        <Kpi icon={Tag} label="Self-service" value={data ? String(selfService) : "…"} sub="published from /app/sell" tone="blue" />
-        <Kpi icon={brandIcon("hedera")} label="Payout Accounts" value={data ? String(payees) : "…"} sub="on Hedera testnet" />
-      </div>
-      {err && <div className="mt-3"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
-
-      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section aria-label="Offers" className="glass-tile p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="market-search grow">
-              <Search size={16} className="shrink-0 text-ink-3" aria-hidden />
-              <span className="sr-only">Search offers</span>
-              <input type="search" placeholder="Find a method, seller or model" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
-            </label>
-            <div className="segmented" role="group" aria-label="Filter by service">
-              {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]])].map(([id, name]) => (
-                <button key={id} type="button" aria-pressed={service === id} onClick={() => setService(id)}>{name}</button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-3 overflow-x-auto" aria-busy={loading}>
-            <table className="data-table">
-              <thead><tr><th>Name</th><th>Service</th><th>Status</th><th>Model</th><th className="text-right">Price</th></tr></thead>
-              <tbody>
-                {rows.map((l) => (
-                  <tr key={l.name} aria-selected={selected?.name === l.name} onClick={() => setPicked(l.name)}>
-                    <td>
-                      <button type="button" className="flex items-center gap-3 text-left" onClick={() => setPicked(l.name)} aria-label={`Show ${l.name}`}>
-                        <Avatar l={l} />
-                        <span className="min-w-0"><span className="block font-semibold text-ink">{catalogTitle(l)}</span><span className="block text-[12.5px] text-ink-3">{l.name}</span></span>
-                      </button>
-                    </td>
-                    <td>{SERVICE[l.service] ?? l.service}</td>
-                    <td><Status l={l} /></td>
-                    <td className="max-w-[200px]"><span className="flex items-center gap-2 truncate"><BrandMark id="gemini" size={16} />{l.model.split(",")[0]}</span></td>
-                    <td className="text-right font-semibold text-ink tnum"><span className="inline-flex items-center gap-1.5"><BrandMark id="hbar" size={15} />{l.price || "…"}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {!rows.length && <p className="px-3 py-8 text-center text-[13.5px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? "No offer matches this search." : "Offers are unavailable."}</p>}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
-            <Button kind="ghost" icon={RefreshCw} onClick={retry} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button>
-            <ButtonLink href="/app/sell" icon={Tag}>Sell an answer</ButtonLink>
-          </div>
-        </section>
-        {selected ? <Detail l={selected} /> : <aside className="glass-tile text-[13.5px] text-ink-3">Pick an offer to see its records.</aside>}
-      </div>
-
-      <details className="glass-tile role-disclosure mt-3">
-        <summary><span>Who Does What in This Market</span><ChevronDown size={16} aria-hidden /></summary>
-        <div className="mt-3 grid gap-2 lg:grid-cols-2">
-          {ACTORS.map((a) => <Note key={a.who} icon={a.icon} title={a.who}>{a.text}</Note>)}
-          <Note icon={brandIcon("ens")} title="Verifier Permissions">ENSv2 separates seller and verifier permissions for listing records.</Note>
-          <Note icon={FileLock2} title="Sealed Methods">Sellers publish a hash. The harness proves it ran the sealed method.</Note>
-          <Note icon={brandIcon("phala")} title="Intel TDX Proof">The seller gate, sealed methods, and settlement run in a Phala TDX machine. The buyer verifies the hardware quote.</Note>
+    <div className="market-page">
+      <header className="glass-tile market-head">
+        <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-white/10"><Store size={21} aria-hidden /></span>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[24px] font-semibold leading-tight tracking-tight">Market</h1>
+          <p className="truncate text-[13.5px] text-ink-2">Expert answers listed on ENS. The verifier checks each one before an agent may pay for it.</p>
         </div>
-      </details>
-    </>
+        <span className="market-stat"><BrandMark id="ens" size={16} />{data ? `${listings.length} listings, ${verified} verified` : "Reading Sepolia"}</span>
+        <button type="button" className="header-icon" aria-label="Who does what in this market" title="Who does what" onClick={() => setAbout(true)}><Info size={18} aria-hidden /></button>
+        <button type="button" className="header-icon" aria-label="Read ENS again" title="Read ENS again" onClick={retry} disabled={loading}><RefreshCw size={17} className={loading ? "animate-spin" : ""} aria-hidden /></button>
+      </header>
+
+      <section aria-label="Offers" className="glass-tile market-board">
+        <div className="market-toolbar">
+          <div className="segmented" role="group" aria-label="Filter by category">
+            {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]])].map(([id, name]) => (
+              <button key={id} type="button" aria-pressed={service === id} onClick={() => setService(id)}>{name}</button>
+            ))}
+          </div>
+          <label className="market-search">
+            <Search size={17} className="shrink-0 text-ink-3" aria-hidden />
+            <span className="sr-only">Search offers</span>
+            <input type="search" placeholder="Search methods, models or ENS names" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+          </label>
+          <label className="market-sort">
+            <ArrowUpDown size={15} className="text-ink-3" aria-hidden />
+            <span className="text-ink-3">Sort</span>
+            <select value={sort} onChange={(e) => setSort(e.currentTarget.value as typeof sort)} aria-label="Sort offers">
+              <option value="price">Lowest price</option>
+              <option value="eta">Fastest answer</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+        </div>
+        {err && <div className="px-1 pb-2"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
+        <div className="market-grid" aria-busy={loading}>
+          {rows.map((l) => <OfferCard key={l.name} l={l} onView={() => setOpen(l.name)} />)}
+          {!rows.length && <p className="col-span-full px-3 py-10 text-center text-[14px] text-ink-3" role="status">{loading ? "Resolving offers on Sepolia…" : data ? "No offer matches this search." : "Offers are unavailable."}</p>}
+        </div>
+      </section>
+
+      {viewing && (
+        <DetailSheet title={catalogTitle(viewing)} subtitle={`${viewing.name}, ${SERVICE[viewing.service] ?? viewing.service}`} onClose={() => setOpen(undefined)} art={<Avatar l={viewing} size={56} />}>
+          <Detail l={viewing} />
+        </DetailSheet>
+      )}
+      {about && (
+        <DetailSheet title="Who Does What in This Market" subtitle="Four parties, each with its own key and its own limits." onClose={() => setAbout(false)}>
+          <div className="grid gap-2">
+            {ACTORS.map((a) => <Note key={a.who} icon={a.icon} title={a.who}>{a.text}</Note>)}
+            <Note icon={FileLock2} title="Sealed Methods">Sellers publish a hash. The harness proves it ran the sealed method.</Note>
+            <Note icon={brandIcon("phala")} title="Intel TDX Proof">The seller gate, sealed methods, and settlement run in a Phala TDX machine. The buyer verifies the hardware quote.</Note>
+          </div>
+        </DetailSheet>
+      )}
+    </div>
   );
 }
