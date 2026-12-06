@@ -12,27 +12,40 @@ import { BrandMark, brandIcon } from "@/components/brand";
 import { FlowGuide } from "@/components/flow-guide";
 import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
 
-const CATEGORIES: Record<string, { label: string; question: string }> = {
-  stress_test: { label: "Stress test", question: "How much USDC is at risk if ETH drops?" },
-  exit_plan: { label: "Exit plan", question: "Which trades can reduce a position within the buyer’s limits?" },
-  lp_range: { label: "LP range", question: "Which price range could better protect a liquidity position?" },
-  debt_repay: { label: "Debt repayment", question: "How can the buyer get enough USDC to repay a loan?" },
+const CATEGORIES: Record<string, { label: string; question: string; brand: "uniswap" | "saucerswap" | "morpho" | "hedera" }> = {
+  stress_test: { brand: "hedera", label: "Stress test", question: "How much USDC is at risk if ETH drops?" },
+  exit_plan: { brand: "saucerswap", label: "Exit plan", question: "Which trades can reduce a position within the buyer’s limits?" },
+  lp_range: { brand: "uniswap", label: "LP range", question: "Which price range could better protect a liquidity position?" },
+  debt_repay: { brand: "morpho", label: "Debt repayment", question: "How can the buyer get enough USDC to repay a loan?" },
 };
 const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.6-flash"];
 const STEP_TITLES = ["Name", "Description", "Category", "ENS Name", "Method", "Price and Payout", "Review and Publish"];
 const PUBLISH_STAGES = ["Seal the method", "Sign in your wallet", "Write the ENS listing", "Verify the listing"];
 type PublishStage = { state: "wait" | "run" | "done" | "fail"; detail?: ReactNode };
 
-const input = "min-h-10 w-full rounded-xl border border-line bg-card px-3 text-sm";
+const input = "flow-input";
+const STEP_TEXT = [
+  "Start with the name buyers will see in Market. You can change the address later.",
+  "Say in one or two sentences what your answer helps a buyer decide.",
+  "The category decides which question from a buyer's agent your method answers, and where it is listed in Market.",
+  "Your listing gets its own name under teraan.eth. Buyers' agents look it up there.",
+  "Write the method as one JavaScript function and test it on a sample input before you publish.",
+  "Set what one answer costs and where the payment goes.",
+  "Check every detail, then sign the listing with your wallet.",
+];
 
 function Field({ id, label, children, help }: { id: string; label: string; children: ReactNode; help?: ReactNode }) {
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">{label}</label>
+    <div className="grid gap-2">
+      <label htmlFor={id} className="text-[14px] font-semibold">{label}</label>
       {children}
       {help && <div className="text-[13px] text-ink-2">{help}</div>}
     </div>
   );
+}
+
+function Summary({ rows }: { rows: { icon?: ReturnType<typeof brandIcon>; label: string; value: ReactNode }[] }) {
+  return <div className="panel">{rows.map((x) => <Row key={x.label} icon={x.icon} label={x.label} value={<span className="wrap-anywhere">{x.value}</span>} />)}</div>;
 }
 
 function suggestLabel(name: string) {
@@ -199,115 +212,116 @@ export default function Sell() {
     }
   }
 
+  const values: ReactNode[] = [
+    name.trim(), description.trim(), CATEGORIES[service].label, ensName, test?.ok ? "Sample test passed" : undefined,
+    price && payTo ? `${price} HBAR to ${payTo}` : undefined, written ? (active ? "Active on ENS" : "Written, verifying") : undefined,
+  ];
   return (
     <div className="flex flex-col gap-3">
-      <Card><PageHead icon={Tag} title="Sell a Method" text="Package your expertise as an answer agents can discover and pay for." /></Card>
-      <FlowGuide title="How to Sell Methods" steps={[
-        { label: "Describe the Method", done: visited > 4 && !errors.slice(0, 4).some(Boolean) },
-        { label: "Write and Test the Method", done: !!test?.ok },
-        { label: "Set the Price and Payout", done: visited === 7 && !errors[5] },
-        { label: "Publish to ENS", done: written },
-      ]} />
-      <FlowSteps label="Listing steps" current={step} onSelect={go}
-        steps={STEP_TITLES.map((title, i) => ({
-          title,
-          done: i === 6 ? active : visited > i + 1 && !errors[i],
-          locked: i + 1 === step ? undefined : busy || written ? "Publishing has started."
-            : i + 1 > visited || (firstIncomplete >= 0 && i > firstIncomplete) ? "Complete the earlier steps first." : undefined,
-        }))} />
-      <FlowStepHeading step={step} title={STEP_TITLES[step - 1]} />
-      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Card>
-          <form noValidate className="panel m-1 flex flex-col gap-4 p-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
-            {step === 1 && <Field id="method-name" label="Method name" help="Use a name buyers could recognize in Market.">
-              <input id="method-name" className={input} maxLength={TITLE_LIMIT} value={name} placeholder="ETH crash stress test" onChange={(e) => setName(e.target.value)} />
-            </Field>}
-            {step === 2 && <Field id="description" label="Description for buyers" help="In one or two sentences, explain what your answer helps the buyer decide.">
-              <textarea id="description" rows={3} className={input + " py-2"} maxLength={DESCRIPTION_LIMIT} value={description} onChange={(e) => setDescription(e.target.value)} />
-            </Field>}
-            {step === 3 && <Field id="category" label="Category" help="The category determines which questions your method can answer and which Market filter shows it. Choosing a category loads its starter code.">
-              <select id="category" value={service} onChange={(e) => pickService(e.target.value)} className={input}>
-                {Object.entries(CATEGORIES).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-              <div className="flex items-center gap-2 rounded-xl bg-white/10 p-3 text-sm"><Store size={16} aria-hidden />{CATEGORIES[service].question}</div>
-            </Field>}
-            {step === 4 && <Field id="ens-label" label="ENS label" help="Your listing uses a name under teraan.eth. The suggestion comes from your method name.">
-              <input id="ens-label" className={input} maxLength={31} value={label} onChange={(e) => setLabel(e.target.value.toLowerCase())} />
-              <div className="flex items-center gap-2 rounded-xl bg-white/10 p-3 text-sm wrap-anywhere"><BrandMark id="ens" size={18} />{ensName || "Enter a label to preview the ENS name."}</div>
-            </Field>}
-            {step === 5 && <>
-              <Field id="method-source" label="Method source" help="Write one JavaScript function, run(input), that returns result and explainPrompt.">
-                <textarea id="method-source" className={input + " min-h-64 resize-y py-2.5 font-mono text-[13px]"} spellCheck={false}
-                  value={source} onChange={(e) => { setSource(e.target.value); setTest(undefined); }} />
-              </Field>
-              <div><Button kind="ghost" icon={FlaskConical} onClick={runTest}>Test on sample input</Button></div>
-              {test && <div className="rounded-xl border border-line p-3" role="status">
-                <h3 className={`text-sm font-semibold ${test.ok ? "text-green-ink" : "text-red"}`}>{test.ok ? "Sample Test Passed" : "Sample Test Failed"}</h3>
-                <pre className="mt-1 max-h-40 overflow-auto text-xs text-ink-2">{test.text}</pre>
+      <PageHead icon={Tag} title="Sell a Method on Teraan" text="Package your expertise as an answer that agents can find on ENS and pay for over x402." />
+      <div className="flow-layout">
+        <FlowSteps label="Listing steps" current={step} onSelect={go}
+          steps={STEP_TITLES.map((title, i) => ({
+            title,
+            value: values[i],
+            done: i === 6 ? active : visited > i + 1 && !errors[i],
+            locked: i + 1 === step ? undefined : busy || written ? "Publishing has started"
+              : i + 1 > visited || (firstIncomplete >= 0 && i > firstIncomplete) ? "Finish the steps above first" : undefined,
+          }))}
+          footer={<p className="text-[12.5px] leading-snug text-ink-2">Buyers pay in HBAR on Hedera testnet. The verifier checks your listing before it shows in Market.</p>} />
+        <div className="flow-main">
+          <section className="glass-tile flow-step-card" key={step}>
+            <FlowStepHeading step={step} total={7} title={STEP_TITLES[step - 1]} text={STEP_TEXT[step - 1]} />
+            <div className="mt-5">
+            <form noValidate className="flex flex-col gap-5" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+              {step === 1 && <Field id="method-name" label="Method name">
+                <input id="method-name" className={input} maxLength={TITLE_LIMIT} value={name} placeholder="ETH crash stress test" onChange={(e) => setName(e.target.value)} />
+              </Field>}
+              {step === 2 && <Field id="description" label="Description for buyers" help={`${description.length} of ${DESCRIPTION_LIMIT} characters`}>
+                <textarea id="description" rows={3} className={input + " py-2"} maxLength={DESCRIPTION_LIMIT} value={description} onChange={(e) => setDescription(e.target.value)} />
+              </Field>}
+              {step === 3 && <div role="radiogroup" aria-label="Category" className="grid gap-2 md:grid-cols-2">
+                {Object.entries(CATEGORIES).map(([id, c]) => (
+                  <button key={id} type="button" role="radio" aria-checked={service === id} onClick={() => pickService(id)} className="choice-card">
+                    <BrandMark id={c.brand} size={26} />
+                    <span className="min-w-0"><span className="block text-[15px] font-semibold">{c.label}</span><span className="mt-1 block text-[13px] text-ink-2">Answers {c.question.charAt(0).toLowerCase() + c.question.slice(1)}</span></span>
+                  </button>
+                ))}
+                <p className="panel px-3 py-2.5 text-[13px] text-ink-2 md:col-span-2">Picking a category loads starter code for the method. You edit it in step 5.</p>
               </div>}
-              <details className="role-disclosure">
-                <summary><span>Advanced Settings</span><ChevronDown size={16} aria-hidden /></summary>
-                <div className="glass-pop mt-2 rounded-xl p-3 text-[13px] text-ink-2">
-                  <p>The method runs in an isolated environment without network access, a clock, or randomness. The code is sealed in your browser. ENS stores the method hash.</p>
-                  <Row icon={FileLock2} label="Method hash" value={short(methodHash, 6)} />
-                </div>
-              </details>
-            </>}
-            {step === 6 && <div className="grid gap-4 md:grid-cols-2">
-              <Field id="price" label="Price per answer" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="hbar" size={15} />Up to 2 HBAR</span>}>
-                <input id="price" className={input} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.trim())} />
-              </Field>
-              <Field id="payout" label="Payout account" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="hedera" size={15} />Enter a Hedera testnet account.</span>}>
-                <input id="payout" className={input} value={payoutOverride ?? hederaOf} placeholder="0.0.12345" onChange={(e) => setPayTo(e.target.value)} />
-              </Field>
-              <Field id="model" label="Model for the explanation" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="gemini" size={15} />Gemini explains your structured result.</span>}>
-                <select id="model" className={input} value={model} onChange={(e) => setModel(e.target.value)}>
-                  {MODELS.map((option) => <option key={option}>{option}</option>)}
-                </select>
-              </Field>
-              <Field id="eta" label="Answer time in seconds" help="Give buyers an estimate between 5 and 120 seconds.">
-                <input id="eta" className={input} type="number" min={5} max={120} value={eta} onChange={(e) => setEta(e.target.value)} />
-              </Field>
-            </div>}
-            {step === 7 && <>
-              <Field id="version" label="Version" help="Increase the version when you change what buyers receive.">
-                <input id="version" className={input} value={version} disabled={busy || written} onChange={(e) => setVersion(e.target.value)} />
-              </Field>
-              <Note icon={brandIcon("ens")} title="Sign Your ENS Listing">
-                Your wallet signs the listing. Teraan writes the signed details to ENS, and the verifier checks the listing before it can become active.
-                <Explain term="x402">Agents use x402 to pay for individual answers after proof checks pass.</Explain>
-              </Note>
-              {!seller && !written && <div className="flex flex-wrap items-center gap-2">
-                <Button kind="ghost" icon={Wallet} onClick={w.connect}>Connect wallet</Button>
-                {w.err && <span className="text-xs text-red" role="alert">{w.err}</span>}
+              {step === 4 && <Field id="ens-label" label="ENS label" help="Your listing uses a name under teraan.eth. The suggestion comes from your method name.">
+                <input id="ens-label" className={input} maxLength={31} value={label} onChange={(e) => setLabel(e.target.value.toLowerCase())} />
+                <div className="flex items-center gap-2 rounded-xl bg-white/10 p-3 text-sm wrap-anywhere"><BrandMark id="ens" size={18} />{ensName || "Enter a label to preview the ENS name."}</div>
+              </Field>}
+              {step === 5 && <>
+                <Field id="method-source" label="Method source" help="Write one JavaScript function, run(input), that returns result and explainPrompt.">
+                  <textarea id="method-source" className={input + " min-h-64 resize-y py-2.5 font-mono text-[13px]"} spellCheck={false}
+                    value={source} onChange={(e) => { setSource(e.target.value); setTest(undefined); }} />
+                </Field>
+                <div><Button kind="ghost" icon={FlaskConical} onClick={runTest}>Test on sample input</Button></div>
+                {test && <div className="rounded-xl border border-line p-3" role="status">
+                  <h3 className={`text-sm font-semibold ${test.ok ? "text-green-ink" : "text-red"}`}>{test.ok ? "Sample Test Passed" : "Sample Test Failed"}</h3>
+                  <pre className="mt-1 max-h-40 overflow-auto text-xs text-ink-2">{test.text}</pre>
+                </div>}
+                <details className="role-disclosure">
+                  <summary><span>Advanced Settings</span><ChevronDown size={16} aria-hidden /></summary>
+                  <div className="glass-pop mt-2 rounded-xl p-3 text-[13px] text-ink-2">
+                    <p>The method runs in an isolated environment without network access, a clock, or randomness. The code is sealed in your browser. ENS stores the method hash.</p>
+                    <Row icon={FileLock2} label="Method hash" value={short(methodHash, 6)} />
+                  </div>
+                </details>
+              </>}
+              {step === 6 && <div className="grid gap-4 md:grid-cols-2">
+                <Field id="price" label="Price per answer" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="hbar" size={15} />Up to 2 HBAR</span>}>
+                  <input id="price" className={input} inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.trim())} />
+                </Field>
+                <Field id="payout" label="Payout account" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="hedera" size={15} />Enter a Hedera testnet account.</span>}>
+                  <input id="payout" className={input} value={payoutOverride ?? hederaOf} placeholder="0.0.12345" onChange={(e) => setPayTo(e.target.value)} />
+                </Field>
+                <Field id="model" label="Model for the explanation" help={<span className="inline-flex items-center gap-1.5"><BrandMark id="gemini" size={15} />Gemini explains your structured result.</span>}>
+                  <select id="model" className={input} value={model} onChange={(e) => setModel(e.target.value)}>
+                    {MODELS.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </Field>
+                <Field id="eta" label="Answer time in seconds" help="Give buyers an estimate between 5 and 120 seconds.">
+                  <input id="eta" className={input} type="number" min={5} max={120} value={eta} onChange={(e) => setEta(e.target.value)} />
+                </Field>
               </div>}
-            </>}
-            {showError && stepError && <p className="text-[13px] font-semibold text-red" role="alert">{stepError}</p>}
-            <div className="mt-auto flex flex-wrap gap-2">
-              {step > 1 && <Button kind="ghost" onClick={() => go(step - 1)} disabled={busy || written}>Back</Button>}
-              {active ? <ButtonLink href="/app/sell/listings">View your methods</ButtonLink> :
-                <Button type="submit" icon={step === 7 ? busy ? Loader2 : PenLine : undefined} disabled={busy}>
-                  {step < 7 ? "Next" : busy ? "Publishing" : written ? "Retry verification" : "Publish"}
-                </Button>}
+              {step === 7 && <>
+                <Summary rows={[
+                  { label: "Name", value: name.trim() || "Missing" },
+                  { label: "Description", value: description.trim() || "Missing" },
+                  { label: "Category", value: CATEGORIES[service].label },
+                  { icon: brandIcon("ens"), label: "ENS name", value: ensName || "Missing" },
+                  { label: "Method", value: test?.ok ? `Sample test passed, hash ${short(methodHash, 5)}` : "Not tested yet" },
+                  { icon: brandIcon("hbar"), label: "Price per answer", value: `${price} HBAR` },
+                  { icon: brandIcon("hedera"), label: "Payout account", value: payTo || "Missing" },
+                  { icon: brandIcon("gemini"), label: "Model", value: model },
+                  { label: "Answer time", value: `${eta} seconds` },
+                ]} />
+                <Field id="version" label="Version" help="Increase the version when you change what buyers receive.">
+                  <input id="version" className={input} value={version} disabled={busy || written} onChange={(e) => setVersion(e.target.value)} />
+                </Field>
+                <Note icon={brandIcon("ens")} title="Sign Your ENS Listing">
+                  Your wallet signs the listing. Teraan writes the signed details to ENS, and the verifier checks the listing before it can become active.
+                  <Explain term="x402">Agents use x402 to pay for individual answers after proof checks pass.</Explain>
+                </Note>
+                {!seller && !written && <div className="flex flex-wrap items-center gap-2">
+                  <Button kind="ghost" icon={Wallet} onClick={w.connect}>Connect wallet</Button>
+                  {w.err && <span className="text-xs text-red" role="alert">{w.err}</span>}
+                </div>}
+              </>}
+              {showError && stepError && <p className="text-[13px] font-semibold text-red" role="alert">{stepError}</p>}
+              <div className="flow-actions">
+                {step > 1 && <Button kind="ghost" onClick={() => go(step - 1)} disabled={busy || written}>Back</Button>}
+                {active ? <ButtonLink href="/app/sell/listings">View your methods</ButtonLink> :
+                  <Button type="submit" icon={step === 7 ? busy ? Loader2 : PenLine : undefined} disabled={busy}>
+                    {step < 7 ? "Next" : busy ? "Publishing" : written ? "Retry verification" : "Publish"}
+                  </Button>}
+              </div>
+            </form>
             </div>
-          </form>
-        </Card>
-        <Card>
-          <CardHead icon={Tag} title="Listing Summary" />
-          <div className="panel m-1">
-            <Row label="Name" value={<span className="wrap-anywhere">{name.trim() || "Pending"}</span>} />
-            <Row label="Description" value={<span className="wrap-anywhere">{description.trim() || "Pending"}</span>} />
-            <Row label="Category" value={CATEGORIES[service].label} />
-            <Row icon={brandIcon("ens")} label="ENS name" value={<span className="wrap-anywhere">{ensName || "Pending"}</span>} />
-            <Row label="Method" value={test?.ok ? "Sample test passed" : "Awaiting a sample test"} />
-            <Row icon={brandIcon("hbar")} label="Price" value={price ? `${price} HBAR` : "Pending"} />
-            <Row icon={brandIcon("hedera")} label="Payout" value={payTo || "Pending"} />
-            <Row icon={brandIcon("gemini")} label="Model" value={model} />
-            <Row label="Answer time" value={eta ? `${eta} seconds` : "Pending"} />
-            <Row label="Version" value={version || "Pending"} />
-          </div>
-        </Card>
-      </div>
+          </section>
       {!!stages.length && <Card>
         <CardHead icon={brandIcon("ens")} title="Publish Status" />
         <div className="panel m-1" aria-live="polite">
@@ -321,6 +335,8 @@ export default function Sell() {
           ))}
         </div>
       </Card>}
+        </div>
+      </div>
     </div>
   );
 }

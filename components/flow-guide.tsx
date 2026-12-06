@@ -1,22 +1,25 @@
-import { Check, ChevronDown } from "lucide-react";
+// One-line journey for a role: each step with a check once real state says it is done, and the
+// next open step as the single call to action.
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 
-export function FlowGuide({ title, steps }: { title: string; steps: { label: string; done: boolean }[] }) {
-  const complete = steps.filter((step) => step.done).length;
+export function FlowGuide({ title, steps }: { title: string; steps: { label: string; done: boolean; href?: string }[] }) {
+  const next = steps.find((s) => !s.done);
   return (
-    <details className="glass-tile flow-guide role-disclosure">
-      <summary>
-        <span>{title}</span>
-        <span className="ml-auto flex items-center gap-2 text-xs text-ink-2">{complete} of {steps.length} complete <ChevronDown size={16} aria-hidden /></span>
-      </summary>
-      <ol className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+    <nav aria-label={title} className="glass-tile flow-guide">
+      <span className="text-[13px] font-semibold text-ink-2">{title}</span>
+      <ol>
         {steps.map(({ label, done }, i) => (
-          <li key={label} className="glass-pop flex items-center gap-2 rounded-xl p-2 text-[13px]">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 font-semibold">{i + 1}</span>
+          <li key={label} data-done={done || undefined} aria-current={next?.label === label ? "step" : undefined}>
+            <span className="flow-dot" aria-hidden>{done ? <Check size={12} strokeWidth={3} /> : i + 1}</span>
             <span>{label}</span>
-            {done && <Check className="ml-auto shrink-0 text-green-ink" size={16} aria-label="Complete" />}
+            {done && <span className="sr-only">, done</span>}
           </li>
         ))}
       </ol>
-    </details>
+      {next?.href
+        ? <Link href={next.href} className="flow-guide-cta">{next.label}<ArrowRight size={14} aria-hidden /></Link>
+        : !next && <span className="flow-guide-cta" data-done>All steps done</span>}
+    </nav>
   );
 }

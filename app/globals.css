@@ -700,5 +700,49 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
   box-shadow: inset 0 1px #ffffff26, 0 22px 50px -18px #000d;
 }
 
-.glass-tile.flow-guide { margin-bottom: 10px; padding: 9px 12px; }
-.flow-guide summary { min-height: 26px; }
+
+/* Guided pages: a step rail on the left, the open step on the right. */
+.flow-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 12px; align-items: start; }
+.flow-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.flow-rail { position: sticky; top: 0; padding: 8px; }
+.flow-rail ol { display: flex; flex-direction: column; gap: 2px; }
+.flow-rail li { position: relative; }
+.flow-rail li + li::before { content: ""; position: absolute; left: 23px; top: -6px; height: 10px; width: 2px; border-radius: 2px; background: #ffffff1f; }
+.flow-rail li[data-state="done"] + li::before { background: var(--green); }
+.flow-rail button { display: flex; width: 100%; align-items: flex-start; gap: 10px; padding: 10px; border-radius: 14px; text-align: left; transition: background-color 160ms ease; }
+.flow-rail button:not(:disabled):hover { background: #ffffff12; }
+.flow-rail button:disabled { cursor: not-allowed; }
+.flow-rail li[data-state="active"] button { background: #ffffff1c; box-shadow: inset 0 0 0 1px #ffffff26; }
+.flow-rail li[data-state="locked"] button { opacity: .62; }
+.flow-dot { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 999px; background: #ffffff14; font-size: 13px; font-weight: 700; }
+.flow-rail li[data-state="active"] .flow-dot { background: var(--blue); color: #fff; box-shadow: 0 6px 14px -6px var(--blue); }
+.flow-rail li[data-state="done"] .flow-dot { background: var(--green); color: #fff; }
+.flow-rail-footer { margin-top: 6px; padding: 10px; border-top: 1px solid var(--line-soft); }
+.flow-step-card { padding: 18px; animation: content-arrive 320ms cubic-bezier(.16, 1, .3, 1) both; }
+.flow-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
+.flow-input { min-height: 44px; width: 100%; border-radius: 12px; border: 1px solid var(--line); background: #0000002e; padding: 0 14px; font-size: 15px; font-weight: 500; color: var(--ink); transition: border-color 160ms ease, box-shadow 160ms ease; }
+.flow-input:focus { outline: none; border-color: #8fa7ff; box-shadow: 0 0 0 3px #3e6bf740; }
+textarea.flow-input { padding: 12px 14px; line-height: 1.5; }
+.choice-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 16px; border: 1px solid #ffffff17; background: #ffffff0a; text-align: left; transition: background-color 160ms ease, border-color 160ms ease; }
+.choice-card:hover { background: #ffffff14; }
+.choice-card[aria-pressed="true"], .choice-card[aria-checked="true"] { border-color: #8fa7ff; background: #3e6bf72e; box-shadow: inset 0 0 0 1px #8fa7ff; }
+
+.glass-tile.flow-guide { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 8px 8px 8px 16px; }
+.flow-guide ol { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.flow-guide li { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.flow-guide li[data-done] { color: var(--ink-2); }
+.flow-guide li[aria-current] { color: var(--ink); }
+.flow-guide .flow-dot { width: 22px; height: 22px; font-size: 11.5px; }
+.flow-guide li[data-done] .flow-dot { background: var(--green); color: #fff; }
+.flow-guide li[aria-current] .flow-dot { background: var(--blue); color: #fff; }
+.flow-guide-cta { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.flow-guide-cta:hover { background: var(--blue-hover); }
+.flow-guide-cta[data-done] { background: #36b96433; color: var(--green-ink); }
+@media (max-width: 900px) {
+  .flow-layout { grid-template-columns: 1fr; }
+  .flow-rail { position: static; }
+  .flow-rail ol { flex-direction: row; overflow-x: auto; }
+  .flow-rail li { min-width: 180px; }
+  .flow-rail li + li::before { display: none; }
+  .glass-tile.flow-guide { flex-wrap: wrap; }
+}

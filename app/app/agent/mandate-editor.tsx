@@ -154,27 +154,27 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
   }
 
   if (step === 2) return (
-    <Card className="gap-2">
-      <form className="panel m-1 p-3" onSubmit={(event) => { event.preventDefault(); if (!busy && text.trim()) void draftMandate(); }}>
-        <label htmlFor="goal" className="text-sm font-semibold">What should the agent do?</label>
+    <div className="mt-5 flex flex-col gap-4">
+      <form onSubmit={(event) => { event.preventDefault(); if (!busy && text.trim()) void draftMandate(); }}>
+        <label htmlFor="goal" className="text-[14px] font-semibold">What should the agent do?</label>
         <textarea id="goal" rows={4} maxLength={600} value={text} placeholder={EXAMPLES[goal][0]} disabled={busy}
           onChange={(event) => { setText(event.currentTarget.value); onTextChange(); }}
-          className="mt-2 w-full rounded-xl border border-line bg-card p-3 text-sm" />
+          className="flow-input mt-2" />
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button type="submit" disabled={busy || !text.trim()} icon={brandIcon("gemini")}>{busy ? "Drafting with Gemini" : "Draft the mandate"}</Button>
           <span className="text-[13px] text-ink-2">Gemini fills in the limits for you to review.</span>
         </div>
         {err && <div className="mt-3" role="alert"><Note icon={Gauge} title="Draft Failed" tone="amber">{err}</Note></div>}
       </form>
-      <div className="panel m-1 p-3">
-        <h3 className="mb-2 text-sm font-semibold">Example Instructions</h3>
+      <div>
+        <h3 className="mb-2 text-[14px] font-semibold">Or Start from an Example</h3>
         <div className="grid gap-2 md:grid-cols-3">
           {EXAMPLES[goal].map((example) => <button type="button" key={example} disabled={busy}
             onClick={() => { setText(example); onTextChange(); document.getElementById("goal")?.focus(); }}
-            className="rounded-xl border border-line bg-card p-3 text-left text-[13px] leading-relaxed hover:bg-white/10">{example}</button>)}
+            className="choice-card text-[13.5px] leading-relaxed">{example}</button>)}
         </div>
       </div>
-    </Card>
+    </div>
   );
 
   if (step !== 3) return null;
@@ -182,8 +182,8 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
   const trigger = cur.goal.trigger?.ethMovePct ?? 0;
   const subject = goal === "lp" ? "Find a safer price range for the Uniswap position." : "Plan to repay the USDC loan on Morpho.";
   return (
-    <Card className="gap-2">
-      <div className="panel m-1 space-y-2 p-3 text-sm leading-relaxed text-ink-2">
+    <div className="mt-5 flex flex-col gap-3">
+      <div className="panel space-y-2 p-4 text-[14.5px] leading-relaxed text-ink-2">
         {goal === "exposure" ? <>
           <p>Keep USDC at or below <b>{cur.goal.maxUnits} units</b> across {places.map((place) => ({ hedera: "the Hedera balance", uni_wallet: "the Unichain wallet", uni_lp: "the Uniswap position" })[place]).join(", ") || "the places you select"} for <b>{cur.goal.horizonHours} hours</b>. Test ETH price moves of {cur.goal.stressShocksPct.join(", ")}%{path ? " and historical price paths" : ""}.</p>
           <p>Sell up to <b>{cur.limits.maxSellUnits} USDC</b> with up to <b>{cur.limits.maxSlippageBps / 100}% slippage</b>. {cur.goal.onBreach === "notify" ? "Tell me if the cap is at risk." : "Prepare a plan if the cap is at risk."} Trades require separate approval.</p>
@@ -197,7 +197,8 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
           <p>This goal uses the budget per answer. The other limits below apply to the stablecoin exposure goal.</p>
         </>}
       </div>
-      <div className="m-1 grid gap-2 md:grid-cols-2">
+      <h3 className="mt-1 text-[14px] font-semibold">The Main Numbers</h3>
+      <div className="grid gap-2 md:grid-cols-2">
         <div className="panel">
           <NumField icon={Target} label="Exposure cap" help="Maximum USDC holdings" unit="USDC" value={cur.goal.maxUnits} error={bad.maxUnits} onChange={(v) => edit((x) => { x.goal.maxUnits = v; })} />
           <NumField icon={Clock} label="Horizon" help="How far ahead to test" unit="hours" value={cur.goal.horizonHours} error={bad.horizonHours} onChange={(v) => edit((x) => { x.goal.horizonHours = v; })} explain="This is the time period over which the agent tests changes in your holdings." />
@@ -209,18 +210,20 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
           <NumField icon={Coins} label="Budget per session" help="Total for the stablecoin goal" unit="HBAR" step={0.1} value={cur.serviceBudget.perSessionHbar} error={bad.perSessionHbar} onChange={(v) => edit((x) => { x.serviceBudget.perSessionHbar = v; })} />
         </div>
       </div>
-      {w.connected && <div className="panel m-1"><Row icon={brandIcon("hedera")} label="Fee account" value={fee.status?.accountId ?? "Set up in Advanced Settings"} /></div>}
-      <details className="panel role-disclosure m-1 p-3">
+      {w.connected && <div className="panel"><Row icon={brandIcon("hedera")} label="Fee account" value={fee.status?.accountId ?? "Set up in Advanced Settings"} /></div>}
+      <details className="panel role-disclosure p-3">
         <summary><span className="flex items-center gap-2"><Settings2 size={17} aria-hidden />Advanced Settings</span><ChevronDown size={16} aria-hidden /></summary>
-        <div className="glass-pop mt-2 rounded-xl p-2">
+        <div className="mt-3">
           <div className="panel p-3">
             <label htmlFor="on-breach" className="mr-3 text-sm">If the cap is at risk</label>
             <select id="on-breach" className="rounded-lg border border-line bg-card p-2 text-sm" value={cur.goal.onBreach ?? "plan"} onChange={(e) => edit((x) => { x.goal.onBreach = e.target.value === "notify" ? "notify" : "plan"; })}>
               <option value="plan">Prepare a plan</option><option value="notify">Only notify me</option>
             </select>
           </div>
-          <Card className="mt-4">
-            <div className="m-1 grid gap-2 lg:grid-cols-3">
+          <section className="mt-3">
+            <h4 className="px-1 text-[14px] font-semibold">Accounts, Networks, and Assets</h4>
+            <p className="px-1 text-[13px] text-ink-2">What counts toward the cap, where the agent may trade, and on which account.</p>
+            <div className="mt-2 grid gap-2 lg:grid-cols-3">
               <div className="panel">
                 {PLACES.map((pl) => {
                   const on = places.includes(pl.id);
@@ -268,11 +271,11 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
                 </div>
               </div>
             </div>
-            <CardHead icon={ShieldCheck} title="Accounts, Networks, and Assets" text="What counts toward the cap, where the agent may trade, and on which account. Every plan is checked against these before anything is signed." />
-          </Card>
+          </section>
 
-          <div className="mt-2 grid gap-4 lg:grid-cols-2">
-            <div className="panel m-1">
+          <h4 className="mt-4 px-1 text-[14px] font-semibold">Timing and Checks</h4>
+          <div className="mt-2 grid gap-2 lg:grid-cols-2">
+            <div className="panel">
               <NumField icon={TrendingUp} label="Wake-up trigger" help="ETH move from the price at confirmation. 0 checks on every run" unit="%" step={0.5} error={bad.ethMovePct} value={cur.goal.trigger?.ethMovePct ?? 0} onChange={(v) => edit((x) => { x.goal.trigger = { ethMovePct: v }; })} explain="A trigger decides when the agent looks again. It is not the cap. With 5%, the agent waits until ETH is 5% above or below the price recorded when you confirmed. Prices can move past it before any trade." />
               <NumField icon={Route} label="Size tolerance" help="Differences this small do not justify paying" unit="units" error={bad.sizeToleranceUnits} value={cur.limits.sizeToleranceUnits} onChange={(v) => edit((x) => { x.limits.sizeToleranceUnits = v; })} explain="If two possible answers only change a trade by this many units or less, the agent does not pay to find out. After the Uniswap step, the Hedera trade may also differ from the approved size by this much, no more." />
               <NumField icon={Timer} label="Quote age limit" help="Older quotes are refreshed before sizing, and block a trade" unit="sec" step={30} error={bad.quoteMaxAgeSec} value={cur.limits.quoteMaxAgeSec} onChange={(v) => edit((x) => { x.limits.quoteMaxAgeSec = v; })} explain="A quote is a price for a given size at a given moment. Old quotes can be wrong, so the agent re-reads prices when half this time has passed, and refuses to trade on older ones." />
@@ -282,7 +285,7 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
               </div>
               <NumField icon={Clock} label="Decision deadline" help="Answers that cannot arrive and be checked in time are not bought" unit="sec" step={10} error={bad.decisionDeadlineSec} value={cur.limits.decisionDeadlineSec ?? 180} onChange={(v) => edit((x) => { x.limits.decisionDeadlineSec = v; })} />
             </div>
-            <div className="panel m-1">
+            <div className="panel">
               <Row icon={FileCode2} label="Uniswap position manager" value={short(UNICHAIN_SEPOLIA.positionManager, 4)} />
               <Row icon={FileCode2} label="Uniswap swap router" value={short("0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166", 4)} />
               <Row icon={FileCode2} label="SaucerSwap router" value={short(HEDERA_TESTNET.saucerswapV2.swapRouter.evm, 4)} />
@@ -290,15 +293,16 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
               <Row icon={FileCode2} label="Tokens" value="USDC, WETH, HBAR" />
             </div>
           </div>
-          <Card>
-            <div className="panel m-1">
+          <section className="mt-4">
+            <CardHead icon={HandCoins} title="Pay for Answers from Your Wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="x402 and fee accounts">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
+            <div className="panel mt-2">
               <Row icon={Wallet} label="Paid by" value={!feeOwner ? "Teraan's testnet buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
               <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
               {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
             </div>
-            <CardHead icon={HandCoins} title="Pay for Answers from Your Wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="x402 and fee accounts">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
+            
             {fee.err && <p className="px-3 text-[12.5px] font-semibold text-red">{fee.err}</p>}
-            <div className="mt-auto flex flex-wrap gap-2 px-3 pb-3">
+            <div className="mt-2 flex flex-wrap gap-2">
               {!feeOwner ? <span className="text-[12.5px] text-ink-2">Connect a wallet in the wallet menu to pay with your own HBAR.</span>
                 : !fee.auth ? <Button icon={Signature} onClick={fee.authorize} disabled={!!fee.busy}>{fee.busy ?? "Sign to open the fee account"}</Button>
                 : <>
@@ -306,16 +310,15 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
                   <Button kind="ghost" icon={Undo2} onClick={fee.refund} disabled={!!fee.busy || !fee.status?.balanceHbar}>{fee.busy === "Returning unspent HBAR" ? fee.busy : "Return unspent HBAR"}</Button>
                 </>}
             </div>
-          </Card>
-
+          </section>
         </div>
       </details>
-      {Object.keys(bad).length > 0 && <div className="m-1" role="alert"><Note icon={Gauge} title="Limits to Review" tone="amber">{Object.values(bad).join(" ")}</Note></div>}
-      {err && <div className="m-1" role="alert"><Note icon={Gauge} title="Confirmation Failed" tone="amber">{err}</Note></div>}
-      <div className="panel m-1 flex flex-wrap items-center gap-3 p-3">
+      {Object.keys(bad).length > 0 && <div role="alert"><Note icon={Gauge} title="Limits to Review" tone="amber">{Object.values(bad).join(" ")}</Note></div>}
+      {err && <div role="alert"><Note icon={Gauge} title="Confirmation Failed" tone="amber">{err}</Note></div>}
+      <div className="flow-actions mt-1">
         <Button icon={BadgeCheck} onClick={confirm} disabled={busy || Object.keys(bad).length > 0}>{busy ? "Confirming" : "Confirm mandate"}</Button>
         {saved.approvedAt && <Button icon={LogOut} kind="ghost" onClick={endSession} disabled={busy}>End session</Button>}
       </div>
-    </Card>
+    </div>
   );
 }

@@ -1,38 +1,47 @@
 "use client";
-
+// Vertical step rail for the guided pages (Agent, Sell a Method). Each step shows its number,
+// its title, and either what the user already chose or why the step is not open yet, so the
+// rail doubles as a running summary.
 import { Check, Lock } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
-export function FlowSteps({ label, steps, current, onSelect }: {
+export type FlowStep = { title: string; done?: boolean; locked?: string; value?: ReactNode };
+
+export function FlowSteps({ label, steps, current, onSelect, footer }: {
   label: string;
-  steps: { title: string; done?: boolean; locked?: string }[];
+  steps: FlowStep[];
   current: number;
   onSelect: (step: number) => void;
+  footer?: ReactNode;
 }) {
   return (
-    <nav aria-label={label} className="glass-tile p-2">
-      <ol className="grid auto-cols-[minmax(13rem,70%)] grid-flow-col gap-2 overflow-x-auto p-1 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr">
-        {steps.map(({ title, done, locked }, i) => {
+    <nav aria-label={label} className="glass-tile flow-rail">
+      <ol>
+        {steps.map(({ title, done, locked, value }, i) => {
           const active = i + 1 === current;
+          const state = active ? "active" : locked ? "locked" : done ? "done" : "open";
           return (
-            <li key={title} className="panel min-w-0">
-              <button type="button" aria-current={active ? "step" : undefined} aria-disabled={!!locked || active}
-                onClick={() => { if (!locked && !active) onSelect(i + 1); }}
-                className={`flex min-h-11 w-full items-center gap-2 rounded-xl p-2 text-left text-[13px] font-semibold ${active ? "bg-blue-soft text-blue-ink" : locked ? "text-ink-3" : "hover:bg-white/10"}`}>
-                <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10">{i + 1}</span>
-                <span><span className="sr-only">{`Step ${i + 1}. `}</span>{title}</span>
-                {locked ? <Lock size={14} className="ml-auto shrink-0" aria-hidden /> : done ? <Check size={16} className="ml-auto shrink-0 text-green-ink" aria-label="Complete" /> : null}
+            <li key={title} data-state={state}>
+              <button type="button" aria-current={active ? "step" : undefined} disabled={!!locked && !active}
+                onClick={() => { if (!locked && !active) onSelect(i + 1); }}>
+                <span className="flow-dot" aria-hidden>{locked && !active ? <Lock size={12} /> : done && !active ? <Check size={14} strokeWidth={3} /> : i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="sr-only">{`Step ${i + 1}. `}</span>
+                  <span className="block text-[14px] font-semibold leading-tight">{title}</span>
+                  {(value || locked) && <span className="mt-0.5 block truncate text-[12.5px] font-medium text-ink-3">{locked && !active ? locked : value}</span>}
+                </span>
               </button>
-              {locked && <p className="px-2 pb-2 text-xs text-ink-3">{locked}</p>}
             </li>
           );
         })}
       </ol>
+      {footer && <div className="flow-rail-footer">{footer}</div>}
     </nav>
   );
 }
 
-export function FlowStepHeading({ step, title, text }: { step: number; title: string; text?: string }) {
+// Title of the open step. Focus moves here when the step changes, for keyboard and screen readers.
+export function FlowStepHeading({ step, total, title, text, icon }: { step: number; total: number; title: string; text?: ReactNode; icon?: ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef(step);
   useEffect(() => {
@@ -41,9 +50,13 @@ export function FlowStepHeading({ step, title, text }: { step: number; title: st
   }, [step]);
 
   return (
-    <div className="glass-tile">
-      <h2 ref={heading} tabIndex={-1} className="text-[18px] font-semibold">{title}</h2>
-      {text && <p className="mt-1 text-sm text-ink-2">{text}</p>}
+    <div className="flex items-start gap-3">
+      {icon && <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-white/10">{icon}</span>}
+      <div className="min-w-0 flex-1">
+        <h2 ref={heading} tabIndex={-1} className="text-[20px] font-semibold tracking-tight outline-none">{title}</h2>
+        {text && <p className="mt-0.5 text-[13.5px] text-ink-2">{text}</p>}
+      </div>
+      <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[12px] font-semibold text-ink-2 tnum">{step} of {total}</span>
     </div>
   );
 }

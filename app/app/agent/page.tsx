@@ -596,6 +596,13 @@ const GOALS = [
 ] as const;
 
 const STEP_TITLES = ["Choose a Goal", "Describe Your Goal", "Review and Confirm", "Run the Agent", "Approve the Plan"];
+const STEP_TEXT = [
+  "Pick what you want the agent to take care of. The figures come from your portfolio.",
+  "Write it the way you would tell a person. Gemini turns it into limits you can check.",
+  "Read the mandate in plain words and adjust the main numbers. Nothing runs until you confirm.",
+  "The agent reads both chains, decides whether an expert answer is worth buying, and builds a plan.",
+  "Check the plan and fresh quotes. Funds move only after you approve.",
+];
 
 function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
   const [goal, setGoal] = useState<AgentGoal>(initialGoal ?? "exposure");
@@ -637,35 +644,38 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
     };
   });
 
+  const goalInfo = GOALS.find((g) => g.id === goal)!;
+  const valued = steps.map((x, i) => ({ ...x, value: [chosen ? goalInfo.title : undefined, draftReady || confirmed ? "Drafted from your words" : undefined,
+    confirmed && !dirty ? `Revision ${mandate.revision} confirmed` : undefined, run.ready ? "Plan ready" : run.busy ? "Running" : undefined, run.complete ? "Done" : undefined][i] }));
   return (
     <div className="flex flex-col gap-3">
-      <Card><PageHead icon={Bot} title="Agent" text="Choose what you want to achieve. Set your limits before the agent spends on answers or prepares a trade." /></Card>
-      <FlowSteps label="Agent steps" steps={steps} current={step} onSelect={setStep} />
-      <FlowStepHeading step={step} title={STEP_TITLES[step - 1]} />
-      {step === 1 && (
-        <Card className="gap-3">
-          <div className="grid gap-2 p-1 md:grid-cols-3" role="group" aria-label="Portfolio goals">
-            {GOALS.map(({ id, icon: Icon, title, text }) => (
-              <div className="panel flex flex-col" key={id}>
-                <button type="button" aria-pressed={goal === id} onClick={() => chooseGoal(id)}
-                  className={`flex min-h-24 flex-1 items-start gap-3 rounded-xl p-3 text-left ${goal === id ? "bg-blue-soft" : "hover:bg-white/10"}`}>
-                  <Icon size={20} className="shrink-0" aria-hidden />
-                  <span><span className="block text-sm font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
-                </button>
+      <PageHead icon={Bot} title="Agent" text="Tell the agent what to protect in plain words. It buys an expert answer only when that answer can change its plan, and every trade waits for your approval." />
+      <div className="flow-layout">
+        <FlowSteps label="Agent steps" steps={valued} current={step} onSelect={setStep}
+          footer={<Link href="/app/eval" className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-2 hover:text-ink"><FlaskConical size={14} aria-hidden />How was this tested?</Link>} />
+        <div className="flow-main">
+          <section className="glass-tile flow-step-card" key={step}>
+            <FlowStepHeading step={step} total={5} title={STEP_TITLES[step - 1]} text={STEP_TEXT[step - 1]} />
+            {step === 1 && <>
+              <div className="mt-5 grid gap-2 md:grid-cols-3" role="radiogroup" aria-label="Portfolio goals">
+                {GOALS.map(({ id, icon: Icon, title, text }) => (
+                  <button key={id} type="button" role="radio" aria-checked={goal === id} onClick={() => chooseGoal(id)} className="choice-card flex-col">
+                    <Icon size={24} className="shrink-0" aria-hidden />
+                    <span><span className="block text-[15px] font-semibold">{title}</span><span className="mt-1 block text-[13px] text-ink-2">{text}</span></span>
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
-          <div className="flex items-center justify-between gap-3 px-2 pb-2">
-            <Button onClick={() => { chooseGoal(goal); setChosen(true); setStep(2); }}>Continue</Button>
-            <span className="text-xs text-ink-2">Liquidity position (LP)<Explain term="LP">You supply two assets to a trading pool. The price range decides when your assets are available for trades.</Explain></span>
-          </div>
-        </Card>
-      )}
+              <div className="flow-actions">
+                <Button onClick={() => { chooseGoal(goal); setChosen(true); setStep(2); }}>Continue</Button>
+                <span className="text-[13px] text-ink-2">New to liquidity positions?<Explain term="LP">You supply two assets to a trading pool. The price range decides when your assets are available for trades.</Explain></span>
+              </div>
+            </>}
       <MandateEditor key={goal} goal={goal} step={step} onDraft={() => setDirty(true)}
         onTextChange={() => { setDirty(true); setDraftReady(false); }}
         onReview={() => { setDirty(true); setDraftReady(true); setStep(3); }}
         onConfirm={(revision) => { updateAgentProgress({ goal, confirmation: { goal, revision } }); setDraftReady(false); setDirty(false); setStep(4); }}
         onEnd={() => { setDraftReady(false); setDirty(false); setStep(2); }} />
+          </section>
       <Component step={step < 4 || !canRun ? 0 : step} onStatus={setRun} />
       {step >= 4 && !canRun && (
         <Card><div className="p-1">{run.ready
@@ -676,9 +686,7 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
       {step === 4 && run.ready && !run.busy && canRun && (
         <Card className="items-start"><div className="p-2"><Button onClick={() => setStep(5)}>Review the plan</Button></div></Card>
       )}
-      <div className="panel flex items-center gap-2 px-3 py-2.5 text-xs text-ink-2">
-        <FlaskConical size={15} aria-hidden />
-        <Link href="/app/eval" className="font-semibold underline underline-offset-2">How was this tested?</Link>
+        </div>
       </div>
     </div>
   );

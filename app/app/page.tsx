@@ -5,7 +5,7 @@ import { type CSSProperties, type KeyboardEvent, useEffect, useId, useState } fr
 import Link from "next/link";
 import { ArrowRight, Gauge, Layers, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import type { Snapshot } from "@/lib/agent/types";
-import { useAgentProgress, useMandate, useRuns } from "@/lib/ui/store";
+import { updateAgentProgress, useAgentProgress, useMandate, useRuns } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
 import { FlowGuide } from "@/components/flow-guide";
 import { DetailSheet } from "@/components/detail-sheet";
@@ -96,11 +96,11 @@ export default function Portfolio() {
     <>
       {error && <div className="mb-3"><Note icon={Gauge} title="Could Not Read the Chains" tone="amber">{error}. The page tries again when you come back to it.</Note></div>}
 
-      <FlowGuide title="How to Buy Answers" steps={[
-        { label: "Connect Wallet", done: w.connected },
-        { label: "Choose a Goal", done: !!goal },
-        { label: "Describe and Confirm the Mandate", done: confirmed },
-        { label: "Run the Agent and Approve the Plan", done: complete },
+      <FlowGuide title="Buying Answers" steps={[
+        { label: "Connect Your Wallet", done: w.connected },
+        { label: "Choose a Goal", done: !!goal, href: "/app/agent" },
+        { label: "Confirm the Mandate", done: confirmed, href: "/app/agent" },
+        { label: "Run the Agent and Approve", done: complete, href: "/app/agent" },
       ]} />
       <div className="pf-grid">
         <section className="glass-tile pf-exposure" aria-labelledby="exposure-title">
@@ -148,12 +148,12 @@ export default function Portfolio() {
         </button>
 
         <nav aria-label="Agent goals" className="pf-goals md:grid-cols-3">
-          {[
-            { href: "/app/agent?goal=exposure", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit Exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
-            { href: "/app/agent?goal=lp", icon: brandIcon("uniswap"), label: "Reset the LP Range", text: "Ask an expert for a new range" },
-            { href: "/app/agent?goal=repay", icon: brandIcon("morpho"), label: "Repay the Loan", text: data?.loan && data.loan.debtUsdc > 0 ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Nothing owed on Morpho" },
-          ].map(({ href, icon: Icon, label, text }, i) => (
-            <Link key={href} href={href} className={`panel group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-white/10 ${i === 0 ? "goal-primary" : ""}`}>
+          {([
+            { goal: "exposure", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit Exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
+            { goal: "lp", icon: brandIcon("uniswap"), label: "Reset the LP Range", text: "Ask an expert for a new range" },
+            { goal: "repay", icon: brandIcon("morpho"), label: "Repay the Loan", text: data?.loan && data.loan.debtUsdc > 0 ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Nothing owed on Morpho" },
+          ] as const).map(({ goal, icon: Icon, label, text }, i) => (
+            <Link key={goal} href={`/app/agent?goal=${goal}`} onNavigate={() => updateAgentProgress({ goal })} className={`panel group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-white/10 ${i === 0 ? "goal-primary" : ""}`}>
               <Icon size={18} className="shrink-0" aria-hidden />
               <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold">{label}</span><span className="block truncate text-[12px] text-ink-2">{text}</span></span>
               <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />

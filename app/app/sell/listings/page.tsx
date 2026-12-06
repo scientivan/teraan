@@ -13,8 +13,9 @@ export default function YourMethods() {
   const methods = data?.listings.filter((listing) => address && listing.seller?.toLowerCase() === address) ?? [];
 
   return (
-    <Card>
-      <PageHead icon={List} title="Your Methods" text="Check the listings published by your connected wallet." />
+    <div className="flex flex-col gap-3">
+      <PageHead icon={List} title="Your Methods" text="Every listing your connected wallet signed, read live from ENS on Sepolia." right={<ButtonLink href="/app/sell" icon={Tag}>Sell a new method</ButtonLink>} />
+      <Card>
       {!wallet.connected ? (
         <CardHead icon={Tag} title="Connect Your Wallet" text="Connect the wallet you published with to see your methods."
           right={<ButtonLink href="/app/sell">Sell a method</ButtonLink>} />
@@ -51,6 +52,7 @@ export default function YourMethods() {
           </table>
         </div>
       )}
-    </Card>
+      </Card>
+    </div>
   );
 }
