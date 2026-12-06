@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ nam
   const { name } = await params;
   const body = (await request.json()) as PurchaseBody;
   const header = request.headers.get("PAYMENT-SIGNATURE");
-  if (cvmEnabled()) return forwardToCvm(`/sellers/${name}`, { ...body, sealedMethod: sealedForCvm(name) }, header);
+  if (cvmEnabled()) return forwardToCvm(`/sellers/${name}`, { ...body, sealedMethod: await sealedForCvm(name) }, header);
   const r = await purchaseHandler(name, request.url, header, body);
   return Response.json(r.json, { status: r.status, headers: r.headers });
 }

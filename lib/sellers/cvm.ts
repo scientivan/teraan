@@ -6,8 +6,15 @@ import type { SealedForCvm } from "../harness/run";
 
 export const cvmEnabled = () => process.env.TEE_MODE === "cvm";
 
-export function sealedForCvm(name: string): SealedForCvm | undefined {
-  return (sealedCvm as { methods: Record<string, SealedForCvm> }).methods[name];
+// Built-in methods ship sealed in the repo; self-service ones are fetched from the HCS reference
+// on their ENS listing. Either way the blob is ciphertext only, and the CVM checks its hash.
+export async function sealedForCvm(name: string): Promise<SealedForCvm | undefined> {
+  const builtin = (sealedCvm as { methods: Record<string, SealedForCvm> }).methods[name];
+  if (builtin) return builtin;
+  const { readText } = await import("../ens/read");
+  const { fetchSealed } = await import("../ens/publish");
+  const ref = await readText(`${name}.teraan.eth`, "teraan.sealed_ref").catch(() => null);
+  return ref ? ((await fetchSealed(ref)) as SealedForCvm | null) ?? undefined : undefined;
 }
 
 export async function forwardToCvm(path: string, body: unknown, paymentHeader: string | null): Promise<Response> {

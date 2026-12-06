@@ -6,12 +6,22 @@ import { readListing, type ResolvedListing } from "../ens/read";
 import { ENS_RESOLVER } from "../sellers/registry";
 import type { Mandate, OfferVerdict } from "./types";
 
-export const LISTING_LABELS = ["stress-a", "stress-b", "exit", "lprange", "repay"];
+import { LISTING_LABELS } from "./market-labels";
+import { readText } from "../ens/read";
+export { LISTING_LABELS };
+
+// Built-in labels plus the self-service ones listed on teraan.eth.
+export async function allLabels(): Promise<string[]> {
+  const extra = ((await readText("teraan.eth", "teraan.listings").catch(() => null)) ?? "").split(",").filter((x) => /^[a-z0-9-]+$/.test(x) && !LISTING_LABELS.includes(x));
+  return [...LISTING_LABELS, ...extra];
+}
 export const hbarOf = (price: string) => Number(price.replace(/\s*HBAR$/i, ""));
 
 export async function resolveMarket(): Promise<ResolvedListing[]> {
   const verifier = process.env.ENS_VERIFIER_WALLET as Hex;
-  return Promise.all(LISTING_LABELS.map((l) => readListing(`${l}.teraan.eth`, verifier, ENS_RESOLVER)));
+  const labels = await allLabels();
+  const all = await Promise.all(labels.map((l) => readListing(`${l}.teraan.eth`, verifier, ENS_RESOLVER).catch(() => null)));
+  return all.filter((x): x is ResolvedListing => !!x && !!x.service);
 }
 
 export const VERIFY_RESERVE_SEC = 20; // time to check the proof and re-quote after an answer arrives

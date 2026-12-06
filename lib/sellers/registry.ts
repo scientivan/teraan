@@ -1,13 +1,16 @@
 // Seller endpoints read their own listing from ENS on every request, so the price, payee,
 // method hash, and model they enforce are the ones the buyer can see on-chain.
 import type { Hex } from "viem";
-import { readListing, type ResolvedListing } from "../ens/read";
+import { readListing, readText, type ResolvedListing } from "../ens/read";
 
 export const ENS_RESOLVER = "0x294167d434Fd980d9520C974b274C1bf83bF9485" as Hex;
 
 export const LISTING_NAMES = ["stress-a", "stress-b", "exit", "lprange", "repay"];
-export function isListing(label: string) {
-  return LISTING_NAMES.includes(label);
+// Built-in listings, or a self-service listing that a seller published (it carries teraan.seller).
+export async function isListing(label: string): Promise<boolean> {
+  if (LISTING_NAMES.includes(label)) return true;
+  if (!/^[a-z0-9][a-z0-9-]{1,30}$/.test(label)) return false;
+  return !!(await readText(`${label}.teraan.eth`, "teraan.seller").catch(() => null));
 }
 
 export async function listingFor(label: string): Promise<ResolvedListing> {

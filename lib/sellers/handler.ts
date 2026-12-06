@@ -21,7 +21,7 @@ const settled = new Map<string, HandlerResult>(); // sessionId -> settled respon
 const inFlight = new Map<string, Promise<HandlerResult>>(); // sessionId -> running purchase
 
 export async function sessionHandler(name: string, body: { buyerNonce?: string }): Promise<HandlerResult> {
-  if (!isListing(name)) return { status: 404, json: { error: "unknown listing" } };
+  if (!(await isListing(name))) return { status: 404, json: { error: "unknown listing" } };
   const { buyerNonce } = body;
   if (!buyerNonce || !/^0x[0-9a-f]{64}$/i.test(buyerNonce)) return { status: 400, json: { error: "buyerNonce must be 32 bytes hex" } };
   const sessionId = randomUUID();
@@ -29,7 +29,7 @@ export async function sessionHandler(name: string, body: { buyerNonce?: string }
 }
 
 export async function purchaseHandler(name: string, url: string, paymentHeader: string | null, body: PurchaseBody): Promise<HandlerResult> {
-  if (!isListing(name)) return { status: 404, json: { error: "unknown listing" } };
+  if (!(await isListing(name))) return { status: 404, json: { error: "unknown listing" } };
   const listing = await listingFor(name);
   if (listing.status !== "active") return { status: 410, json: { error: `listing status is ${listing.status}` } };
 

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { BadgeCheck, Bot, Cpu, FileLock2, Fingerprint, Globe, KeyRound, Lock, RefreshCw, Scale, ShieldCheck, Store, Timer, UserCheck, Wallet } from "lucide-react";
 import type { ResolvedListing } from "@/lib/ens/read";
-import { Button, Card, CardHead, Chip, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
+import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, Note, PageHead, Row, short } from "@/components/ui";
 
 const SERVICE: Record<string, string> = { stress_test: "Stress test", exit_plan: "Exit plan", lp_range: "LP range", debt_repay: "Debt repayment" };
 const ORDER = ["stress_test", "exit_plan", "lp_range", "debt_repay"];
@@ -51,7 +51,7 @@ export default function Market() {
   return (
     <>
       <PageHead title="Market" text="Every offer below is read from ENS on Sepolia when this page loads. Nothing here is hard coded."
-        right={<div className="flex items-center gap-2">{data && <Chip icon={Globe}>{data.listings.length} listings, {sellers} payout accounts, resolved {new Date(data.resolvedAt).toLocaleTimeString()}</Chip>}<Button kind="ghost" icon={RefreshCw} onClick={load} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button></div>} />
+        right={<div className="flex items-center gap-2">{data && <Chip icon={Globe}>{data.listings.length} listings, {sellers} payout accounts, resolved {new Date(data.resolvedAt).toLocaleTimeString()}</Chip>}<Button kind="ghost" icon={RefreshCw} onClick={load} disabled={loading}>{loading ? "Resolving" : "Resolve again"}</Button><ButtonLink href="/app/sell" icon={Store}>Sell an answer</ButtonLink></div>} />
       {err && <div className="mb-4"><Note icon={Globe} title="ENS could not be read" tone="amber">{err}</Note></div>}
 
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
