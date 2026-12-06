@@ -1,7 +1,8 @@
 import { AlertTriangle, Ban, Coins, FlaskConical, Hash, ShieldCheck, Store, TrendingDown } from "lucide-react";
 import results from "@/eval/results/v3-c49dd15-test.json";
+import { brandIcon } from "@/components/brand";
 import manifest from "@/eval/test-manifest-v3.json";
-import { Card, CardHead, Chip, Note, PageHead, Row } from "@/components/ui";
+import { Card, CardHead, Note, PageHead, Row } from "@/components/ui";
 
 type M = { episodes: number; violations: number; escalations: number; oversoldUnits: number; undersoldUnits: number; answerMissedRequiredScenario: number; totalCostUnits: number; feesHbar: number; purchases: number };
 const MODES = [
@@ -15,8 +16,10 @@ export default function Eval() {
   const test = (results.summary as Record<string, Record<string, M>>).test;
   return (
     <>
-      <PageHead icon={FlaskConical} title="Evaluation" text="Four buying policies replayed on the same 40 frozen test episodes. Real hourly ETH prices from June to November 2026, with generated positions and mandates."
-        right={<Chip tone="plain">Replay, not live trades</Chip>} />
+      <Card className="mb-3">
+        <PageHead icon={FlaskConical} title="Evaluation" text="We replayed the same 40 test episodes to see when paying for an expert answer changes the agent’s decisions, reduces risk, or adds cost." />
+        <p className="panel m-1 p-3 text-sm text-ink-2">Each buying approach faced the same real hourly ETH prices from June through November 2026. The positions and instructions were generated for the test and fixed before the replay.</p>
+      </Card>
       <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {MODES.map((m) => {
           const x = test[m.key];
@@ -30,14 +33,14 @@ export default function Eval() {
                 <Row icon={Coins} label="Fees paid for answers" value={`${x.feesHbar} HBAR, ${x.purchases} buys`} />
                 <Row icon={Coins} label="Total cost with gas and fees" value={`${x.totalCostUnits} units`} />
               </div>
-              <CardHead icon={m.key === "teraan_ai" ? ShieldCheck : FlaskConical} title={m.title} text={m.text} right={m.key === "teraan_ai" ? <Chip tone="blue">This product</Chip> : undefined} />
+              <CardHead icon={m.key === "teraan_ai" ? brandIcon("gemini") : FlaskConical} title={m.title} text={m.text} />
             </Card>
           );
         })}
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <Note icon={ShieldCheck} title="Fewer Decisions Sent Back to the User">Public data alone handed 20 of 40 episodes back to you and sold 923 units more than the mandate needed, because its risk estimate is too loose to act on. With a verified stress answer the agent handed back 6 and sold only what the mandate needed.</Note>
-        <Note icon={AlertTriangle} title="Higher Total Cost Than Buying from One Seller" tone="amber">Its trades were cheaper (6.49 against 8.78 units), because it skipped one purchase and bought one exit plan that moved the trade to Uniswap. Its fees were higher, because in 7 episodes the mandate required the path test, which always buying one seller skips.</Note>
+        <Note icon={AlertTriangle} title="Higher Total Cost Than Buying from One Seller" tone="amber">Teraan’s total cost was 1.39 units higher. Its trades were cheaper (6.49 against 8.78 units), because it skipped one purchase and bought one exit plan that moved the trade to Uniswap. Its fees were higher, because in 7 episodes the mandate required the path test, which always buying one seller skips.</Note>
       </div>
       <div className="mt-4">
         <Card>

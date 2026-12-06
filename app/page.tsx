@@ -1,12 +1,13 @@
 import Link from "next/link";
 import {
-  ArrowRight, BadgeCheck, Ban, Bot, Calculator, FileLock2, Fingerprint, Code2, KeyRound,
+  ArrowRight, BadgeCheck, Ban, Bot, Calculator, FileLock2, Fingerprint, Code2, FlaskConical, KeyRound,
   Lock, ScrollText, ShieldCheck, Stamp, Waves, Wallet,
 } from "lucide-react";
 import { BrandMark, brandIcon } from "@/components/brand";
 import { HeroDemo } from "@/components/hero-demo";
 import { LandingRail } from "@/components/landing-rail";
 import { LiveMarket } from "@/components/live-market";
+import { ButtonLink, Card, CardHead } from "@/components/ui";
 
 const STEPS = [
   { icon: Calculator, title: "The Agent Tries Public Data First", text: "It reads balances, the Uniswap position, and quotes on both chains, then works out a plan for the best and worst case. If both cases lead to the same action, it buys nothing.", ui: <div className="flex flex-wrap gap-2"><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-semibold">If 203 units, hold</span><span className="rounded-lg bg-card px-3 py-2 text-[14px] font-semibold">If 419 units, sell 88</span></div> },
@@ -113,6 +114,13 @@ export default function Home() {
             <p className="mt-2 text-[18px] text-ink-2">Agents cannot read a seller’s code, so they need a reason to trust the answer. Teraan ties the fee to proof, which makes swapping in a cheaper model or a different method unprofitable.</p>
             <div className="mt-5 panel flex gap-3 p-3"><Lock size={18} className="mt-0.5 shrink-0 text-amber" aria-hidden /><p className="text-[15px] text-ink-2"><b className="text-ink">The check runs on Intel TDX hardware.</b> The seller code, the model call, and the payment settle inside a Phala confidential VM. Gemini does not sign its answers, so the model receipt comes from that VM.</p></div>
           </div>
+        </section>
+
+        <section id="evaluation" className="scroll-mt-24 pt-10">
+          <Card>
+            <CardHead icon={FlaskConical} title="How We Tested" text="Four buying approaches faced the same 40 historical price episodes. See how often each crossed the USDC limit, sold more than needed, and what it cost including expert fees." />
+            <div className="px-3 pb-3"><ButtonLink href="/app/eval" kind="ghost">See replay results</ButtonLink></div>
+          </Card>
         </section>
 
         <section id="partners" className="scroll-mt-24 pt-10">

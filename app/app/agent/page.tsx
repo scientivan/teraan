@@ -5,7 +5,7 @@ import type { RepayPlan } from "@/lib/agent/repay";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
-  ArrowLeftRight, Bell, Wallet, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, Gauge, HelpCircle, Landmark,
+  ArrowLeftRight, Bell, Wallet, BadgeCheck, Ban, Bot, Brain, Calculator, CircleDashed, FileSearch, FlaskConical, Gauge, HelpCircle, Landmark,
   Loader2, Play, Radio, Scale, ScrollText, ShieldCheck, Stamp, Store, Waves, XCircle,
 } from "lucide-react";
 import type { AgentEvent, Budget, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
@@ -671,6 +671,10 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
       {step === 4 && run.ready && !run.busy && canRun && (
         <Card className="items-start"><div className="p-2"><Button onClick={() => setStep(5)}>Review the plan</Button></div></Card>
       )}
+      <div className="panel flex items-center gap-2 px-3 py-2.5 text-xs text-ink-2">
+        <FlaskConical size={15} aria-hidden />
+        <Link href="/app/eval" className="font-semibold underline underline-offset-2">How was this tested?</Link>
+      </div>
     </div>
   );
 }
