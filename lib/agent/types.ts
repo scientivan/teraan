@@ -23,7 +23,10 @@ export type Mandate = {
     // Accounts the agent may read and trade. Unset: the connected wallet, or the demo wallets.
     accounts?: { hederaEvm?: string; uniWallet?: string; tokenId?: string };
   };
-  serviceBudget: { perCallHbar: number; perSessionHbar: number };
+  // preferred: ENS names of experts the owner chose. For a service where the owner chose at least
+  // one, the agent may pay only those; other services stay open to any verified listing. The agent
+  // still buys only when the answer could change its plan.
+  serviceBudget: { perCallHbar: number; perSessionHbar: number; preferred?: string[] };
   approvedAt?: string;
 };
 

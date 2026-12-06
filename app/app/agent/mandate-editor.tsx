@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, LogOut, Route, Settings2, Store, Target, Timer, TrendingUp, Wallet } from "lucide-react";
+import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, LogOut, Route, Settings2, Store, Target, Timer, TrendingUp, Wallet, X, Plus } from "lucide-react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
 import type { Mandate } from "@/lib/agent/types";
 import { DEMO_PRESETS } from "@/lib/agent/presets";
+import Link from "next/link";
 import { useMandate, type AgentGoal } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
 import { useFeeAccount } from "@/lib/ui/fee";
@@ -188,7 +189,7 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
         {goal === "exposure" ? <>
           <p>Keep USDC at or below <b>{cur.goal.maxUnits} units</b> across {places.map((place) => ({ hedera: "the Hedera balance", uni_wallet: "the Unichain wallet", uni_lp: "the Uniswap position" })[place]).join(", ") || "the places you select"} for <b>{cur.goal.horizonHours} hours</b>. Test ETH price moves of {cur.goal.stressShocksPct.join(", ")}%{path ? " and historical price paths" : ""}.</p>
           <p>Sell up to <b>{cur.limits.maxSellUnits} USDC</b> with up to <b>{cur.limits.maxSlippageBps / 100}% slippage</b>. {cur.goal.onBreach === "notify" ? "Tell me if the cap is at risk." : "Prepare a plan if the cap is at risk."} Trades require separate approval.</p>
-          <p>Spend up to <b>{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b>{cur.serviceBudget.perSessionHbar} HBAR</b> across the session.</p>
+          <p>Spend up to <b>{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b>{cur.serviceBudget.perSessionHbar} HBAR</b> across the session{cur.serviceBudget.preferred?.length ? <>, paying only <b>{cur.serviceBudget.preferred.map((n) => n.replace(/\.teraan\.eth$/, "")).join(", ")}</b> for the services they offer</> : ""}.</p>
           <p>{networks.length ? <>Allowed trading networks {networks.map((network) => (
             <span key={network.id} className="ml-1 inline-flex items-center gap-1"><BrandMark id={network.brand} size={15} />{network.label}</span>
           ))}.</> : "The agent can report on the position. Trading is off for all networks."}
@@ -222,6 +223,23 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
               ))}
             </fieldset>
           ))}
+        </div>
+      </>}
+      {goal === "exposure" && <>
+        <h3 className="mt-1 text-[14px] font-semibold">Your Chosen Experts</h3>
+        <div className="panel flex flex-col gap-2 p-3">
+          <p className="text-[13px] text-ink-2">{cur.serviceBudget.preferred?.length
+            ? "For a service one of these experts offers, the agent pays only them. It still buys only when the answer could change its plan."
+            : "None chosen, so the agent may pay any verified expert, picking the cheapest one that covers the question."}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {cur.serviceBudget.preferred?.map((n) => (
+              <span key={n} className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/10 pl-3 pr-1 text-[13px] font-semibold">
+                <Link href={`/app/market/${n.replace(/\.teraan\.eth$/, "")}`} className="underline-offset-2 hover:underline">{n}</Link>
+                <button type="button" aria-label={`Remove ${n}`} onClick={() => edit((x) => { x.serviceBudget.preferred = (x.serviceBudget.preferred ?? []).filter((y) => y !== n); })} className="grid size-6 place-items-center rounded-full hover:bg-white/15"><X size={13} aria-hidden /></button>
+              </span>
+            ))}
+            <Link href="/app/market" className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-blue-ink hover:bg-white/10"><Plus size={14} aria-hidden />Choose from the Market</Link>
+          </div>
         </div>
       </>}
       <h3 className="mt-1 text-[14px] font-semibold">The Main Numbers</h3>

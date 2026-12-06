@@ -47,6 +47,14 @@ export function updateAgentProgress(changes: Partial<AgentProgress>) {
 }
 
 export const useMandate = () => useStored<Mandate>(K.mandate, DEFAULT_MANDATE);
+// Add or remove one of the owner's chosen experts. The mandate changes, so it needs confirming
+// again, and plans made under the old revision can no longer be approved.
+export function togglePreferredExpert(name: string) {
+  const m = read<Mandate>(K.mandate, DEFAULT_MANDATE);
+  const list = m.serviceBudget.preferred ?? [];
+  const preferred = list.includes(name) ? list.filter((n) => n !== name) : [...list, name];
+  write(K.mandate, { ...m, serviceBudget: { ...m.serviceBudget, preferred }, revision: m.revision + 1, approvedAt: undefined });
+}
 export const useRuns = () => useStored<Run[]>(K.runs, []);
 export function saveRun(run: Run) {
   const runs = read<Run[]>(K.runs, []).filter((r) => r.decision.id !== run.decision.id);

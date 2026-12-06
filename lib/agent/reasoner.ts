@@ -40,7 +40,7 @@ Leave out anything the instruction does not say. Instruction: ${JSON.stringify(t
     revision: base.revision + 1,
     goal: { ...base.goal, maxUnits: num("maxUnits", 1, 10000, base.goal.maxUnits), horizonHours: num("horizonHours", 1, 168, base.goal.horizonHours), stressShocksPct: [...new Set([...base.goal.stressShocksPct, ...shocks])].sort((a, b) => a - b), requiredScenarios: j.requirePathReplay === true ? ["fixed_shock", "path_replay"] : j.requirePathReplay === false ? ["fixed_shock"] : base.goal.requiredScenarios },
     limits: { ...base.limits, maxSellUnits: num("maxSellUnits", 0, 10000, base.limits.maxSellUnits), maxSlippageBps: num("maxSlippageBps", 1, 1000, base.limits.maxSlippageBps) },
-    serviceBudget: { perCallHbar: num("perCallHbar", 0, 5, base.serviceBudget.perCallHbar), perSessionHbar: num("perSessionHbar", 0, 10, base.serviceBudget.perSessionHbar) },
+    serviceBudget: { ...base.serviceBudget, perCallHbar: num("perCallHbar", 0, 5, base.serviceBudget.perCallHbar), perSessionHbar: num("perSessionHbar", 0, 10, base.serviceBudget.perSessionHbar) },
     approvedAt: undefined,
   };
 }

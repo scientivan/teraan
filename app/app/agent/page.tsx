@@ -622,6 +622,9 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
   const confirmed = !!mandate.approvedAt
     && (confirmation ? confirmation.goal === goal && confirmation.revision === mandate.revision : goal === "exposure");
   const canRun = chosen && confirmed && !dirty;
+  // A mandate changed elsewhere (for example a chosen expert added on the Market) is a draft
+  // ready to review: it was confirmed before and only needs confirming again.
+  const hasDraft = draftReady || (mandate.revision > 1 && !mandate.approvedAt);
   const Component = goal === "lp" ? LpRangeAgent : goal === "repay" ? RepayAgent : ExposureAgent;
 
   function chooseGoal(next: AgentGoal) {
@@ -638,19 +641,19 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
     const reasons = [
       undefined,
       chosen ? undefined : "Choose a goal first.",
-      chosen && (draftReady || (confirmed && !dirty)) ? undefined : "Draft a mandate from your description first.",
+      chosen && (hasDraft || (confirmed && !dirty)) ? undefined : "Draft a mandate from your description first.",
       canRun ? undefined : "Confirm your mandate before running the agent.",
       !canRun ? "Confirm your mandate first." : run.ready ? undefined : "Run the agent to see its plan.",
     ];
     return {
       title,
-      done: [chosen, draftReady || confirmed, confirmed && !dirty, run.ready, run.complete][i],
+      done: [chosen, hasDraft || confirmed, confirmed && !dirty, run.ready, run.complete][i],
       locked: step === i + 1 ? undefined : run.busy ? "Wait for the agent to finish." : reasons[i],
     };
   });
 
   const goalInfo = GOALS.find((g) => g.id === goal)!;
-  const valued = steps.map((x, i) => ({ ...x, value: [chosen ? goalInfo.title : undefined, draftReady || confirmed ? "Drafted from your words" : undefined,
+  const valued = steps.map((x, i) => ({ ...x, value: [chosen ? goalInfo.title : undefined, hasDraft || confirmed ? "Drafted from your words" : undefined,
     confirmed && !dirty ? `Revision ${mandate.revision} confirmed` : undefined, run.ready ? "Plan ready" : run.busy ? "Running" : undefined, run.complete ? (run.outcome === "escalate" ? "Needs your decision" : run.outcome === "hold" ? "Nothing to trade" : "Done") : undefined][i] }));
   return (
     <div className="flex flex-col gap-3">

@@ -5,7 +5,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ChainDecision, ChainPurchase } from "@/lib/hedera/log-read";
-import { ArrowLeft, Bot, ExternalLink, History, PenLine, RefreshCw, UserCheck } from "lucide-react";
+import { ArrowLeft, Bot, ExternalLink, History, PenLine, RefreshCw, Star, UserCheck } from "lucide-react";
+import { togglePreferredExpert, useMandate } from "@/lib/ui/store";
 import { Avatar, Detail, SERVICE, Status } from "@/components/listing";
 import { BrandMark } from "@/components/brand";
 import { Button, ButtonLink, Note, short } from "@/components/ui";
@@ -39,7 +40,7 @@ export function ListingPage({ name, mode }: { name: string; mode: "buyer" | "sel
             <Status l={l} />
             {mode === "seller" && mine
               ? <ButtonLink href={`/app/sell?name=${encodeURIComponent(catalogTitle(l))}`} icon={PenLine}>Publish a new version</ButtonLink>
-              : <ButtonLink href={`/app/agent?ask=${encodeURIComponent(`Use ${l.name} if its answer could change my plan`)}`} icon={Bot}>Let my agent consider it</ButtonLink>}
+              : <ChooseExpert name={l.name} service={l.service} />}
           </header>
           <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
             <section className="glass-tile" aria-label="Records on ENS"><Detail l={l} /></section>
@@ -109,5 +110,21 @@ function VersionHistory({ ens, current }: { ens: string; current: string }) {
         ))}
       </div>
     </section>
+  );
+}
+
+// Stress tests and exit plans have competing sellers, so the owner can pin the ones it trusts.
+// The other services have one listing each; for those the button just opens the agent's goal.
+const COMPETING = ["stress_test", "exit_plan"];
+const GOAL_OF: Record<string, string> = { lp_range: "lp", debt_repay: "repay" };
+function ChooseExpert({ name, service }: { name: string; service: string }) {
+  const [mandate] = useMandate();
+  const chosen = mandate.serviceBudget.preferred?.includes(name) ?? false;
+  if (!COMPETING.includes(service)) return <ButtonLink href={`/app/agent?goal=${GOAL_OF[service] ?? "exposure"}`} icon={Bot}>Run my agent with it</ButtonLink>;
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button kind={chosen ? "ghost" : "primary"} icon={Star} onClick={() => togglePreferredExpert(name)}>{chosen ? "Remove from my chosen experts" : "Add to my chosen experts"}</Button>
+      <span className="text-[12px] text-ink-3">{chosen ? <>Your agent pays only your chosen experts for this service. <Link href="/app/agent?goal=exposure" className="font-semibold text-ink-2 underline">Confirm the mandate again</Link></> : "Your agent still buys only when the answer could change its plan."}</span>
+    </div>
   );
 }
