@@ -63,7 +63,6 @@ rounded:
   panel: "12px"
   verdict: "14px"
   card: "19px"
-  window: "30px"
   pill: "9999px"
 spacing:
   tight: "4px"
@@ -131,17 +130,17 @@ components:
 
 ## Overview
 
-**Creative North Star: "Studio at Dusk"**
+**Design direction:** Full-width charcoal glass
 
 **[Fakta]** Teraan takes its name from *tanda tera*, the seal of accuracy. It is a marketplace for AI agents to buy expertise, with hardware-backed proof as the product design and privacy for both the seller’s method and the buyer’s input. DeFi strategies are the first catalog. The Hedera agent is the demo buyer. [Product design](PRODUCT.md)
 
-**[Inferensi]** Studio at Dusk describes the interface’s warm studio image and charcoal glass. The material frames compact, legible work surfaces. The experience leads from browsing expertise to seeing payment depend on verification, then brings the same clarity to portfolio risk and actions within a mandate.
+**[Inferensi]** The charcoal glass surface fills the viewport, with translucent cards layered over a solid charcoal ground. The experience leads from browsing expertise to seeing payment depend on verification, then brings the same clarity to portfolio risk and actions within a mandate.
 
-**[Fakta]** Dien selected CodeXr UI’s Admin Dashboard v25 as a visual reference. Teraan adapts its hierarchy and density through an original studio image, a header-led workspace, and views built around DeFi positions and purchase evidence. [Reference](https://codexrui.com/components/admin-dashboard-v25) · [Redesign record](AI_USAGE.md) · [Studio image](public/studio-at-dusk.webp)
+**[Fakta]** Dien selected CodeXr UI’s Admin Dashboard v25 as a visual reference. Teraan adapts its hierarchy and density through a header-led workspace and views built around DeFi positions and purchase evidence. Dien chose an edge-to-edge surface over a solid charcoal ground for the landing and application. [Reference](https://codexrui.com/components/admin-dashboard-v25) · [Redesign record](AI_USAGE.md)
 
 **Key Characteristics:**
 
-- **[Fakta]** Warm photographic backdrop under charcoal glass.
+- **[Fakta]** Full-viewport charcoal glass over a solid dark ground.
 - **[Fakta]** Inter for both the landing and the workspace.
 - **[Fakta]** Cobalt actions, light blue proof markers, and a cyan exposure arc.
 - **[Fakta]** A visible purchase verdict on the landing and a portfolio led by exposure, liquidity, and debt. [Visual styles](app/globals.css) · [Landing](app/page.tsx) · [Portfolio](app/app/page.tsx)
@@ -159,7 +158,7 @@ components:
 
 ## Layout
 
-**[Fakta]** A shared frame is centered within a maximum width of 1,320px. The main layouts use 16px between cards. Outer gutters grow from 12px to 24px at 640px. [Landing frame](app/page.tsx) · [Workspace frame](app/app/layout.tsx)
+**[Fakta]** The shared glass surface spans the full viewport and grows with the page content. Cards typically use a 16px gap. Content padding is 12px on phones and reaches 24px on wide screens. [Landing frame](app/page.tsx) · [Workspace frame](app/app/layout.tsx)
 
 - **[Fakta] Landing.** The introduction and actions sit beside the verification replay on desktop. Below 1,024px, the replay follows the introduction. Below 640px, the visual verdict sits above the replay’s question and checklist. Catalog links expand from one column to two and then four. [Landing](app/page.tsx) · [Purchase replay](components/hero-demo.tsx)
 - **[Fakta] Workspace.** Exposure anchors the portfolio, with the Uniswap range and Morpho loan alongside at 1,280px and up. The two-column layout begins at 768px. On narrow screens, exposure, liquidity, loan, and goal choices follow one another. Quote tables stay in their own horizontally scrollable panels. [Portfolio](app/app/page.tsx)
@@ -167,11 +166,11 @@ components:
 
 ## Elevation & Depth
 
-**[Fakta]** The studio image sits under a dark gradient and a translucent charcoal frame. The frame uses a fine inset highlight, a diffuse shadow, and 22px of backdrop blur. The landing header uses 16px of backdrop blur. Cards inside the frame use a translucent wash, while darker inset panels group form fields, checks, and data rows. The wallet popover uses an opaque charcoal surface and a deeper shadow. [Surface styles](app/globals.css)
+**[Fakta]** A translucent charcoal gradient covers the solid page ground. The landing header uses 16px of backdrop blur. Cards use a translucent wash, while darker inset panels group form fields, checks, and data rows. The wallet popover uses an opaque charcoal surface and a deeper shadow. [Surface styles](app/globals.css)
 
 ## Shapes
 
-**[Fakta]** The frame has 30px corners, cards use 19px, panels use 12px, and standard controls use 10px. Pills mark status or enclose the wallet summary. The blue stamp icon sits in a compact rounded square. Circles mark the exposure dial and proof seal. [Shape styles](app/globals.css) · [Primitives](components/ui.tsx) · [Workspace header](components/workspace-header.tsx)
+**[Fakta]** The viewport surface extends to the screen edges. Cards use 19px corners, panels use 12px, and standard controls use 10px. Pills mark status or enclose the wallet summary. The blue stamp icon sits in a compact rounded square. Circles mark the exposure dial and proof seal. [Shape styles](app/globals.css) · [Primitives](components/ui.tsx) · [Workspace header](components/workspace-header.tsx)
 
 ## Components
 
@@ -184,7 +183,7 @@ components:
 
 ## Do's and Don'ts
 
-- **[Inferensi]** Do keep imagery behind the glass and give data a legible surface. [Surface styles](app/globals.css)
+- **[Inferensi]** Keep the viewport surface edge to edge and give data a legible panel. [Surface styles](app/globals.css)
 - **[Inferensi]** Do pair a status color with a word and, where available, an icon. Show the fee and the check that changed the verdict. [Purchase replay](components/hero-demo.tsx)
 - **[Inferensi]** Do keep the exposure total, cap, and units together at every width. [Portfolio](app/app/page.tsx)
 - **[Inferensi]** Do label illustrative replays, network context, and demo-wallet data at the point of use. [Purchase replay](components/hero-demo.tsx) · [Workspace header](components/workspace-header.tsx) · [Portfolio](app/app/page.tsx)
