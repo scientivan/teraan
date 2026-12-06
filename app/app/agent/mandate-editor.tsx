@@ -178,6 +178,8 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
   );
 
   if (step !== 3) return null;
+  const networks = NETS.filter((network) => network.actions.some((action) => cur.limits.allowedActions.includes(action)));
+  const trigger = cur.goal.trigger?.ethMovePct ?? 0;
   const subject = goal === "lp" ? "Find a safer price range for the Uniswap position." : "Plan to repay the USDC loan on Morpho.";
   return (
     <Card className="gap-2">
@@ -186,9 +188,13 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
           <p>Keep USDC at or below <b>{cur.goal.maxUnits} units</b> across {places.map((place) => ({ hedera: "the Hedera balance", uni_wallet: "the Unichain wallet", uni_lp: "the Uniswap position" })[place]).join(", ") || "the places you select"} for <b>{cur.goal.horizonHours} hours</b>. Test ETH price moves of {cur.goal.stressShocksPct.join(", ")}%{path ? " and historical price paths" : ""}.</p>
           <p>Sell up to <b>{cur.limits.maxSellUnits} USDC</b> with up to <b>{cur.limits.maxSlippageBps / 100}% slippage</b>. {cur.goal.onBreach === "notify" ? "Tell me if the cap is at risk." : "Prepare a plan if the cap is at risk."} Trades require separate approval.</p>
           <p>Spend up to <b>{cur.serviceBudget.perCallHbar} HBAR</b> per answer and <b>{cur.serviceBudget.perSessionHbar} HBAR</b> across the session.</p>
+          <p>{networks.length ? <>Allowed trading networks {networks.map((network) => (
+            <span key={network.id} className="ml-1 inline-flex items-center gap-1"><BrandMark id={network.brand} size={15} />{network.label}</span>
+          ))}.</> : "The agent can report on the position. Trading is off for all networks."}
+          {trigger > 0 && <> Start checking when ETH moves {trigger}% from its price at confirmation.</>}</p>
         </> : <>
           <p>{subject} The agent uses the position on chain and can spend up to <b>{cur.serviceBudget.perCallHbar} HBAR</b> on its answer. Review its quote and approve any trade separately.</p>
-          <p>The exposure, time and sell limits below apply to the stablecoin exposure goal.</p>
+          <p>This goal uses the budget per answer. The other limits below apply to the stablecoin exposure goal.</p>
         </>}
       </div>
       <div className="m-1 grid gap-2 md:grid-cols-2">
@@ -213,94 +219,94 @@ export function MandateEditor({ goal, step, onDraft, onTextChange, onReview, onC
               <option value="plan">Prepare a plan</option><option value="notify">Only notify me</option>
             </select>
           </div>
-      <Card className="mt-4">
-        <div className="m-1 grid gap-2 lg:grid-cols-3">
-          <div className="panel">
-            {PLACES.map((pl) => {
-              const on = places.includes(pl.id);
-              return (
-                <div key={pl.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
-                  <BrandMark id={pl.brand} size={22} />
-                  <span className="flex-1"><span className="block text-[13.5px] font-semibold">{pl.label}</span><span className="block text-[12.5px] text-ink-2">{pl.text}</span></span>
-                  <Switch on={on} label={pl.label} onClick={() => edit((x) => { const p = placesOf(x).filter((y) => y !== pl.id); x.goal.places = on ? p : [...p, pl.id]; x.goal.scope = undefined; })} />
+          <Card className="mt-4">
+            <div className="m-1 grid gap-2 lg:grid-cols-3">
+              <div className="panel">
+                {PLACES.map((pl) => {
+                  const on = places.includes(pl.id);
+                  return (
+                    <div key={pl.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                      <BrandMark id={pl.brand} size={22} />
+                      <span className="flex-1"><span className="block text-[13.5px] font-semibold">{pl.label}</span><span className="block text-[12.5px] text-ink-2">{pl.text}</span></span>
+                      <Switch on={on} label={pl.label} onClick={() => edit((x) => { const p = placesOf(x).filter((y) => y !== pl.id); x.goal.places = on ? p : [...p, pl.id]; x.goal.scope = undefined; })} />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="panel">
+                {NETS.map((n) => {
+                  const on = n.actions.every((a) => cur.limits.allowedActions.includes(a));
+                  return (
+                    <div key={n.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
+                      <BrandMark id={n.brand} size={22} />
+                      <span className="flex-1"><span className="block text-[13.5px] font-semibold">{n.label}</span><span className="block text-[12.5px] text-ink-2">{n.text}</span></span>
+                      <Switch on={on} label={n.label} onClick={() => edit((x) => { const rest = x.limits.allowedActions.filter((a) => !(n.actions as readonly string[]).includes(a)); x.limits.allowedActions = on ? rest : [...rest, ...n.actions]; })} />
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="panel">
+                <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5">
+                  <Wallet size={16} className="text-ink-3" aria-hidden />
+                  <label htmlFor="acct" className="flex-1"><span className="block text-[13.5px] font-semibold">Account the agent works on</span><span className="block text-[12.5px] text-ink-2">{opts.length ? "Same address on Hedera and Unichain" : "Connect a wallet to pick your own"}</span></label>
+                  <select id="acct" value={acc?.uniWallet ?? ""} disabled={!opts.length}
+                    onChange={(e) => edit((x) => { const a = opts.find((y) => y.address === e.target.value); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
+                    className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
+                    <option value="">{opts.length ? "Connected wallet" : "Teraan testnet accounts"}</option>
+                    {opts.map((a) => <option key={a.address} value={a.address}>{short(a.address, 4)}</option>)}
+                  </select>
                 </div>
-              );
-            })}
-          </div>
-          <div className="panel">
-            {NETS.map((n) => {
-              const on = n.actions.every((a) => cur.limits.allowedActions.includes(a));
-              return (
-                <div key={n.id} className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
-                  <BrandMark id={n.brand} size={22} />
-                  <span className="flex-1"><span className="block text-[13.5px] font-semibold">{n.label}</span><span className="block text-[12.5px] text-ink-2">{n.text}</span></span>
-                  <Switch on={on} label={n.label} onClick={() => edit((x) => { const rest = x.limits.allowedActions.filter((a) => !(n.actions as readonly string[]).includes(a)); x.limits.allowedActions = on ? rest : [...rest, ...n.actions]; })} />
+                <div className="flex items-center gap-3 px-3 py-2.5">
+                  <BrandMark id="uniswap" size={22} />
+                  <label htmlFor="pos" className="flex-1"><span className="block text-[13.5px] font-semibold">Uniswap position</span><span className="block text-[12.5px] text-ink-2">USDC/WETH 0.3% on Unichain</span></label>
+                  <select id="pos" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
+                    onChange={(e) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: e.target.value || undefined }; })}
+                    className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
+                    {!acc?.uniWallet && <option value="">Automatic</option>}
+                    {(opts.find((a) => a.address === acc?.uniWallet)?.positions ?? []).map((p) => <option key={p.tokenId} value={p.tokenId}>#{p.tokenId}</option>)}
+                  </select>
                 </div>
-              );
-            })}
-          </div>
-          <div className="panel">
-            <div className="flex items-center gap-3 border-b border-line-soft px-3 py-2.5">
-              <Wallet size={16} className="text-ink-3" aria-hidden />
-              <label htmlFor="acct" className="flex-1"><span className="block text-[13.5px] font-semibold">Account the agent works on</span><span className="block text-[12.5px] text-ink-2">{opts.length ? "Same address on Hedera and Unichain" : "Connect a wallet to pick your own"}</span></label>
-              <select id="acct" value={acc?.uniWallet ?? ""} disabled={!opts.length}
-                onChange={(e) => edit((x) => { const a = opts.find((y) => y.address === e.target.value); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
-                className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
-                <option value="">{opts.length ? "Connected wallet" : "Teraan testnet accounts"}</option>
-                {opts.map((a) => <option key={a.address} value={a.address}>{short(a.address, 4)}</option>)}
-              </select>
+              </div>
             </div>
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              <BrandMark id="uniswap" size={22} />
-              <label htmlFor="pos" className="flex-1"><span className="block text-[13.5px] font-semibold">Uniswap position</span><span className="block text-[12.5px] text-ink-2">USDC/WETH 0.3% on Unichain</span></label>
-              <select id="pos" value={acc?.tokenId ?? ""} disabled={!acc?.uniWallet}
-                onChange={(e) => edit((x) => { x.limits.accounts = { ...x.limits.accounts, tokenId: e.target.value || undefined }; })}
-                className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
-                {!acc?.uniWallet && <option value="">Automatic</option>}
-                {(opts.find((a) => a.address === acc?.uniWallet)?.positions ?? []).map((p) => <option key={p.tokenId} value={p.tokenId}>#{p.tokenId}</option>)}
-              </select>
-            </div>
-          </div>
-        </div>
-        <CardHead icon={ShieldCheck} title="Accounts, Networks, and Assets" text="What counts toward the cap, where the agent may trade, and on which account. Every plan is checked against these before anything is signed." />
-      </Card>
+            <CardHead icon={ShieldCheck} title="Accounts, Networks, and Assets" text="What counts toward the cap, where the agent may trade, and on which account. Every plan is checked against these before anything is signed." />
+          </Card>
 
-        <div className="mt-2 grid gap-4 lg:grid-cols-2">
-          <div className="panel m-1">
-            <NumField icon={TrendingUp} label="Wake-up trigger" help="ETH move from the price at confirmation. 0 checks on every run" unit="%" step={0.5} error={bad.ethMovePct} value={cur.goal.trigger?.ethMovePct ?? 0} onChange={(v) => edit((x) => { x.goal.trigger = { ethMovePct: v }; })} explain="A trigger decides when the agent looks again. It is not the cap. With 5%, the agent waits until ETH is 5% above or below the price recorded when you confirmed. Prices can move past it before any trade." />
-            <NumField icon={Route} label="Size tolerance" help="Differences this small do not justify paying" unit="units" error={bad.sizeToleranceUnits} value={cur.limits.sizeToleranceUnits} onChange={(v) => edit((x) => { x.limits.sizeToleranceUnits = v; })} explain="If two possible answers only change a trade by this many units or less, the agent does not pay to find out. After the Uniswap step, the Hedera trade may also differ from the approved size by this much, no more." />
-            <NumField icon={Timer} label="Quote age limit" help="Older quotes are refreshed before sizing, and block a trade" unit="sec" step={30} error={bad.quoteMaxAgeSec} value={cur.limits.quoteMaxAgeSec} onChange={(v) => edit((x) => { x.limits.quoteMaxAgeSec = v; })} explain="A quote is a price for a given size at a given moment. Old quotes can be wrong, so the agent re-reads prices when half this time has passed, and refuses to trade on older ones." />
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              <span className="flex-1 text-[13.5px]">Require tests across a series of prices</span>
-              <Switch on={path} label="Replay price paths" onClick={() => edit((x) => { x.goal.requiredScenarios = path ? ["fixed_shock"] : ["fixed_shock", "path_replay"]; })} />
+          <div className="mt-2 grid gap-4 lg:grid-cols-2">
+            <div className="panel m-1">
+              <NumField icon={TrendingUp} label="Wake-up trigger" help="ETH move from the price at confirmation. 0 checks on every run" unit="%" step={0.5} error={bad.ethMovePct} value={cur.goal.trigger?.ethMovePct ?? 0} onChange={(v) => edit((x) => { x.goal.trigger = { ethMovePct: v }; })} explain="A trigger decides when the agent looks again. It is not the cap. With 5%, the agent waits until ETH is 5% above or below the price recorded when you confirmed. Prices can move past it before any trade." />
+              <NumField icon={Route} label="Size tolerance" help="Differences this small do not justify paying" unit="units" error={bad.sizeToleranceUnits} value={cur.limits.sizeToleranceUnits} onChange={(v) => edit((x) => { x.limits.sizeToleranceUnits = v; })} explain="If two possible answers only change a trade by this many units or less, the agent does not pay to find out. After the Uniswap step, the Hedera trade may also differ from the approved size by this much, no more." />
+              <NumField icon={Timer} label="Quote age limit" help="Older quotes are refreshed before sizing, and block a trade" unit="sec" step={30} error={bad.quoteMaxAgeSec} value={cur.limits.quoteMaxAgeSec} onChange={(v) => edit((x) => { x.limits.quoteMaxAgeSec = v; })} explain="A quote is a price for a given size at a given moment. Old quotes can be wrong, so the agent re-reads prices when half this time has passed, and refuses to trade on older ones." />
+              <div className="flex items-center gap-3 px-3 py-2.5">
+                <span className="flex-1 text-[13.5px]">Require tests across a series of prices</span>
+                <Switch on={path} label="Replay price paths" onClick={() => edit((x) => { x.goal.requiredScenarios = path ? ["fixed_shock"] : ["fixed_shock", "path_replay"]; })} />
+              </div>
+              <NumField icon={Clock} label="Decision deadline" help="Answers that cannot arrive and be checked in time are not bought" unit="sec" step={10} error={bad.decisionDeadlineSec} value={cur.limits.decisionDeadlineSec ?? 180} onChange={(v) => edit((x) => { x.limits.decisionDeadlineSec = v; })} />
             </div>
-            <NumField icon={Clock} label="Decision deadline" help="Answers that cannot arrive and be checked in time are not bought" unit="sec" step={10} error={bad.decisionDeadlineSec} value={cur.limits.decisionDeadlineSec ?? 180} onChange={(v) => edit((x) => { x.limits.decisionDeadlineSec = v; })} />
+            <div className="panel m-1">
+              <Row icon={FileCode2} label="Uniswap position manager" value={short(UNICHAIN_SEPOLIA.positionManager, 4)} />
+              <Row icon={FileCode2} label="Uniswap swap router" value={short("0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166", 4)} />
+              <Row icon={FileCode2} label="SaucerSwap router" value={short(HEDERA_TESTNET.saucerswapV2.swapRouter.evm, 4)} />
+              <Row icon={FileCode2} label="Morpho Blue, loan repayment only" value={short("0xcd36b06f92fbe259f94280ceb29d73350649ec9e", 4)} />
+              <Row icon={FileCode2} label="Tokens" value="USDC, WETH, HBAR" />
+            </div>
           </div>
-          <div className="panel m-1">
-            <Row icon={FileCode2} label="Uniswap position manager" value={short(UNICHAIN_SEPOLIA.positionManager, 4)} />
-            <Row icon={FileCode2} label="Uniswap swap router" value={short("0xd1AAE39293221B77B0C71fBD6dCb7Ea29Bb5B166", 4)} />
-            <Row icon={FileCode2} label="SaucerSwap router" value={short(HEDERA_TESTNET.saucerswapV2.swapRouter.evm, 4)} />
-            <Row icon={FileCode2} label="Morpho Blue, loan repayment only" value={short("0xcd36b06f92fbe259f94280ceb29d73350649ec9e", 4)} />
-            <Row icon={FileCode2} label="Tokens" value="USDC, WETH, HBAR" />
-          </div>
-        </div>
-        <Card>
-          <div className="panel m-1">
-            <Row icon={Wallet} label="Paid by" value={!feeOwner ? "Teraan's testnet buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
-            <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
-            {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
-          </div>
-          <CardHead icon={HandCoins} title="Pay for Answers from Your Wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="x402 and fee accounts">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
-          {fee.err && <p className="px-3 text-[12.5px] font-semibold text-red">{fee.err}</p>}
-          <div className="mt-auto flex flex-wrap gap-2 px-3 pb-3">
-            {!feeOwner ? <span className="text-[12.5px] text-ink-2">Connect a wallet in the wallet menu to pay with your own HBAR.</span>
-              : !fee.auth ? <Button icon={Signature} onClick={fee.authorize} disabled={!!fee.busy}>{fee.busy ?? "Sign to open the fee account"}</Button>
-              : <>
-                <Button icon={HandCoins} onClick={() => fee.fund(cur.serviceBudget.perSessionHbar)} disabled={!!fee.busy || cur.serviceBudget.perSessionHbar <= 0}>{fee.busy === "Waiting for your wallet" ? fee.busy : `Fund ${cur.serviceBudget.perSessionHbar} HBAR`}</Button>
-                <Button kind="ghost" icon={Undo2} onClick={fee.refund} disabled={!!fee.busy || !fee.status?.balanceHbar}>{fee.busy === "Returning unspent HBAR" ? fee.busy : "Return unspent HBAR"}</Button>
-              </>}
-          </div>
-        </Card>
+          <Card>
+            <div className="panel m-1">
+              <Row icon={Wallet} label="Paid by" value={!feeOwner ? "Teraan's testnet buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
+              <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
+              {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
+            </div>
+            <CardHead icon={HandCoins} title="Pay for Answers from Your Wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="x402 and fee accounts">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
+            {fee.err && <p className="px-3 text-[12.5px] font-semibold text-red">{fee.err}</p>}
+            <div className="mt-auto flex flex-wrap gap-2 px-3 pb-3">
+              {!feeOwner ? <span className="text-[12.5px] text-ink-2">Connect a wallet in the wallet menu to pay with your own HBAR.</span>
+                : !fee.auth ? <Button icon={Signature} onClick={fee.authorize} disabled={!!fee.busy}>{fee.busy ?? "Sign to open the fee account"}</Button>
+                : <>
+                  <Button icon={HandCoins} onClick={() => fee.fund(cur.serviceBudget.perSessionHbar)} disabled={!!fee.busy || cur.serviceBudget.perSessionHbar <= 0}>{fee.busy === "Waiting for your wallet" ? fee.busy : `Fund ${cur.serviceBudget.perSessionHbar} HBAR`}</Button>
+                  <Button kind="ghost" icon={Undo2} onClick={fee.refund} disabled={!!fee.busy || !fee.status?.balanceHbar}>{fee.busy === "Returning unspent HBAR" ? fee.busy : "Return unspent HBAR"}</Button>
+                </>}
+            </div>
+          </Card>
 
         </div>
       </details>

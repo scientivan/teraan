@@ -668,8 +668,8 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
 .pf-goals { grid-area: goals; display: grid; gap: 8px; align-content: start; }
 .pf-q1 { grid-area: q1; }
 .pf-q2 { grid-area: q2; }
-@media (max-width: 1000px) { .pf-grid { grid-template-columns: 1fr 1fr; grid-template-areas: "exp exp" "lp loan" "goals goals" "q1 q2"; } }
-@media (max-width: 640px) { .pf-grid { grid-template-columns: 1fr; grid-template-areas: "exp" "lp" "loan" "goals" "q1" "q2"; } }
+@media (max-width: 1000px) { .pf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "exp exp" "lp loan" "goals goals" "q1 q2"; } }
+@media (max-width: 640px) { .pf-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "exp" "lp" "loan" "goals" "q1" "q2"; } }
 .quote-strip tbody tr { cursor: default; }
 .quote-strip tbody tr:hover { background: none; }
 .quote-strip th { width: 92px; padding: 5px 10px; border: 0; white-space: nowrap; }

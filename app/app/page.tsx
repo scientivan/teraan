@@ -172,13 +172,15 @@ export default function Portfolio() {
               <span className="ml-auto flex items-center gap-1.5 text-[12px] text-ink-3"><BrandMark id={qt.chain} size={13} />{qt.sub}</span>
             </div>
             {qt.ladder?.length ? (
-              <table className="data-table quote-strip mt-1.5 text-[12.5px] tnum">
-                <tbody>
-                  <tr><th scope="row">USDC in</th>{qt.ladder.map((r) => <td key={r.in} className="font-semibold text-ink">{fmt(r.in, 0)}</td>)}</tr>
-                  <tr><th scope="row">{qt.unit} out</th>{qt.ladder.map((r) => <td key={r.in}>{fmt(r.out, qt.d)}</td>)}</tr>
-                  <tr><th scope="row">Impact</th>{qt.ladder.map((r, i, arr) => <td key={r.in} className="font-semibold">{fmt(slipBps(arr, i) / 100, 2)}%</td>)}</tr>
-                </tbody>
-              </table>
+              <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label={`${qt.title} table`}>
+                <table className="data-table quote-strip mt-1.5 text-[12.5px] tnum">
+                  <tbody>
+                    <tr><th scope="row">USDC in</th>{qt.ladder.map((r) => <td key={r.in} className="font-semibold text-ink">{fmt(r.in, 0)}</td>)}</tr>
+                    <tr><th scope="row">{qt.unit} out</th>{qt.ladder.map((r) => <td key={r.in}>{fmt(r.out, qt.d)}</td>)}</tr>
+                    <tr><th scope="row">Impact</th>{qt.ladder.map((r, i, arr) => <td key={r.in} className="font-semibold">{fmt(slipBps(arr, i) / 100, 2)}%</td>)}</tr>
+                  </tbody>
+                </table>
+              </div>
             ) : <p className="px-1 py-3 text-[12.5px] text-ink-3">{s || error ? "Quotes unavailable" : "Reading quotes…"}</p>}
           </section>
         ))}

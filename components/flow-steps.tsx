@@ -11,7 +11,7 @@ export function FlowSteps({ label, steps, current, onSelect }: {
 }) {
   return (
     <nav aria-label={label} className="glass-tile p-2">
-      <ol className="grid gap-2 sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr">
+      <ol className="grid auto-cols-[minmax(13rem,70%)] grid-flow-col gap-2 overflow-x-auto p-1 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr">
         {steps.map(({ title, done, locked }, i) => {
           const active = i + 1 === current;
           return (

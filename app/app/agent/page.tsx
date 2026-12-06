@@ -284,19 +284,19 @@ function ExposureAgent({ step, onStatus }: RunView) {
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
           {step === 4 && <>
-          <details className="glass-tile role-disclosure">
-            <summary>Advanced Scheduling</summary>
-            <div className="glass-pop mt-2 rounded-xl p-2"><ScheduleCard mandate={mandate} /></div>
-          </details>
-          {budget && <BudgetCard b={budget} />}
-          {q1 && <QuestionCard q={q1} />}
-          {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
-          {d?.outcome === "notify" && <Note icon={Bell} title="Notify Only">Your mandate asks for a notification when the cap is at risk. Review the suggested plan in the next step. You can change the notification setting in Advanced Settings.</Note>}
-          {offers[0] && <Offers v={offers[0]} />}
-          {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
-          {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
-          {offers[1] && <Offers v={offers[1]} />}
-          {purchases.filter((p) => p.service === "exit_plan").map((p, i) => <PurchaseCard key={`e${i}`} p={p} />)}
+            <details className="glass-tile role-disclosure">
+              <summary>Advanced Scheduling</summary>
+              <div className="glass-pop mt-2 rounded-xl p-2"><ScheduleCard mandate={mandate} /></div>
+            </details>
+            {budget && <BudgetCard b={budget} />}
+            {q1 && <QuestionCard q={q1} />}
+            {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
+            {d?.outcome === "notify" && <Note icon={Bell} title="Notify Only">Your mandate asks for a notification when the cap is at risk. Review the suggested plan in the next step. You can change the notification setting in Advanced Settings.</Note>}
+            {offers[0] && <Offers v={offers[0]} />}
+            {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
+            {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
+            {offers[1] && <Offers v={offers[1]} />}
+            {purchases.filter((p) => p.service === "exit_plan").map((p, i) => <PurchaseCard key={`e${i}`} p={p} />)}
           </>}
           {step === 5 && d && (
             <Card>
@@ -667,7 +667,12 @@ function AgentFlow({ initialGoal }: { initialGoal?: AgentGoal }) {
         onConfirm={(revision) => { updateAgentProgress({ goal, confirmation: { goal, revision } }); setDraftReady(false); setDirty(false); setStep(4); }}
         onEnd={() => { setDraftReady(false); setDirty(false); setStep(2); }} />
       <Component step={step < 4 || !canRun ? 0 : step} onStatus={setRun} />
-      {step >= 4 && !canRun && <Card><CardHead icon={ShieldCheck} title="Mandate Needs Confirmation" text="Confirm the current mandate for this goal, then run the agent again." /></Card>}
+      {step >= 4 && !canRun && (
+        <Card><div className="p-1">{run.ready
+          ? <StalePlan />
+          : <CardHead icon={ShieldCheck} title="Mandate Needs Confirmation" text="Confirm the current mandate for this goal, then run the agent again." />}
+        </div></Card>
+      )}
       {step === 4 && run.ready && !run.busy && canRun && (
         <Card className="items-start"><div className="p-2"><Button onClick={() => setStep(5)}>Review the plan</Button></div></Card>
       )}
