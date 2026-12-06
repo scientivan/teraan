@@ -53,7 +53,7 @@ export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent)
   if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
   // The mandate's per-answer limit applies here too: a listing priced above it is not bought.
   if (opts.maxPriceHbar !== undefined && Number(listing.price.replace(/\s*HBAR/i, "")) > opts.maxPriceHbar) throw new Error(`${listing.name} costs ${listing.price}, above the mandate limit of ${opts.maxPriceHbar} HBAR per answer`);
-  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "Teraan's testnet buyer account" };
   emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   emit("market", `Asking ${listing.name} v${listing.version} (${listing.price}) to size the repayment`);
   const r = await purchase({

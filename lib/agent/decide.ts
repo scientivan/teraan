@@ -23,7 +23,7 @@ export type DecideOptions = {
   // Default: the demo wallets from the environment.
   owner?: Owner;
   // Who pays for answers: the user's fee account (funded from their wallet). Default: the app's
-  // demo buyer account. Never the owner's trading account, whose key the server does not hold.
+  // testnet buyer account. Never the owner's trading account, whose key the server does not hold.
   payer?: { accountId: string; key: string; label: string };
 };
 export type Owner = { hederaEvm: Hex; uniWallet: Hex; tokenId: bigint };
@@ -54,7 +54,7 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   const t0 = Date.now();
   const secondsLeft = () => (m.limits.decisionDeadlineSec ?? 180) - (Date.now() - t0) / 1000;
   const owner = opts.owner ?? demoOwner();
-  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "Teraan's testnet buyer account" };
   emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   const snap = async () => scopeSnapshot(await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId }), m);
   const raw: Snapshot = await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId });

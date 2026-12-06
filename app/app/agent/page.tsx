@@ -25,7 +25,7 @@ import { BrandMark, brandIcon } from "@/components/brand";
 import { FlowStepHeading, FlowSteps } from "@/components/flow-steps";
 import { MandateEditor } from "./mandate-editor";
 
-type RunStatus = { busy: boolean; ready: boolean; complete: boolean };
+type RunStatus = { busy: boolean; ready: boolean; complete: boolean; outcome?: string };
 type SignedPlan<T> = { plan: T & { mandateRevision: number }; mac: string };
 type RunView = { step: number; onStatus: (status: RunStatus) => void };
 
@@ -268,6 +268,7 @@ function ExposureAgent({ step, onStatus }: RunView) {
       busy: state === "deciding" || state === "executing",
       ready: !!d && state !== "deciding",
       complete: !!d && (d.outcome !== "act" || !!exec),
+      outcome: d?.outcome,
     });
   }, [d, exec, onStatus, state]);
 
@@ -646,7 +647,7 @@ function AgentFlow({ initialGoal, ask }: { initialGoal?: AgentGoal; ask?: string
 
   const goalInfo = GOALS.find((g) => g.id === goal)!;
   const valued = steps.map((x, i) => ({ ...x, value: [chosen ? goalInfo.title : undefined, draftReady || confirmed ? "Drafted from your words" : undefined,
-    confirmed && !dirty ? `Revision ${mandate.revision} confirmed` : undefined, run.ready ? "Plan ready" : run.busy ? "Running" : undefined, run.complete ? "Done" : undefined][i] }));
+    confirmed && !dirty ? `Revision ${mandate.revision} confirmed` : undefined, run.ready ? "Plan ready" : run.busy ? "Running" : undefined, run.complete ? (run.outcome === "escalate" ? "Needs your decision" : run.outcome === "hold" ? "Nothing to trade" : "Done") : undefined][i] }));
   return (
     <div className="flex flex-col gap-3">
       <PageHead icon={Bot} title="Agent" text="Tell the agent what to protect in plain words. It buys an expert answer only when that answer can change its plan, and every trade waits for your approval." />

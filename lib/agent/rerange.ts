@@ -61,7 +61,7 @@ export async function planRerange(opts: { baseUrl?: string; emit?: (e: AgentEven
   let listing = await readListing("lprange.teraan.eth", env("ENS_VERIFIER_WALLET") as Hex, ENS_RESOLVER);
   if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
   if (opts.maxPriceHbar !== undefined && Number(listing.price.replace(/\s*HBAR/i, "")) > opts.maxPriceHbar) throw new Error(`${listing.name} costs ${listing.price}, above the mandate limit of ${opts.maxPriceHbar} HBAR per answer`);
-  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "the app's demo buyer account" };
+  const payer = opts.payer ?? { accountId: await accountIdFor(env("BUYER_WALLET")), key: env("BUYER_KEY"), label: "Teraan's testnet buyer account" };
   emit("budget", `Answers are paid from ${payer.label} (${payer.accountId})`);
   emit("market", `Asking ${listing.name} (${listing.price}, models ${listing.model}) which width to use`);
   const r = await purchase({ listing, input: { p, widthsPct: WIDTHS, shocksPct: SHOCKS, depositUsd: valueUsd }, buyerAccountId: payer.accountId, buyerKey: payer.key });
