@@ -46,7 +46,7 @@ export default function Portfolio() {
 
       {error && <div className="mb-4"><Note icon={Gauge} title="Could not read the chains" tone="amber">{error}. Try Refresh in a few seconds.</Note></div>}
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <div className="panel m-1 p-4">
             <div className="flex items-end justify-between gap-4">
