@@ -67,7 +67,8 @@ Honest pitch wording: "The session quote is now signed by Intel TDX hardware on 
 
 - **CVM:** `teraan-harness`, app id `91d02dabbf53c8068a30976f236cfd3a777bc2ff`, `tdx.small`, dstack 0.6.5.
 - **Endpoint:** `https://91d02dabbf53c8068a30976f236cfd3a777bc2ff-8080.dstack-pha1-prod5.phala.network` (`/info` is public).
-- **Compose-hash:** `cb23f95ed221fc5d1880896423b06a3718deae70034568aaed18dd9ab83b949d`, read by the harness from its own RTMR3 event log and pinned in Vercel as `PHALA_COMPOSE_HASH`.
+- **Compose-hash:** `bd6eca919019f509dcc255e914a6076e35dd1c1f7399a012fc8ac5856f7da19a` since the self-service listing update (earlier `cb23f95e…949d`), read by the harness from its own RTMR3 event log and pinned in Vercel as `PHALA_COMPOSE_HASH`. The update kept the app id, so the derived keys (signer `0xfe77…288d`) and every sealed method stayed valid.
+- **Self-service gate test (6 Dec 2026):** `npx tsx scripts/buy.ts selfstress https://teraan.vercel.app` passed 9/9 with `tdx_quote` on the new hash. Settlement `0.0.11754108@1796528651.720202079`, HCS seq 85. The method was sealed in the browser by `/app/sell`, not by the operator.
 - **Keys derived inside the CVM:** signer `0xfe77740DCEd1b66B9360a9caA0Bc27BFCDFe288d`, fee payer `0x5BfC1660907d76C7681760465e9235918097e9AA` (Hedera `0.0.11754108`, created by a 20 HBAR testnet transfer from the Teraan account, [tx](https://hashscan.io/testnet/transaction/0.0.11749804@1796517347.788057731)).
 - **Methods resealed** to the CVM key with `scripts/seal-cvm.ts`. All five method hashes equal the ENS `method_hash` values.
 - **First deploy failed:** the start script was 152 KB and Linux refuses one argument over 128 KB (`exec /bin/sh: argument list too long`). `build.mjs` now gzips and base64-encodes the inlined files (compose 67 KB) and refuses to build over 120 KB.
