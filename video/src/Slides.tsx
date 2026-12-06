@@ -38,7 +38,7 @@ export function OpeningFrame({ frame, still = false, compact = false }: { frame:
 
   return (
     <Canvas>
-      <ProofTag label="Ilustrasi" />
+      <ProofTag label="Illustration" />
       <div className={"slide opening" + (compact ? " compact-opening" : "")} style={{ opacity }}>
         <div className="wordmark">
           <span className="stamp"><Stamp size={50} strokeWidth={2} /></span>
@@ -116,7 +116,7 @@ export function EvaluationFrame({ frame, still = false }: { frame: number; still
 export function Partners() {
   return (
     <Canvas>
-      <ProofTag label="Ilustrasi" />
+      <ProofTag label="Illustration" />
       <div className="slide partners">
         <h1>Where each partner fits</h1>
         <div className="partner-grid">

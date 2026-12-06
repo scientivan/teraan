@@ -1,6 +1,7 @@
 import { ArrowRight, Bot, Check, Coins, LockKeyhole, Stamp, Store } from "lucide-react";
 import { Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Canvas, CaptionBar, ProofTag } from "./layout";
+import captions from "./captions-en.json";
 import "./hook.css";
 
 export const hookSeconds = 12;
@@ -144,19 +145,15 @@ export function HookFrame({ time, cues = previewCues, previewCaptions = false }:
   cues?: PartnerCues;
   previewCaptions?: boolean;
 }) {
-  const caption = time < 3.5
-    ? "Half of Uniswap v3 LPs lost money versus holding."
-    : time < cues.hedera - 0.25
-      ? "On Teraan, agents find experts by ENS name,"
-      : time < cues.uniswap - 0.3
-        ? "pay on Hedera only after proof,"
-        : "and act on Uniswap, without either side exposing secrets.";
+  const caption = previewCaptions
+    ? captions.find(({ startMs, endMs }) => time * 1000 >= startMs && time * 1000 < endMs)
+    : undefined;
 
   return (
     <Canvas>
       {time < 3.5 ? <Study time={time} /> : time < 6 ? <PrivateExchange time={time} /> : <PartnerFlow time={time} cues={cues} />}
-      {time >= 3.5 && <ProofTag label="Ilustrasi" />}
-      {previewCaptions && <CaptionBar text={caption} />}
+      {time >= 3.5 && <ProofTag label="Illustration" />}
+      {caption && <CaptionBar text={caption.text} />}
     </Canvas>
   );
 }

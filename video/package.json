@@ -12,7 +12,7 @@
     "hook:stills": "npm run prepare:assets && remotion still src/index.ts Hook out/hook-02s.png --frame=60 && remotion still src/index.ts Hook out/hook-05s.png --frame=150 && remotion still src/index.ts Hook out/hook-11s.png --frame=330",
     "typecheck": "tsc --noEmit",
     "subtitles": "node scripts/export-subtitles.mjs",
-    "render:silent": "npm run prepare:assets && npm run prepare:footage && remotion render src/index.ts TeraanDemo out/teraan-demo-silent.mp4 --codec=h264 --muted --concurrency=1 --image-format=jpeg",
+    "render:silent": "npm run prepare:assets && npm run prepare:footage && remotion render src/index.ts TeraanDemo out/teraan-demo-silent.mp4 --codec=h264 --muted --concurrency=1 --image-format=jpeg --jpeg-quality=95 --crf=16",
     "render": "npm run prepare:assets && remotion render src/index.ts TeraanDemo out/teraan-demo.mp4 --props=out/edit.json --codec=h264 --audio-codec=aac"
   },
   "dependencies": {

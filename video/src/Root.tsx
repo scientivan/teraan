@@ -31,7 +31,7 @@ const portfolioPreview: AppClip = {
   width: 1470,
   height: 808,
   startFrame: 0,
-  proof: "Ilustrasi",
+  proof: "Illustration",
   detail: "Live app · Portfolio",
 };
 
@@ -71,7 +71,7 @@ export function Root() {
       <Composition id="AppPictureEdit" component={AppFootage} durationInFrames={appEnd - openingEnd} fps={fps} {...dimensions} />
       <Still id="OpeningPreview" component={() => <><Opening still /><CaptionBar text="Teraan comes from tanda tera, a stamp certifying a scale." /></>} {...dimensions} />
       <Still id="AppPreview" component={() => <><ClipFrame clip={portfolioPreview} still duration={1} /><CaptionBar text="My portfolio counts USDC on Hedera and in Uniswap." /></>} {...dimensions} />
-      <Still id="EvaluationPreview" component={() => <><Evaluation still /><CaptionBar text="Access to answers cut hand-backs from twenty to six and eliminated overselling." /></>} {...dimensions} />
+      <Still id="EvaluationPreview" component={() => <><Evaluation still /><CaptionBar text={"Access to answers cut hand-backs from\n20 to 6 and eliminated overselling."} /></>} {...dimensions} />
       <Composition
         id="TeraanDemo"
         component={Demo}

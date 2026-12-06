@@ -7,7 +7,7 @@ export const width = 1920;
 export const height = 1080;
 export const fps = 30;
 
-export type Proof = "Ilustrasi" | "Replay" | "Eksekusi testnet";
+export type Proof = "Illustration" | "Replay" | "Testnet execution";
 export type Crop = { left: number; top: number; right: number; bottom: number };
 export type AppClip = {
   src: string;
