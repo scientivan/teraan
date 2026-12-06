@@ -21,4 +21,7 @@
 | 6 Desember 2026 | OpenAI Codex dan Remotion | Merevisi storyboard agar berpusat pada aksi app live. Menyiapkan proyek [video](video/README.md) dan tiga frame review. | Dien memilih Remotion, referensi visual, dan tiga bagian slide. Dien mempertahankan tanggung jawab narasi dan persetujuan transaksi. | Remotion merender tiga PNG review dari desain Teraan, tangkapan Portfolio publik, dan artefak v3. Klip, suara, dan render penuh masih menunggu handoff. | Pembaruan brief video dalam percakapan |
 | 6 Desember 2026 | OpenAI Codex dan Remotion | Menambahkan [hook 12 detik](DEMO.md#storyboard-hook) dan komposisi animasi di [Hook.tsx](video/src/Hook.tsx). | Dien memilih dan menyetujui konsep serta naskah hook. | Codex memeriksa angka studi dan klaim partner. Narasi akhir dan sinkronisasi kata dengan kartu partner menunggu rekaman Dien. | Pembaruan brief hook dalam percakapan |
 
+**[Fakta]** Pada 6 Desember 2026, Codex menggunakan ImageGen untuk membuat [logo](public/brand/teraan-logo.png) dan [cover](public/brand/teraan-cover.png) berdasarkan arahan Dien untuk tampilan elegan dan sederhana.
+
+
 **[Inferensi]** Tambahkan entri saat AI membantu pekerjaan, lalu lengkapi dengan kontribusi serta bukti review yang benar-benar dilakukan. Catat alat lain beserta hasil yang dipakai jika kontribusinya masuk repo. Tautkan paket kerja, file, dan commit terkait saat tersedia. Gunakan konfigurasi contoh dan fixture publik untuk bukti yang dibagikan.
