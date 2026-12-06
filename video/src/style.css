@@ -41,16 +41,10 @@
   font-weight: 700;
 }
 
-.proof span {
+.proof span, .app-role {
   padding: 11px 17px;
   border-radius: 999px;
   background: #eae3fc;
-}
-
-.proof img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
 }
 
 .caption-lane {
@@ -59,6 +53,7 @@
   left: 112px;
   right: 112px;
   display: flex;
+  justify-content: center;
 }
 
 .caption {
@@ -71,6 +66,7 @@
   font-weight: 690;
   line-height: 1.24;
   letter-spacing: -.023em;
+  text-align: center;
   white-space: pre-line;
   text-wrap: pretty;
 }
@@ -220,33 +216,30 @@
 .app-header {
   position: absolute;
   inset: 14px 0 auto;
+  height: 74px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 24px;
+  grid-template-columns: minmax(170px, 1fr) minmax(0, max-content) minmax(170px, 1fr);
+  align-items: center;
 }
 
-.app-heading h1 {
+.app-header h1 {
+  grid-column: 2;
   margin: 0;
   font-size: 30px;
   font-weight: 720;
   line-height: 34px;
   letter-spacing: -.025em;
+  text-align: center;
 }
 
-.app-actor,.clip-evidence {
-  margin: 0;
-  font-size: 18px;
-  line-height: 23px;
-}
-
-.app-actor {
-  color: #333;
-  font-weight: 670;
-}
-
-.proof.app-proof {
-  position: static;
+.app-role {
+  grid-column: 3;
+  align-self: start;
+  justify-self: end;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .app-box {
@@ -256,17 +249,6 @@
   border-radius: 24px;
   background: #231e1d;
   box-shadow: 0 11px 31px #1c1b1b30, 0 0 0 1px #16161626;
-}
-
-.clip-evidence {
-  color: #50504e;
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-}
-
-.clip-evidence a {
-  color: inherit;
-  text-underline-offset: 4px;
 }
 
 .evaluation h1 {

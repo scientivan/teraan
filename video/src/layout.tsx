@@ -8,6 +8,7 @@ export const height = 1080;
 export const fps = 30;
 
 export type Proof = "Illustration" | "Replay" | "Testnet execution";
+export type AppRole = "Wallet owner" | "Buyer agent" | "Expert seller" | "Verifier";
 export type Crop = { left: number; top: number; right: number; bottom: number };
 export type AppClip = {
   src: string;
@@ -15,24 +16,16 @@ export type AppClip = {
   height: number;
   crop?: Crop;
   startFrame: number;
-  proof: Proof;
   feature: string;
-  actor: string;
-  logo?: "phala";
-  evidence?: { text: string; url?: string };
+  actor: AppRole;
 };
 
 export function Canvas({ children }: { children: ReactNode }) {
   return <AbsoluteFill className="canvas">{children}</AbsoluteFill>;
 }
 
-export function ProofTag({ label, logo, inline = false }: { label: Proof; logo?: AppClip["logo"]; inline?: boolean }) {
-  return (
-    <div className={inline ? "proof app-proof" : "proof"}>
-      {logo && <Img src={staticFile("brand/" + logo + ".svg")} />}
-      <span>{label}</span>
-    </div>
-  );
+export function ProofTag({ label }: { label: Proof }) {
+  return <div className="proof"><span>{label}</span></div>;
 }
 
 export function CaptionBar({ text }: { text: string }) {
@@ -74,16 +67,8 @@ export function ClipFrame({ clip, duration, still = false, caption }: ClipFrameP
     <Canvas>
       <div className="app-layout" style={{ width: frameWidth }}>
         <header className="app-header">
-          <div className="app-heading">
-            <h1>{clip.feature}</h1>
-            <p className="app-actor">{clip.actor}</p>
-            {clip.evidence && (
-              <p className="clip-evidence">
-                {clip.evidence.url ? <a href={clip.evidence.url} target="_blank" rel="noreferrer">{clip.evidence.text}</a> : clip.evidence.text}
-              </p>
-            )}
-          </div>
-          <ProofTag label={clip.proof} logo={clip.logo} inline />
+          <h1>{clip.feature}</h1>
+          <span className="app-role">{clip.actor}</span>
         </header>
         <div className="app-box" style={{ height: frameHeight }}>
           {still ? (

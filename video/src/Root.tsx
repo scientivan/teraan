@@ -1,7 +1,7 @@
 import type { Caption } from "@remotion/captions";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Composition, Sequence, Still, staticFile, useCurrentFrame } from "remotion";
-import type { AppClip, Proof } from "./layout";
+import type { AppClip, AppRole } from "./layout";
 import { CaptionBar, ClipFrame, NarrationCaptions, captionAtFrame, fps, height, width } from "./layout";
 import { Evaluation, Opening, Partners } from "./Slides";
 import { Hook, hookSeconds, type PartnerCues } from "./Hook";
@@ -22,8 +22,7 @@ type DemoProps = { edit: Edit | null };
 
 const pictureClips: TimedClip[] = appCut.map((clip) => ({
   ...clip,
-  proof: clip.proof as Proof,
-  logo: clip.logo === "phala" ? "phala" : undefined,
+  actor: clip.actor as AppRole,
 }));
 
 const portfolioPreview: AppClip = {
@@ -31,8 +30,7 @@ const portfolioPreview: AppClip = {
   width: 1470,
   height: 808,
   startFrame: 0,
-  proof: "Illustration",
-  feature: "Reading balances across networks",
+  feature: "The owner checks balances on Hedera and Uniswap.",
   actor: "Wallet owner",
 };
 
