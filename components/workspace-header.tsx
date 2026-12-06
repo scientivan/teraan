@@ -30,7 +30,7 @@ export function WorkspaceHeader() {
   const router = useRouter();
   const preferred = useSyncExternalStore<WorkspaceRole>(subscribeRole, preferredRole, () => "buy");
   const sellerRoute = path === "/app/sell" || path.startsWith("/app/sell/");
-  const buyerRoute = NAV.buy.some(({ href }) => href === path) || path === "/app/mandate";
+  const buyerRoute = NAV.buy.some(({ href }) => href === path) || ["/app/mandate", "/app/receipts", "/app/eval"].includes(path) || path.startsWith("/app/market/");
   const role = sellerRoute ? "sell" : buyerRoute ? "buy" : preferred;
 
   function switchRole(next: WorkspaceRole) {
@@ -61,7 +61,7 @@ export function WorkspaceHeader() {
 
       <nav aria-label="Workspace" className="top-nav">
         {NAV[role].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={path === href || (href === "/app/sell/listings" && path.startsWith(href)) ? "page" : undefined} className="top-nav-item" title={label}>
+          <Link key={href} href={href} aria-current={path === href || ((href === "/app/sell/listings" || href === "/app/market") && path.startsWith(href + "/")) ? "page" : undefined} className="top-nav-item" title={label}>
             <Icon size={17} strokeWidth={2} aria-hidden /><span>{label}</span>
           </Link>
         ))}

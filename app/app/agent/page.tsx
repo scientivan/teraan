@@ -103,7 +103,7 @@ function Offers({ v }: { v: OfferVerdict[] }) {
         {v.map((o) => (
           <div key={o.name} className="anim-row flex items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
             {o.reason.startsWith("chosen") ? <BadgeCheck size={16} className="text-blue" aria-hidden /> : o.ok ? <CircleDashed size={16} className="text-ink-3" aria-hidden /> : <Ban size={16} className="text-red" aria-hidden />}
-            <span className="text-[13.5px] font-bold">{o.name}</span>
+            <Link href={`/app/market/${o.name.replace(/\.teraan\.eth$/, "")}`} className="text-[13.5px] font-bold underline-offset-2 hover:underline">{o.name}</Link>
             <span className="text-[12.5px] text-ink-2">{o.reason}</span>
             <span className="ml-auto text-[13px] font-semibold tnum">{o.priceHbar} HBAR</span>
           </div>

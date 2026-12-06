@@ -88,7 +88,7 @@ function ReceiptPaper({ run }: { run: ReturnType<typeof useRuns>[0][number] }) {
           {d.purchases.map((p, i) => (
             <div key={i} className="flex items-center gap-2 border-b border-line-soft py-2.5 text-[13.5px]">
               {p.accepted ? <BadgeCheck size={15} className="shrink-0 text-green-ink" aria-hidden /> : <Ban size={15} className="shrink-0 text-red" aria-hidden />}
-              <span className="min-w-0 truncate">{p.listing}</span>
+              <a href={`/app/market/${p.listing.replace(/\.teraan\.eth$/, "")}`} className="min-w-0 truncate underline-offset-2 hover:underline">{p.listing}</a>
               <span className="ml-auto font-semibold tnum">{p.accepted ? <a className="underline decoration-line" href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`} target="_blank" rel="noreferrer">{p.priceHbar} HBAR</a> : "refused"}</span>
             </div>
           ))}

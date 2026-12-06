@@ -15,7 +15,7 @@ export function LiveMarket() {
           <div key={l?.name ?? i} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 bg-card px-4 py-3 first:rounded-t-xl last:rounded-b-xl sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_auto]">
             {l ? (
               <>
-                <span className="flex min-w-0 flex-col"><span className="text-[17px] font-bold wrap-anywhere">{catalogTitle(l)}</span><span className="text-[13.5px] font-semibold text-ink-3 wrap-anywhere">{l.name}</span></span>
+                <span className="flex min-w-0 flex-col"><a href={`/app/market/${l.name.replace(/\.teraan\.eth$/, "")}`} className="text-[17px] font-bold wrap-anywhere underline-offset-2 hover:underline">{catalogTitle(l)}</a><span className="text-[13.5px] font-semibold text-ink-3 wrap-anywhere">{l.name}</span></span>
                 <span className="text-[15px] font-semibold text-ink-2 max-sm:hidden">{SERVICE[l.service] ?? l.service}</span>
                 <span className="text-right text-[15px] font-bold tnum">{l.price}</span>
                 {l.status === "active" && l.proofValid && <span className="max-sm:hidden inline-flex items-center gap-1 rounded-full bg-blue-soft px-2.5 py-0.5 text-[13px] font-semibold text-blue-ink"><BadgeCheck size={14} aria-hidden />Verified</span>}

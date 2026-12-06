@@ -1,8 +1,9 @@
 "use client";
 // Shared pieces for showing one ENS listing: Market cards and dialog, and the seller's detail page.
+import Link from "next/link";
 import { Activity, Fingerprint, Tag, Timer } from "lucide-react";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
-import { catalogDescription } from "@/lib/ui/market";
+import { catalogDescription, catalogTitle } from "@/lib/ui/market";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Chip, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
@@ -68,6 +69,60 @@ export function Detail({ l }: { l: ResolvedListing }) {
         </p>
       </div>
     </div>
+  );
+}
+
+
+// A real slice of the listing, drawn as the card's picture: what it answers and what it covers.
+export function OfferArt({ l }: { l: ResolvedListing }) {
+  const rows = [...l.coverage.scenarios, ...l.coverage.chains].map((x) => x.replace(/[_-]/g, " ")).slice(0, 3);
+  return (
+    <div className="offer-art" style={{ background: AVATAR[l.service] ?? "#6b7280" }}>
+      <div className="offer-art-inner">
+        <div className="flex items-start justify-between gap-2">
+          <span className="line-clamp-2 text-[13px] font-bold leading-snug">{QUESTION[l.service] ?? SERVICE[l.service] ?? l.service}</span>
+          <span className={`offer-badge ${isVerified(l) ? "" : "offer-badge-off"}`}>{isVerified(l) ? "VERIFIED" : "UNVERIFIED"}</span>
+        </div>
+        <ul className="mt-1.5 space-y-1">
+          {rows.map((r, i) => (
+            <li key={r + i} className="flex items-center gap-2 text-[12px] font-semibold capitalize text-ink-2">
+              <span className="shrink-0">{r}</span>
+              <span className="offer-bar" style={{ opacity: 1 - i * 0.25 }} aria-hidden />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+export function OfferCard({ l, onView }: { l: ResolvedListing; onView: () => void }) {
+  const description = catalogDescription(l);
+  const seller = l.seller ? short(l.seller, 4) : "Teraan";
+  return (
+    <article className="offer-card">
+      <OfferArt l={l} />
+      <div className="flex items-center gap-2">
+        <span className="offer-chip"><BrandMark id={SERVICE_BRAND[l.service] ?? "ens"} size={14} />{SERVICE[l.service] ?? l.service}</span>
+        {!LISTING_LABELS.includes(label(l)) && <span className="offer-chip">Self-service</span>}
+      </div>
+      <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug tracking-tight wrap-anywhere">{catalogTitle(l)}</h3>
+      <p className="line-clamp-2 min-h-[2.6em] text-[13.5px] leading-snug text-ink-2 wrap-anywhere">{description || "No description on ENS yet."}</p>
+      <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+        <span className="inline-flex items-center gap-1"><Timer size={13} aria-hidden />{l.etaSec ? `${l.etaSec}s` : "n/a"}</span>
+        <span className="h-3 w-px bg-white/20" aria-hidden />
+        <span className="inline-flex min-w-0 items-center gap-1"><BrandMark id="gemini" size={13} /><span className="truncate">{l.model.split(",")[0]}</span></span>
+        <span className="h-3 w-px bg-white/20" aria-hidden />
+        <span>v{l.version || "?"}</span>
+      </div>
+      <div className="flex items-center gap-2 text-[13px] font-semibold">
+        <Avatar l={l} size={24} /><span className="truncate">{l.name}</span>{l.seller ? <Link href={`/app/market/seller/${l.seller}`} className="ml-auto shrink-0 text-[12px] text-ink-3 underline-offset-2 hover:text-ink hover:underline">by {seller}</Link> : <span className="ml-auto shrink-0 text-[12px] text-ink-3">by Teraan</span>}
+      </div>
+      <div className="offer-foot">
+        <span className="text-[12.5px] text-ink-3">Per answer <b className="ml-1 inline-flex items-center gap-1 text-[17px] text-ink"><BrandMark id="hbar" size={15} />{l.price || "n/a"}</b></span>
+        <button type="button" onClick={onView} className="offer-view" aria-label={`View ${l.name}`}>View</button>
+      </div>
+    </article>
   );
 }
 

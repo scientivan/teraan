@@ -198,6 +198,32 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
           <p>This goal uses the budget per answer. The other limits below apply to the stablecoin exposure goal.</p>
         </>}
       </div>
+      {goal === "exposure" && <>
+        <h3 className="mt-1 text-[14px] font-semibold">Two Questions That Change the Mandate</h3>
+        <div className="grid gap-3 md:grid-cols-2">
+          {[
+            { q: "What should count toward the cap?", picked: places.length === 1 && places[0] === "hedera" ? 1 : 0, options: [
+              { title: "Every place the wallet found USDC", text: "Hedera balance, Unichain wallet, and the USDC inside your Uniswap position.", pick: () => edit((x) => { x.goal.places = ["hedera", "uni_wallet", "uni_lp"]; x.goal.scope = undefined; }) },
+              { title: "The Hedera balance only", text: "Ignore the Unichain wallet and the Uniswap position.", pick: () => edit((x) => { x.goal.places = ["hedera"]; x.goal.scope = undefined; }) },
+            ] },
+            { q: "When the cap is at risk, what should the agent do?", picked: cur.goal.onBreach === "notify" ? 1 : 0, options: [
+              { title: "Prepare a plan for me to approve", text: "It may buy an expert answer, then shows trades. Nothing moves until you approve.", pick: () => edit((x) => { x.goal.onBreach = "plan"; }) },
+              { title: "Only tell me", text: "It reports the risk and stops. No answers bought, no trades prepared.", pick: () => edit((x) => { x.goal.onBreach = "notify"; }) },
+            ] },
+          ].map((g) => (
+            <fieldset key={g.q} className="panel flex flex-col gap-2 p-3">
+              <legend className="sr-only">{g.q}</legend>
+              <p className="text-[14px] font-semibold" aria-hidden>{g.q}</p>
+              {g.options.map((o, i) => (
+                <button key={o.title} type="button" role="radio" aria-checked={g.picked === i} onClick={o.pick} className="choice-card">
+                  <span className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2 ${g.picked === i ? "border-[#8fa7ff]" : "border-ink-3"}`} aria-hidden>{g.picked === i && <span className="size-2 rounded-full bg-[#8fa7ff]" />}</span>
+                  <span><span className="block text-[14px] font-semibold">{o.title}</span><span className="mt-0.5 block text-[12.5px] text-ink-2">{o.text}</span></span>
+                </button>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      </>}
       <h3 className="mt-1 text-[14px] font-semibold">The Main Numbers</h3>
       <div className="grid gap-2 md:grid-cols-2">
         <div className="panel">
@@ -215,12 +241,6 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
       <details className="panel role-disclosure p-3">
         <summary><span className="flex items-center gap-2"><Settings2 size={17} aria-hidden />Advanced Settings</span><ChevronDown size={16} aria-hidden /></summary>
         <div className="mt-3">
-          <div className="panel p-3">
-            <label htmlFor="on-breach" className="mr-3 text-sm">If the cap is at risk</label>
-            <select id="on-breach" className="rounded-lg border border-line bg-card p-2 text-sm" value={cur.goal.onBreach ?? "plan"} onChange={(e) => edit((x) => { x.goal.onBreach = e.target.value === "notify" ? "notify" : "plan"; })}>
-              <option value="plan">Prepare a plan</option><option value="notify">Only notify me</option>
-            </select>
-          </div>
           <section className="mt-3">
             <h4 className="px-1 text-[14px] font-semibold">Accounts, Networks, and Assets</h4>
             <p className="px-1 text-[13px] text-ink-2">What counts toward the cap, where the agent may trade, and on which account.</p>
