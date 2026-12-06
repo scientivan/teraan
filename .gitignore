@@ -32,3 +32,10 @@ tee/harness/app/
 
 # foundry
 contracts/cache/
+
+# Local demo media and Remotion outputs
+/Bisik Demo Video.mp4
+/video/public/brand/
+/video/public/clips/
+/video/public/audio/
+/video/out/

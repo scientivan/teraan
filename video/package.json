@@ -1,0 +1,28 @@
+{
+  "name": "teraan-demo-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "prepare:assets": "node scripts/prepare-assets.mjs",
+    "studio": "npm run prepare:assets && remotion studio src/index.ts",
+    "stills": "npm run prepare:assets && remotion still src/index.ts OpeningPreview out/opening.png && remotion still src/index.ts AppPreview out/app.png && remotion still src/index.ts EvaluationPreview out/evaluation.png",
+    "typecheck": "tsc --noEmit",
+    "render": "npm run prepare:assets && remotion render src/index.ts TeraanDemo out/teraan-demo.mp4 --props=out/edit.json --codec=h264 --audio-codec=aac"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@remotion/captions": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "lucide-react": "1.88.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "5.9.3"
+  }
+}
