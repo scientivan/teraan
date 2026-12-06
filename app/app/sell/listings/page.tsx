@@ -1,6 +1,7 @@
 "use client";
 
-import { List, RefreshCw, Tag } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, List, RefreshCw, Tag } from "lucide-react";
 import { BrandMark, brandIcon } from "@/components/brand";
 import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, PageHead } from "@/components/ui";
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
@@ -30,7 +31,7 @@ export default function YourMethods() {
       ) : (
         <div className="panel overflow-x-auto" aria-busy={loading}>
           <table className="data-table">
-            <thead><tr><th>Method</th><th>Status</th><th>Version</th><th>Price</th><th>ENS</th></tr></thead>
+            <thead><tr><th>Method</th><th>Status</th><th>Version</th><th>Price</th><th>ENS</th><th><span className="sr-only">Open</span></th></tr></thead>
             <tbody>
               {methods.map((listing) => {
                 const verified = listing.status === "active" && listing.proofValid;
@@ -38,13 +39,14 @@ export default function YourMethods() {
                 return (
                   <tr key={listing.name}>
                     <td className="min-w-48">
-                      <span className="block font-semibold text-ink">{catalogTitle(listing)}</span>
+                      <Link href={`/app/sell/listings/${listing.name.replace(/\.teraan\.eth$/, "")}`} className="block font-semibold text-ink underline-offset-2 hover:underline">{catalogTitle(listing)}</Link>
                       {description && <span className="block max-w-md text-[13px] text-ink-2 wrap-anywhere">{description}</span>}
                     </td>
                     <td><Chip tone={verified ? "green" : "amber"}>{verified ? "Active" : listing.status === "active" ? "Unverified" : "Revoked"}</Chip></td>
                     <td>{listing.version}</td>
                     <td><span className="flex items-center gap-1.5"><BrandMark id="hbar" size={15} />{listing.price}</span></td>
                     <td><span className="flex items-center gap-1.5"><BrandMark id="ens" size={16} /><ExtLink href={`https://sepolia.app.ens.domains/${listing.name}`}>{listing.name}</ExtLink></span></td>
+                    <td><Link href={`/app/sell/listings/${listing.name.replace(/\.teraan\.eth$/, "")}`} aria-label={`Details of ${listing.name}`} className="grid size-8 place-items-center rounded-full hover:bg-white/10"><ChevronRight size={16} aria-hidden /></Link></td>
                   </tr>
                 );
               })}

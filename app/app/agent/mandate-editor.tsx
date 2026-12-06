@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, HandCoins, LogOut, Route, Settings2, Signature, Store, Target, Timer, TrendingUp, Undo2, Wallet } from "lucide-react";
+import { BadgeCheck, ChevronDown, Clock, Coins, FileCode2, Gauge, LogOut, Route, Settings2, Store, Target, Timer, TrendingUp, Wallet } from "lucide-react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
 import type { Mandate } from "@/lib/agent/types";
 import { DEMO_PRESETS } from "@/lib/agent/presets";
@@ -9,7 +9,7 @@ import { useMandate, type AgentGoal } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
 import { useFeeAccount } from "@/lib/ui/fee";
 import { placesOf } from "@/lib/agent/policy";
-import { Button, CardHead, Explain, Note, Row, short } from "@/components/ui";
+import { Button, Explain, Note, Row, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 
 // Fields that are missing, out of range, or contradict each other. Confirm stays off until none are left.
@@ -211,7 +211,7 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
           <NumField icon={Coins} label="Budget per session" help="Total for the stablecoin goal" unit="HBAR" step={0.1} value={cur.serviceBudget.perSessionHbar} error={bad.perSessionHbar} onChange={(v) => edit((x) => { x.serviceBudget.perSessionHbar = v; })} />
         </div>
       </div>
-      {w.connected && <div className="panel"><Row icon={brandIcon("hedera")} label="Fee account" value={fee.status?.accountId ?? "Set up in Advanced Settings"} /></div>}
+      {w.connected && <div className="panel"><Row icon={brandIcon("hedera")} label="Fee account" value={fee.status ? `${fee.status.accountId}, ${fee.status.balanceHbar.toFixed(2)} HBAR` : "Open it from the wallet menu"} /></div>}
       <details className="panel role-disclosure p-3">
         <summary><span className="flex items-center gap-2"><Settings2 size={17} aria-hidden />Advanced Settings</span><ChevronDown size={16} aria-hidden /></summary>
         <div className="mt-3">
@@ -294,24 +294,6 @@ export function MandateEditor({ goal, step, initialText = "", onDraft, onTextCha
               <Row icon={FileCode2} label="Tokens" value="USDC, WETH, HBAR" />
             </div>
           </div>
-          <section className="mt-4">
-            <CardHead icon={HandCoins} title="Pay for Answers from Your Wallet" text={<>Sign once to open a fee account for this mandate, then send it the session budget from your wallet. Unspent HBAR comes back to you whenever you ask.<Explain term="x402 and fee accounts">x402 on Hedera needs a native Hedera transfer signed by the payer, and MetaMask cannot sign that format. So your wallet funds a fee account tied to your signature and this mandate, and the app signs each x402 payment from it, only within your budget.</Explain></>} />
-            <div className="panel mt-2">
-              <Row icon={Wallet} label="Paid by" value={!feeOwner ? "Teraan's testnet buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
-              <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
-              {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
-            </div>
-            
-            {fee.err && <p className="px-3 text-[12.5px] font-semibold text-red">{fee.err}</p>}
-            <div className="mt-2 flex flex-wrap gap-2">
-              {!feeOwner ? <span className="text-[12.5px] text-ink-2">Connect a wallet in the wallet menu to pay with your own HBAR.</span>
-                : !fee.auth ? <Button icon={Signature} onClick={fee.authorize} disabled={!!fee.busy}>{fee.busy ?? "Sign to open the fee account"}</Button>
-                : <>
-                  <Button icon={HandCoins} onClick={() => fee.fund(cur.serviceBudget.perSessionHbar)} disabled={!!fee.busy || cur.serviceBudget.perSessionHbar <= 0}>{fee.busy === "Waiting for your wallet" ? fee.busy : `Fund ${cur.serviceBudget.perSessionHbar} HBAR`}</Button>
-                  <Button kind="ghost" icon={Undo2} onClick={fee.refund} disabled={!!fee.busy || !fee.status?.balanceHbar}>{fee.busy === "Returning unspent HBAR" ? fee.busy : "Return unspent HBAR"}</Button>
-                </>}
-            </div>
-          </section>
         </div>
       </details>
       {Object.keys(bad).length > 0 && <div role="alert"><Note icon={Gauge} title="Limits to Review" tone="amber">{Object.values(bad).join(" ")}</Note></div>}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Brain, ChevronDown, ReceiptText, Stamp, Wallet } from "lucide-react";
 import { AskBar } from "./ask-bar";
+import { FeeAccount } from "./fee-account";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { NAV, type WorkspaceRole } from "./nav";
 import { WalletButton } from "./wallet-button";
@@ -58,26 +59,26 @@ export function WorkspaceHeader() {
         </span>
       </Link>
 
-      <div className="role-switch" role="radiogroup" aria-label="Who you are using Teraan as" data-role={role}>
-        <span className="role-thumb" aria-hidden />
-        <button type="button" role="radio" aria-checked={role === "buy"} onClick={() => switchRole("buy")} title="Your agent buys expert answers for your wallet">
-          <Wallet size={16} aria-hidden /><span>Wallet Owner</span>
-        </button>
-        <button type="button" role="radio" aria-checked={role === "sell"} onClick={() => switchRole("sell")} title="You sell methods that agents pay for">
-          <Brain size={16} aria-hidden /><span>Expert</span>
-        </button>
-      </div>
-
       <nav aria-label="Workspace" className="top-nav">
         {NAV[role].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="top-nav-item" title={label}>
+          <Link key={href} href={href} aria-current={path === href || (href === "/app/sell/listings" && path.startsWith(href)) ? "page" : undefined} className="top-nav-item" title={label}>
             <Icon size={17} strokeWidth={2} aria-hidden /><span>{label}</span>
           </Link>
         ))}
       </nav>
 
+      <div className="header-ask"><AskBar role={role} /></div>
+
       <div className="flex shrink-0 items-center gap-2">
-        <AskBar role={role} />
+        <div className="role-switch" role="radiogroup" aria-label="Who you are using Teraan as" data-role={role}>
+          <span className="role-thumb" aria-hidden />
+          <button type="button" role="radio" aria-checked={role === "buy"} onClick={() => switchRole("buy")} title="Your agent buys expert answers for your wallet">
+            <Wallet size={16} aria-hidden /><span>Wallet Owner</span>
+          </button>
+          <button type="button" role="radio" aria-checked={role === "sell"} onClick={() => switchRole("sell")} title="You sell methods that agents pay for">
+            <Brain size={16} aria-hidden /><span>Expert</span>
+          </button>
+        </div>
         <details ref={menu} className="relative z-30" onKeyDown={(e) => { if (e.key === "Escape" && e.currentTarget.open) { e.currentTarget.open = false; e.currentTarget.querySelector("summary")?.focus(); } }}>
           <summary aria-label="Wallet" className="account-trigger">
             <span className="account-avatar">{address ? address.slice(2, 3).toUpperCase() : "D"}<span className="account-status" data-connected={wallet.connected || undefined} aria-hidden /></span>
@@ -89,6 +90,7 @@ export function WorkspaceHeader() {
           </summary>
           <div className="wallet-popover">
             <WalletButton wallet={wallet} />
+            <FeeAccount />
             <Link href="/app/receipts" className="account-link" onClick={() => { if (menu.current) menu.current.open = false; }}><ReceiptText size={16} aria-hidden />Wallet Receipts</Link>
           </div>
         </details>

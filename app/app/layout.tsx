@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SourceToast } from "@/components/source-toast";
 import { WorkspaceHeader } from "@/components/workspace-header";
 
@@ -5,9 +6,9 @@ import { WorkspaceHeader } from "@/components/workspace-header";
 export default function AppLayout({ children }: LayoutProps<"/app">) {
   return (
     <div className="glass-window">
-      <WorkspaceHeader />
+      <Suspense fallback={<header className="workspace-header" aria-hidden />}><WorkspaceHeader /></Suspense>
       <main id="workspace-content" className="workspace-content">{children}</main>
-      <SourceToast />
+      <Suspense fallback={null}><SourceToast /></Suspense>
     </div>
   );
 }
