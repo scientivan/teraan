@@ -15,17 +15,23 @@ export function DetailSheet({ title, subtitle, art, children, onClose }: {
   const titleId = useId();
   const subtitleId = useId();
   const pressedOnBackdrop = useRef(false);
+  const hiding = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
     dialog.showModal();
     closeRef.current?.focus();
+    // Next keeps a route it leaves mounted but hidden. A modal dialog left open there makes
+    // the page the user moved to inert, so close it whenever this effect is torn down.
+    // The close is silent: React also runs this cleanup on a Strict Mode remount, which must not
+    // clear the caller's state.
+    return () => { if (dialog.open) { hiding.current = true; dialog.close(); } };
   }, []);
 
   return (
     <dialog ref={dialogRef} className="detail-sheet" aria-labelledby={titleId} aria-describedby={subtitle ? subtitleId : undefined}
-      onClose={onClose}
+      onClose={() => { if (hiding.current) { hiding.current = false; return; } onClose(); }}
       onPointerDown={(event) => { pressedOnBackdrop.current = event.target === event.currentTarget; }}
       onClick={(event) => {
         if (pressedOnBackdrop.current && event.target === event.currentTarget) event.currentTarget.close();

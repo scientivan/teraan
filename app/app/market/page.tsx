@@ -88,7 +88,7 @@ export default function Market() {
       {viewing && (
         <DetailSheet title={catalogTitle(viewing)} subtitle={`${viewing.name}, ${SERVICE[viewing.service] ?? viewing.service}`} onClose={() => setOpen(undefined)} art={<Avatar l={viewing} size={56} />}>
           <Detail l={viewing} />
-          <Link href={`/app/market/${viewing.name.replace(/\.teraan\.eth$/, "")}`} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-blue px-4.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc,inset_0_1px_#ffffff38] transition-[background-color,scale] duration-200 hover:bg-blue-hover active:scale-[.97]">Open the full listing page<ArrowRight size={16} aria-hidden /></Link>
+          <Link href={`/app/market/${viewing.name.replace(/\.teraan\.eth$/, "")}`} onClick={() => setOpen(undefined)} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-blue px-4.5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc,inset_0_1px_#ffffff38] transition-[background-color,scale] duration-200 hover:bg-blue-hover active:scale-[.97]">Open the full listing page<ArrowRight size={16} aria-hidden /></Link>
         </DetailSheet>
       )}
       {about && (
