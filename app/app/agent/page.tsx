@@ -213,6 +213,10 @@ function ExposureAgent({ step, onStatus }: RunView) {
   const sentRef = useRef<Sent[]>([]);
   const [sentN, setSentN] = useState(0); // sent hashes so far, for the "Continue" label
   const [txs, setTxs] = useState<{ t: TxReq; phase: "ask" | "sent"; hash?: string }[]>([]);
+  // Quotes age out; approving a stale plan would only be refused by the wallet guard.
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setClock(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const quoteExpired = !!run && clock > Date.parse(run.decision.snapshot.takenAt) + run.decision.mandate.limits.quoteMaxAgeSec * 1000;
 
   const q1 = events.find((e) => e.phase === "public_plan")?.data as Question | undefined;
   const aiSteps = events.filter((e) => e.phase === "ai" && e.data).map((e) => e.data as AiStep);
@@ -316,7 +320,7 @@ function ExposureAgent({ step, onStatus }: RunView) {
                   {!isWallet && <><label htmlFor="passcode" className="sr-only">Operator passcode</label>
                   <input id="passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
                     className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
-                  <Button icon={state === "executing" ? Loader2 : isWallet ? Signature : BadgeCheck} onClick={approve} disabled={state !== "decided" || !!exec}>{state === "executing" ? "Waiting for the wallet" : exec ? "Executed" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and execute"}</Button>
+                  <Button icon={state === "executing" ? Loader2 : isWallet ? Signature : BadgeCheck} onClick={approve} disabled={state !== "decided" || !!exec || (quoteExpired && state === "decided")}>{state === "executing" ? "Waiting for the wallet" : exec ? "Executed" : quoteExpired && state === "decided" ? "Quotes expired, run the agent again" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and execute"}</Button>
                   <span className="text-[12.5px] text-ink-2">{isWallet ? "Your wallet asks you to sign each trade. Uniswap goes first, then the agent re-reads both chains and sizes the SaucerSwap trade from what happened." : "Trades move testnet funds from Teraan's accounts, so the operator passcode is needed. Connect your own wallet to sign trades yourself."}<Explain term="Two approvals">Confirming the mandate only lets the agent buy answers. Trades need this second approval, after the plan and fresh quotes are shown.</Explain></span>
                 </div>
               )}
