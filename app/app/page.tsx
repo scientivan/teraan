@@ -48,10 +48,12 @@ export default function Portfolio() {
   const [[lastRun]] = useRuns();
   const w = useWallet();
   const goal = progress.goal ?? (mandate.approvedAt ? "exposure" : undefined);
-  const confirmed = !!mandate.approvedAt && (progress.confirmation?.goal ?? "exposure") === goal;
+  const confirmed = !!mandate.approvedAt && (progress.confirmation
+    ? progress.confirmation.goal === goal && progress.confirmation.revision === mandate.revision
+    : goal === "exposure");
   const complete = confirmed && (goal === "exposure"
     ? !!lastRun && lastRun.decision.mandate.revision === mandate.revision && (lastRun.decision.outcome !== "act" || !!lastRun.execution)
-    : progress.plan?.goal === goal && progress.plan.revision === mandate.revision && progress.plan.complete);
+    : !!progress.plan && progress.plan.goal === goal && progress.plan.revision === mandate.revision && progress.plan.complete);
   const o = w.discovery?.owner;
   const q = o ? `?hedera=${o.hederaEvm}&uni=${o.uniWallet}&tokenId=${o.tokenId}${w.discovery?.loanWallet ? `&loan=${w.discovery.loanWallet}` : ""}` : "";
   const current = result?.query === q ? result : undefined;

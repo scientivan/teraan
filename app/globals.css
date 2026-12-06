@@ -220,11 +220,17 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   .workspace-header { flex-wrap: wrap; padding: 10px 12px; gap: 10px; }
   .top-nav { order: 3; width: 100%; justify-content: center; }
   .top-nav-item { padding-inline: 9px; font-size: 13px; }
+  nav[aria-label="Page sections"] .top-nav-item span { display: none; }
+  nav[aria-label="Page sections"] .top-nav-item[aria-current] span { display: inline; }
   .brand-text, .account-text { display: none; }
   .workspace-content { padding: 14px 12px 28px; }
 }
 .workspace-role.segmented { flex-wrap: nowrap; }
 .workspace-role button { min-height: 38px; white-space: nowrap; }
+@media (max-width: 480px) {
+  .workspace-role.segmented button { padding-inline: 8px; font-size: 12px; }
+  .workspace-header .account-trigger { gap: 4px; }
+}
 
 .panel.goal-primary {
   background: var(--blue);

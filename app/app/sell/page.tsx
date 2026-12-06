@@ -212,13 +212,13 @@ export default function Sell() {
         steps={STEP_TITLES.map((title, i) => ({
           title,
           done: i === 6 ? active : visited > i + 1 && !errors[i],
-          locked: i + 1 === step ? undefined : busy || written ? "The listing is being published or verified."
+          locked: i + 1 === step ? undefined : busy || written ? "Publishing has started."
             : i + 1 > visited || (firstIncomplete >= 0 && i > firstIncomplete) ? "Complete the earlier steps first." : undefined,
         }))} />
       <FlowStepHeading step={step} title={STEP_TITLES[step - 1]} />
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card>
-          <form noValidate className="panel m-1 flex flex-1 flex-col gap-4 p-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
+          <form noValidate className="panel m-1 flex flex-col gap-4 p-4" onSubmit={(event) => { event.preventDefault(); submit(); }}>
             {step === 1 && <Field id="method-name" label="Method name" help="Use a name buyers could recognize in Market.">
               <input id="method-name" className={input} maxLength={TITLE_LIMIT} value={name} placeholder="ETH crash stress test" onChange={(e) => setName(e.target.value)} />
             </Field>}

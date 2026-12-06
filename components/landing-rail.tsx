@@ -21,7 +21,7 @@ export function LandingRail() {
   return (
     <nav aria-label="Page sections" className="top-nav">
       {SECTIONS.map(({ href, label, icon: Icon }) => (
-        <a key={href} href={href} aria-current={section === href ? "location" : undefined} className="top-nav-item">
+        <a key={href} href={href} aria-label={label} aria-current={section === href ? "location" : undefined} className="top-nav-item">
           <Icon size={17} strokeWidth={2} aria-hidden /><span>{label}</span>
         </a>
       ))}
