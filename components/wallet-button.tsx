@@ -6,7 +6,7 @@ import { short } from "./ui";
 export function WalletButton({ wallet: w }: { wallet: ReturnType<typeof useWallet> }) {
   if (!w.connected) return (
     <div className="panel flex flex-col gap-2 p-3">
-      <p className="flex items-center gap-2 text-[13px] font-bold"><Wallet size={15} className="text-ink-3" aria-hidden />Demo wallets in use</p>
+      <p className="flex items-center gap-2 text-[13px] font-bold"><Wallet size={15} className="text-ink-3" aria-hidden />No wallet connected</p>
       <button type="button" onClick={w.connect} className="inline-flex h-[34px] items-center justify-center gap-2 rounded-[10px] bg-blue px-3 text-[13px] font-semibold text-white hover:bg-blue-hover"><Link2 size={14} aria-hidden />Connect your wallet</button>
       {w.err && <p className="text-[12px] font-semibold text-red">{w.err}</p>}
     </div>

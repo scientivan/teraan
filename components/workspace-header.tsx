@@ -46,7 +46,7 @@ export function WorkspaceHeader() {
           <summary aria-label="Wallet" className="account-trigger">
             <span className="account-avatar">{address ? address.slice(2, 3).toUpperCase() : "D"}<span className="account-status" data-connected={wallet.connected || undefined} aria-hidden /></span>
             <span className="account-text text-left">
-              <span className="block text-[11.5px] font-medium text-ink-3">{wallet.connected ? "Your wallet" : "Demo wallets"}</span>
+              <span className="block text-[11.5px] font-medium text-ink-3">{wallet.connected ? "Your wallet" : "Not connected"}</span>
               <span className="block text-[13.5px] font-semibold">{address ? short(address, 3) : "Connect"}</span>
             </span>
             <ChevronDown size={16} className="text-ink-3" aria-hidden />

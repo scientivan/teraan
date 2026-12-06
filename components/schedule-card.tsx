@@ -72,8 +72,8 @@ export function ScheduleCard({ mandate }: { mandate: Mandate }) {
             {[15, 30, 60, 180].map((m) => <option key={m} value={m}>Every {m} min</option>)}
           </select>
           <Button icon={busy ? Loader2 : Play} onClick={start} disabled={busy || !mandate.approvedAt}>{busy ? "Starting" : "Start checking"}</Button>
-          {!feeAuth && <><label htmlFor="sch-pass" className="sr-only">Demo passcode</label><input id="sch-pass" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-36 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
-          <span className="text-[12.5px] text-ink-2">{feeAuth ? "Paid from your fee account." : "The demo wallets pay, so the demo passcode is needed. Open a fee account on the Mandate page to pay yourself."}</span>
+          {!feeAuth && <><label htmlFor="sch-pass" className="sr-only">Operator passcode</label><input id="sch-pass" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-36 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+          <span className="text-[12.5px] text-ink-2">{feeAuth ? "Paid from your fee account." : "Teraan's testnet accounts pay, so the operator passcode is needed. Open a fee account on the Mandate page to pay yourself."}</span>
         </>}
       </div>
     </Card>

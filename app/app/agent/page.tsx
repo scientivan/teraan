@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { AgentEvent, Budget, Decision, OfferVerdict, Plan, Purchase, Question } from "@/lib/agent/types";
 import type { Execution } from "@/lib/agent/execute";
-import { Coins, Layers } from "lucide-react";
+import { Coins } from "lucide-react";
 import { postSse } from "@/lib/ui/sse";
 import { runWalletFlow, useWallet, type Sent } from "@/lib/ui/wallet";
 import { readFeeAuth } from "@/lib/ui/fee";
@@ -300,8 +300,8 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
               {d.outcome === "act" && !exec && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "demo wallets, after the passcode"} />}
               {d.outcome === "act" && (exec || d.mandate.revision === mandate.revision) && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  {!isWallet && <><label htmlFor="passcode" className="sr-only">Demo passcode</label>
-                  <input id="passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
+                  {!isWallet && <><label htmlFor="passcode" className="sr-only">Operator passcode</label>
+                  <input id="passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
                     className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
                   <Button icon={state === "executing" ? Loader2 : isWallet ? Signature : BadgeCheck} onClick={approve} disabled={state !== "decided" || !!exec}>{state === "executing" ? "Waiting for the wallet" : exec ? "Executed" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and execute"}</Button>
                   <span className="text-[12.5px] text-ink-2">{isWallet ? "Your wallet asks you to sign each trade. Uniswap goes first, then the agent re-reads both chains and sizes the SaucerSwap trade from what happened." : "Trades move testnet funds from the demo wallets, so the public demo asks for a passcode. Connect your own wallet to sign trades yourself."}<Explain term="Two approvals">Confirming the mandate only lets the agent buy answers. Trades need this second approval, after the plan and fresh quotes are shown.</Explain></span>
@@ -426,7 +426,7 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
   };
   return (
     <>
-      <PageHead icon={Bot} title="Agent" text="Reset the range of a small Uniswap test position. The main demo position is never touched."
+      <PageHead icon={Bot} title="Agent" text="Reset the range of a small Uniswap test position. The main position is never touched."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} />
       {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
@@ -443,8 +443,8 @@ function LpRangeAgent({ tabs }: { tabs: ReactNode }) {
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range ready for your approval" : "The wallet keeps the current range"} text={<>Wallet check: {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
               {p.verdict === "approve" && !result && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  {!isWallet && <><label htmlFor="lp-passcode" className="sr-only">Demo passcode</label>
-                  <input id="lp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+                  {!isWallet && <><label htmlFor="lp-passcode" className="sr-only">Operator passcode</label>
+                  <input id="lp-passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
                   <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Waiting" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and reset"}</Button>
                   <span className="text-[12.5px] text-ink-2">Closes the position and mints the new range with a 1% slippage floor.</span>
                 </div>
@@ -544,8 +544,8 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
               {p.verdict === "approve" && !result && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
-                  {!isWallet && <><label htmlFor="rp-passcode" className="sr-only">Demo passcode</label>
-                  <input id="rp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
+                  {!isWallet && <><label htmlFor="rp-passcode" className="sr-only">Operator passcode</label>
+                  <input id="rp-passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
                   <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Waiting" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and repay"}</Button>
                 </div>
               )}
@@ -592,7 +592,7 @@ export default function AgentPage() {
     <div role="tablist" aria-label="Goal" className="segmented mb-4 w-fit">
       {GOALS.map((g) => (
         <button key={g.id} role="tab" aria-selected={goal === g.id} onClick={() => { setGoal(g.id); window.history.replaceState(null, "", g.id === "exposure" ? "/app/agent" : `/app/agent?goal=${g.id}`); }}
-          aria-pressed={goal === g.id} className="inline-flex items-center gap-2">
+          className="inline-flex items-center gap-2">
           <g.icon size={16} aria-hidden />{g.label}
         </button>
       ))}

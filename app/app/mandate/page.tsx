@@ -223,14 +223,14 @@ export default function MandatePage() {
           </div>
           <CardHead icon={Store} title="Budget for expertise" text="Paid over x402 on Hedera, and only after the seller's proof checks pass. It never adds to the trading limit." />
           <div className="mt-auto flex gap-2 px-3 pb-3">
-            <Button kind="ghost" onClick={() => setM({ ...DEFAULT_MANDATE, revision: saved.revision + 1 })}>Reset to demo values</Button>
+            <Button kind="ghost" onClick={() => setM({ ...DEFAULT_MANDATE, revision: saved.revision + 1 })}>Reset to defaults</Button>
             {confirmed && <ButtonLink href="/app/agent" icon={Sparkles}>Run the agent</ButtonLink>}
           </div>
         </Card>
 
         <Card>
           <div className="panel m-1">
-            <Row icon={Wallet} label="Paid by" value={!feeOwner ? "The app's demo buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
+            <Row icon={Wallet} label="Paid by" value={!feeOwner ? "Teraan's testnet buyer account" : fee.status?.accountId ? `Your fee account ${fee.status.accountId}` : "Your wallet, once funded"} />
             <Row icon={HandCoins} label="Fee account balance" value={fee.status ? `${fee.status.balanceHbar.toFixed(3)} HBAR` : feeOwner ? "Not opened yet" : "Connect a wallet"} />
             {fee.lastTx && <Row icon={BadgeCheck} label="Last transaction" value={<a className="font-semibold text-blue-ink underline" target="_blank" rel="noreferrer" href={`https://hashscan.io/testnet/transaction/${fee.lastTx.startsWith("0x") ? fee.lastTx : fee.lastTx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`}>{short(fee.lastTx, 5)}</a>} />}
           </div>
@@ -280,7 +280,7 @@ export default function MandatePage() {
               <select id="acct" value={acc?.uniWallet ?? ""} disabled={!opts.length}
                 onChange={(e) => edit((x) => { const a = opts.find((y) => y.address === e.target.value); x.limits.accounts = a ? { hederaEvm: a.address, uniWallet: a.address, tokenId: a.positions[0]?.tokenId } : undefined; })}
                 className="h-[34px] max-w-[150px] rounded-[10px] border border-line bg-card px-2 text-[13px] font-semibold">
-                <option value="">{opts.length ? "Connected wallet" : "Demo wallets"}</option>
+                <option value="">{opts.length ? "Connected wallet" : "Teraan testnet accounts"}</option>
                 {opts.map((a) => <option key={a.address} value={a.address}>{short(a.address, 4)}</option>)}
               </select>
             </div>

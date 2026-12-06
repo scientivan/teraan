@@ -3,7 +3,7 @@
 /* Warm smoked glass over a blurred room photo (after CodeXr admin dashboard v25).
    Tiles are translucent white on the glass; colour comes from a few solid tiles. */
 :root {
-  --paper: #2a2521;
+  --paper: #1f1d1c;
   --card: #ffffff12;
   --ink: #ffffff;
   --ink-2: #e4ded8;
@@ -22,12 +22,12 @@
   --red-soft: #ff514730;
   --amber: #ffd590;
   --amber-soft: #ffb54a2e;
-  --glass: #3b3530a8;
+  --glass: #1d1d2147;
   --tile: #ffffff10;
   --tile-hover: #ffffff1a;
   --glass-panel: var(--tile);
   --glass-accent: none;
-  --sheet-bg: #423b35f2;
+  --sheet-bg: #2c2c31e6;
   color-scheme: dark;
 }
 
@@ -63,12 +63,23 @@ body {
   isolation: isolate;
 }
 
+/* The room behind the glass: the photo, softened. The glass itself stays neutral. */
+body::before {
+  position: fixed;
+  inset: -40px;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: url("/studio-at-dusk.webp") center / cover no-repeat, var(--paper);
+  filter: blur(10px) brightness(.78);
+}
+
 ::selection { background: var(--blue); color: #fff; }
 :focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 3px; }
 * { scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
 input, textarea, select { caret-color: var(--blue-ink); }
 select { background-color: #ffffff14; color: var(--ink); }
-select option { background: #3b3530; color: #fff; }
+select option { background: #2c2c31; color: #fff; }
 .tnum { font-variant-numeric: tabular-nums; }
 a { text-underline-offset: 3px; }
 .text-blue { color: var(--blue-ink); }
@@ -98,6 +109,8 @@ a { text-underline-offset: 3px; }
   height: 100dvh;
   min-width: 0;
   background: var(--glass);
+  backdrop-filter: blur(34px) saturate(1.4);
+  -webkit-backdrop-filter: blur(34px) saturate(1.4);
 }
 .workspace-header {
   position: relative;
@@ -195,7 +208,7 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   bottom: -3px;
   width: 16px;
   height: 16px;
-  border: 3px solid #4a423b;
+  border: 3px solid #3a3a3f;
   border-radius: 50%;
   background: var(--amber);
 }
@@ -234,7 +247,7 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   width: min(17rem, calc(100vw - 3rem));
   margin-top: .5rem;
   color: var(--ink);
-  background: #4a423bf5;
+  background: #2c2c31f2;
   border: 1px solid var(--line);
   border-radius: 20px;
   backdrop-filter: blur(30px);
@@ -624,7 +637,7 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
   transition: background-color 200ms ease, color 200ms ease;
 }
 .segmented button:hover { color: #fff; }
-.segmented button[aria-pressed="true"], .balance-tabs button:is([aria-selected="true"], [aria-pressed="true"]) { background: #fff; color: #2a2521; font-weight: 600; box-shadow: 0 4px 10px -4px #0006; }
+.segmented button:is([aria-pressed="true"], [aria-selected="true"]), .balance-tabs button:is([aria-selected="true"], [aria-pressed="true"]) { background: #fff; color: #2a2521; font-weight: 600; box-shadow: 0 4px 10px -4px #0006; }
 .market-search { min-height: 42px; width: auto; border: 0; background: #00000026; }
 
 /* Table: small uppercase headers, tall rows, the chosen row lifted. */
@@ -647,3 +660,26 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
 @keyframes detail-swap { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 .receipt-paper { display: flex; flex-direction: column; min-height: 380px; padding: 18px; border-radius: 20px; background: #f6f3ef; color: #2a2521; box-shadow: 0 18px 40px -20px #000a; }
 .data-table th.text-right { text-align: right; }
+
+/* Portfolio fits one screen: exposure on the left, positions and goals, then two quote tables. */
+.pf-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-areas: "exp exp lp lp loan loan" "exp exp goals goals goals goals" "q1 q1 q1 q2 q2 q2"; gap: 12px; }
+.pf-exposure { grid-area: exp; padding: 16px; }
+.pf-exposure .exposure-dial { width: min(9.5rem, 70%); margin-top: 6px; }
+.pf-tile { display: flex; flex-direction: column; padding: 16px; text-align: left; cursor: pointer; transition: background-color 180ms ease, translate 220ms cubic-bezier(.16, 1, .3, 1); }
+.pf-tile:hover { translate: 0 -2px; }
+.pf-tile:not(.liquidity-tile):hover { background: var(--tile-hover); }
+.liquidity-tile.pf-tile { grid-area: lp; }
+.pf-loan { grid-area: loan; }
+.pf-art { width: 64px; margin: 6px auto 4px; }
+.pf-goals { grid-area: goals; display: grid; gap: 8px; align-content: start; }
+.pf-q1 { grid-area: q1; }
+.pf-q2 { grid-area: q2; }
+@media (max-width: 1000px) { .pf-grid { grid-template-columns: 1fr 1fr; grid-template-areas: "exp exp" "lp loan" "goals goals" "q1 q2"; } }
+@media (max-width: 640px) { .pf-grid { grid-template-columns: 1fr; grid-template-areas: "exp" "lp" "loan" "goals" "q1" "q2"; } }
+.quote-strip tbody tr { cursor: default; }
+.quote-strip tbody tr:hover { background: none; }
+.quote-strip th { width: 92px; padding: 5px 10px; border: 0; white-space: nowrap; }
+.quote-strip td { padding: 5px 10px; text-align: right; border-radius: 0 !important; }
+.quote-strip tr + tr :is(th, td) { border-top: 1px solid #ffffff10; }
+.pf-grid > .pf-tile { min-height: 0; }
+.pf-tile .pf-art { width: 84px; }

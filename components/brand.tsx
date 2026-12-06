@@ -20,7 +20,7 @@ const BRANDS: Record<BrandId, { name: string; bg: string; fg?: string; mono: str
   x402: { name: "x402", bg: "#ffffff", fg: "#111", mono: "402" },
 };
 // Logo files present in public/logos (filled by scripts/ui/logos.mjs).
-export const LOGO_FILES = new Set<BrandId>([]);
+export const LOGO_FILES = new Set<BrandId>(["hedera", "ens", "ethereum", "gemini"]);
 
 export function BrandMark({ id, size = 18, className = "" }: { id: BrandId; size?: number; className?: string }) {
   const b = BRANDS[id];
