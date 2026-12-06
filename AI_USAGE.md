@@ -27,4 +27,6 @@
 **[Fakta]** Atas arahan Dien, Codex menggunakan ImageGen untuk merevisi logo menjadi amplop tertutup dengan lipatan berbentuk mata pena. Codex kemudian memakai logo tersebut sebagai referensi ImageGen untuk cap pada cover. Pada revisi berikutnya, ImageGen menghasilkan cover transparan dengan logo kaca hijau kebiruan dan tulisan putih mutiara. ImageGen juga menerapkan warna dan efek kaca cover pada logo mandiri. Codex mengekspor dan memeriksa PNG transparan berukuran 512 × 512 piksel untuk logo dan 640 × 360 piksel untuk cover.
 
 
+**[Fakta]** Codex menggunakan Playwright untuk mengambil dan memeriksa [enam tangkapan layar submission](screenshots/submission) dari aplikasi Teraan live. Halaman Agent menampilkan draf mandat contoh, halaman penjual menampilkan hasil uji atas input sampel, dan halaman kuitansi menampilkan keputusan yang sudah tercatat di Hedera testnet.
+
 **[Inferensi]** Tambahkan entri saat AI membantu pekerjaan, lalu lengkapi dengan kontribusi serta bukti review yang benar-benar dilakukan. Catat alat lain beserta hasil yang dipakai jika kontribusinya masuk repo. Tautkan paket kerja, file, dan commit terkait saat tersedia. Gunakan konfigurasi contoh dan fixture publik untuk bukti yang dibagikan.
