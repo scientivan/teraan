@@ -2,16 +2,21 @@
 
 ## Naskah Final Bahasa Inggris
 
-**[Inferensi]** Target **3:50**. Tiga bagian memakai slide Remotion. Bagian utama tampil sebagai **2:32 rekaman app live**, termasuk saat membuka receipt lama di dalam app. Alokasi baru mengikuti arahan Dien dan [workshop ETHGlobal](Transcript/what-to-expect.md). Uji durasi suara Dien sebelum mengunci cut. Cocokkan harga, versi, jumlah cek, dan status eksekusi run baru dengan klip dan receipt sebelum take narasi.
+**[Fakta]** Ekspor berdurasi **3:50**, dengan **2:32** rekaman app live. Potongan aktif memakai N01–N07 untuk satu kasus batas USDC dan alur penjual. Hook, slide, dan timing di luar potongan app mengikuti ekspor sebelumnya. [Timeline app](video/src/app-cut.json)
+
+**[Inferensi]** Gunakan SRT terbaru sebagai panduan waktu saat merekam narasi. [Workshop ETHGlobal](Transcript/what-to-expect.md)
 
 | Segmen dan waktu | Format | Narasi Dien | Gambar dan bukti |
 |---|---|---|---|
 | Hook · 0:00–0:12 | Animasi Remotion | 49.5% of Uniswap v3 LPs lost money versus holding. On Teraan, agents find experts by ENS name, pay on Hedera only after proof, and act on Uniswap, without either side exposing secrets. | Temuan sampel 2021 → metode tersegel dan input privat → ENS, Hedera, Uniswap. Lihat storyboard hook. |
 | 1 · 0:12–0:20 | Slide | Teraan comes from tanda tera, a stamp certifying a scale. Sellers, verifiers, agents, and wallet owners power 4 DeFi services. | Judul **Teraan**, empat aktor, empat jenis jasa. Label **Illustration**. |
-| 2 · 0:20–1:08 | App live | Two of these stress tests use different methods. The listing shows the seller, verifier, and versions buyers used. I can favor a seller for the services they offer. My portfolio counts USDC on Hedera and in Uniswap. I can describe a goal in my own words. Here I choose exposure protection and ask for a plan if the cap is at risk. I start with a cap of 350 USDC and confirm my mandate. Any trade still needs my approval. The grey options are planned for after the hackathon. | **0:20–0:41** S01, S05, S06, S11 (Market, favorit, metode, ENS dan profil). **0:41–1:08** S03, S04, bagian awal S13 (portfolio, tujuan, prompt Gemini, jawaban lanjutan, ringkasan dan konfirmasi cap 350). |
-| 3 · 1:08–1:34 | App live | At 350 USDC, both public estimates say hold, so the agent buys nothing. I tighten the same mandate to 170 and allow trades on Hedera. The lower estimate still says hold. The upper estimate leaves no feasible trade. What will the LP hold if ETH rises? | Hasil S13 → revisi S14 melalui **Review and Confirm** → S15. Pertahankan urutan tindakan dan kedua kandidat. Potong waktu tunggu. |
-| 4 · 1:34–1:52 | App live | My favored expert covers this price shock. The agent selects the active ENS version, 1.0.0, for 0.3 HBAR. A Phala confidential VM runs the sealed method on encrypted input. 9 checks pass, including the hardware quote, before x402 pays. | S16 → S17. Sorot alasan, versi yang tadi terlihat di S06, sembilan cek, Phala TDX dan x402. |
-| 5 · 1:52–2:52 | App live | The public estimate gave no feasible swap. The verified answer gives us a size. The owner limited this run to Hedera. I review the amount and minimum output, then approve. In Receipts, I can check the SaucerSwap trade on HashScan, the x402 fee, and the HCS decision. A separate test logged a model mismatch before any fee moved. Assay is related work on challenging public claims. Past testnet runs show Uniswap execution, a range reset, and a loan repayment. Sellers can draft a listing, run a sample test, and see published methods. Grey options, including other payouts and exports, are planned for later. | **1:52–2:19** S18, S19, S20. Tampilkan ukuran sebelum/sesudah dan tujuan tautan HashScan tanpa tab explorer. **2:19–2:40** S07, S08, S22, S12. Beri label test terdahulu dan tampilkan ID HCS atau Uniscan yang terkait di atas klip app. **2:40–2:52** S09, S21. Perlihatkan draft Sell, uji sampel dan metode dari wallet penjual bila tersedia. |
+| N01 (0:20–1:02.5) | App live | Say I hold USDC and provide liquidity in an ETH/USDC pool. I want to stay at or below 170 USDC if ETH moves sharply. In Agent, I describe that goal for the next 24 hours. I allow sales of up to 150 USDC with up to 1% slippage. I cap advice at 0.3 HBAR and ask Teraan to draft the rules. Teraan turns my words into rules I can review. I count my USDC everywhere and ask for a plan I can approve. I check the 170 USDC cap and the 24-hour window. I verify the sale limit, slippage and advice budget. I confirm the instructions. Any trade needs separate approval. | **Choose a Goal**, **Describe Your Goal**, lalu **Review and Confirm**. Pertahankan pertanyaan mandat, batas utama dan klik **Confirm mandate**. Potong waktu penyusunan draf. Rangkai angka utama tanpa panel favorit. |
+| N02 (1:02.5–1:12.5) | App live | The Market is where the agent can find experts. Here are 4 verified stress tests, with ENS names and a price per answer. | Tampilkan Market setelah termuat dan filter **Stress test**. Empat listing terverifikasi memperlihatkan nama ENS dan harga per jawaban. |
+| N03 (1:12.5–1:23.5) | App live | I run the agent on testnet. It reads demo balances and the LP position and checks its advice budget. It checks public data before buying. | Klik **Run the agent**. Perlihatkan snapshot saldo akun demo, **Budget for Expertise** dan **Worth Paying for an Answer**. Pangkas toast dan waktu tunggu. |
+| N04 (1:23.5–1:46.5) | App live | At 114.14 USDC, it can hold. At 220.26, it flags a possible breach. A stress test can tell the agent which plan to use. It finds a verified expert within budget. All 9 proof checks pass. x402 pays 0.3 HBAR on Hedera to stress-a. Hedera logs the decision on public HCS. | Bandingkan **hold** pada 114.14 dan **escalate** pada 220.26. Tampilkan pilihan seller ENS, 9 cek, status **Accepted and Paid** dan jawaban stress-a. |
+| N05 (1:46.5–1:57) | App live | I open the plan to compare. The high estimate implied selling about 50 USDC. The new peak estimate is 170 USDC. No sale is needed. | Buka **Review the plan**. Puncak batas atas dari data publik 220.26 mengarah ke eskalasi. Selisih 50.26 melampaui saldo 13.75 USDC di venue yang diizinkan. Jawaban memberi estimasi puncak 170.00, hasil **hold**, dan status **No Trade Needed**. |
+| N06 (1:57–2:35) | App live | Behind each answer is an expert. I name the stress test and say what it measures. I choose the stress test category. I give it an ENS name so agents can find it. I add the JavaScript method. The method passes a sample test. I set the price to 0.2 HBAR. I choose a Hedera payout account. I review version 1.0.0 and the ENS signing step. This draft stays unpublished. | Tunjukkan 7 langkah **Sell a Method** dari **Name** hingga **Review and Publish**. Pangkas autofill. Draf **ETH crash stress test** versi 1.0.0 berhenti sebelum tanda tangan wallet dan publish. |
+| N07 (2:35–2:52) | App live | Your Methods shows a listing this wallet published earlier. rabbystress is active at version 1.0.1. Its ENS details include the price, model and what the method covers. The public Hedera log shows which versions buyers used. | Buka **Your Methods** dan detail **rabbystress**, metode yang sudah terbit sebelumnya. Tunjukkan status Active, versi 1.0.1, harga 0.2 HBAR, data ENS, cakupan, **Publish a new version**, dan **Versions Buyers Used**. |
 | 6 · 2:52–3:30 | Slide | We replayed 40 frozen episodes over 24 hours with the same prices, positions, and mandates. In standalone, fixed purchase, and Teraan order, exposure-limit violations were 2 each. Oversold units were 923.21, 0, and 0. Total cost including fees was 11.68, 27.98, and 29.37. Access to answers cut hand-backs from 20 to 6 and eliminated overselling. Teraan matched fixed purchase on these outcomes at higher cost. The benefit of the agent choosing services is not proven yet. | **Replay**. Mulai dengan proses, manifest, sumber harga dan tiga kebijakan. Tampilkan empat baris tabel saat angka dibacakan. Sisipkan v3-136 singkat dan S10 opsional dalam slide. |
 | 7 · 3:30–3:50 | Slide | Uniswap handles LP positions, range resets, and repayment swaps. ENS gives sellers versioned identities. A separate verifier can revoke listing status. Hedera settles verified fees, logs decisions, and executes SaucerSwap trades. The grey options are post-hackathon plans. More venues later. Every expert answer is still paid and logged on Hedera. | Tiga kartu Uniswap, ENS, dan Hedera. Gunakan ikon partner dari app. Label **Illustration** untuk peta fungsi. |
 
@@ -26,7 +31,7 @@
 
 **[Fakta]** Contoh v3-136 untuk inset pada tabel. Pembelian tetap memakai stress test lalu merencanakan split dengan **10 unit Hedera** dan biaya **2.96 unit**. Teraan memakai stress test dan exit plan, memindahkan leg Hedera ke Uniswap, dengan **0 unit Hedera** dan biaya **1.46 unit**. Ini satu episode replay. [Hasil per episode](eval/results/v3-c49dd15-test.json) · [Eval v3](docs/EVALUATION.md#eval-v3-gas-terukur-di-dalam-kebijakan)
 
-**[Inferensi]** Sisipkan caption **40 frozen test episodes with a 24-hour horizon**. Pertahankan tabel terbaca saat inset episode muncul. Jika artefak hasil tidak dapat ditampilkan saat review, beri status **Evaluasi belum diuji** pada potongan sementara dan tahan ekspor final. Remotion memakai kanvas terang bergrid samar, tipografi gelap, kartu putih, aksen kuning-oranye dan lilac, serta caption hitam maksimal dua baris di kiri bawah. Jendela app gelap tetap sesuai [DESIGN.md](DESIGN.md), dengan sudut membulat dan bayangan pada kanvas video. Pakai identitas Teraan dan cut yang mengikuti aksi. Pakai fade singkat hanya untuk elemen slide. Video memakai suara Dien dan framing layar tanpa kartu kamera. Ekspor 1920×1080, 30 fps, H.264/AAC. [Storyboard](PRODUCT.md#storyboard-demo) · [Aturan acara](reference.md#aturan-acara-dan-penjurian)
+**[Inferensi]** Sisipkan caption **40 frozen test episodes with a 24-hour horizon**. Pertahankan tabel terbaca saat inset episode muncul. Jika artefak hasil tidak dapat ditampilkan saat review, beri status **Evaluasi belum diuji** pada potongan sementara dan tahan ekspor final. Remotion memakai kanvas terang bergrid samar, tipografi gelap, kartu putih, aksen kuning-oranye dan lilac, serta caption hitam maksimal dua baris yang dipusatkan di bawah. Jendela app gelap tetap sesuai [DESIGN.md](DESIGN.md), dengan sudut membulat dan bayangan pada kanvas video. Pakai identitas Teraan dan cut yang mengikuti aksi. Pakai fade singkat hanya untuk elemen slide. Video memakai suara Dien dan framing layar tanpa kartu kamera. Ekspor 1920×1080, 30 fps, H.264/AAC. [Storyboard](PRODUCT.md#storyboard-demo) · [Aturan acara](reference.md#aturan-acara-dan-penjurian)
 
 ## Storyboard Hook
 
@@ -53,6 +58,8 @@
 **[Inferensi]** Ukur suara Dien terlebih dahulu. Jika lebih dari 12,5 detik, pakai versi pendek dari brief dengan menghapus *versus holding* dari suara dan pertahankan acuan *underperformed holding* di layar. Jaga durasi natural. Posisi cue ENS, Hedera, dan Uniswap di frame review bersifat sementara. Geser masing-masing ke onset kata itu setelah trek suara tersedia. Slide arti nama dan aktor mendapat delapan detik, lalu app masuk pada **0:20**.
 
 ## Daftar Adegan untuk Claude
+
+**[Fakta]** Bagian ini mengarsipkan pengambilan S01–S22. Potongan aktif memakai N01–N07 pada [naskah](#naskah-final-bahasa-inggris) dan [Catatan Rekaman](#catatan-rekaman).
 
 **[Fakta]** Dien menyetujui tampilan dan daftar adegan, mempertahankan **stress-a.teraan.eth**, memakai receipt lama untuk LP dan Morpho, serta mengizinkan masing-masing satu run **S13** dan **S15** sesuai batas di bawah. **S19** menunggu Dien melihat quote dan menyetujui swap sendiri. Sumber keputusan ialah persetujuan Dien di chat.
 
@@ -96,6 +103,8 @@
 
 ## Prioritas Potongan App
 
+**[Fakta]** Tabel ini mengarsipkan prioritas pengambilan S01–S22. Urutan versi aktif tercantum di [Catatan Rekaman](#catatan-rekaman).
+
 **[Inferensi]** Durasi berikut menjumlah **152 detik**. Jika gambar perlu diringkas, kurangi klik pengantar dan jeda di kelompok tiga sebelum mengurangi bukti keputusan utama. Pakai insert HCS/HashScan/Uniscan di atas rekaman app yang sesuai, dengan label bukti dan ID yang benar.
 
 | Prioritas | Aksi | Waktu | Cara dan alasan |
@@ -109,6 +118,8 @@
 | 3 | Aksi Uniswap, reset rentang LP, dan pelunasan Morpho | 12 dtk | Baca receipt lama lewat app. S22 memasangkan plan LP historis dengan referensi mint Uniscan. Kedua operasi mengandung perubahan state bila dieksekusi kembali. |
 
 ## Rencana Persiapan State untuk Dien
+
+**[Fakta]** Rencana berikut dipakai untuk pengambilan S01–S22. N01–N07 telah direkam pada sesi malam 6 Desember.
 
 **[Fakta]** Snapshot live **16:46:26 WIB, blok Unichain 69697957** mencatat 28.738931 USDC di Hedera dan utang Morpho 0. Perhitungan dari snapshot itu memberi batas publik **133.93–240.53**, puncak eksak **184.99** dan hasil berikut. [Snapshot live](https://teraan.vercel.app/api/snapshot) · [Perhitungan](lib/agent/policy.ts)
 
@@ -166,29 +177,14 @@ NODE
 
 ## Catatan Rekaman
 
-**[Fakta]** Tabel diisi Claude setelah tiap take. Isi link publik atau ID transaksi serta sequence HCS bila tersedia, dan **OK / ulang / gagal** dengan alasan. Catat resolusi dan durasi mentah dari file asli. Pakai SHA deployment app dari metadata Vercel atau commit yang dikonfirmasi Dien.
+**[Fakta]** N01–N07 direkam pada 6 Desember 2026 malam di [Teraan live](https://teraan.vercel.app) dengan data dan transaksi testnet. Resolusi sumber 2940 × 1616. Durasi mentah berasal dari `ffprobe` pada stream video, sedangkan penempatan berasal dari [timeline app](video/src/app-cut.json). SHA deployment sesi ini belum dikonfirmasi.
 
-| ID | File | Commit app | Receipt atau tx yang muncul | Resolusi piksel | Durasi mentah | Status |
-|---|---|---|---|---|---|---|
-| S01 | S01-market.mov | 57562dc | Market, 7 listing, favorit stress-a | 2940×1616 | 64.6 dtk | OK. Landing, Open the app, Portfolio sebentar, Market, kategori abu-abu, Stress test, Favored (1) |
-| S02 | | | | | | Dipensiunkan |
-| S03 | S03-portfolio.mov | 57562dc | Saldo Hedera 28.74, Unichain 44.92, LP 60.28 | 2940×1616 | 33.1 dtk | OK. Detik 0–1 ada tooltip Expert, potong |
-| S04 | S04-goal.mov | 57562dc | Gemini: This fits Limit Stablecoin Exposure | 2940×1616 | 60.1 dtk | OK. Sekitar 1 dtk saran autofill Brave di bawah input, potong |
-| S05 | S05-stress-b.mov | 57562dc | stress-b v1.0.0, 0.6 HBAR | 2940×1616 | 36.9 dtk | OK. Akhir klip dialog stress-b muncul lagi (bug, sudah diperbaiki di e1c4b39), potong |
-| S06 | S06-stress-a.mov | 57562dc | stress-a v1.0.0, 0.3 HBAR, verifier, riwayat versi | 2940×1616 | 45.0 dtk | OK. Awal klip menutup dialog stress-b dulu |
-| S07 | S07-refusal.mov | e1c4b39 | buy-1796518803110, stress-b, no fee, [#47](https://hashscan.io/testnet/topic/0.0.11750452/message/47) | 2940×1616 | 22.0 dtk | OK. Tooltip failed: model_version tidak muncul di rekaman, pakai overlay teks |
-| S08 | S08-uniswap-run.mov | e1c4b39 | dec-mxbjfql7, rabbystress dan exit, tx 2 [Uniscan](https://sepolia.uniscan.xyz/tx/0x1120aec2455d53d5156cf4781bedfddc6a2942d9b476937684b25a208408706b), #94 | 2940×1616 | 26.7 dtk | OK |
-| S09 | S09a-sell-start.mov, S09b-sell-method.mov | e1c4b39 | Draft demo-stress-test.teraan.eth, Sample test passed | 2940×1616 | 55.5 + 34.6 dtk | OK. S09a berhenti di Category (perekam mati), S09b lanjut ENS, Method, sampel, payout. Tanpa publish |
-| S10 |  |  |  |  |  | Tidak direkam (opsional) |
-| S11 | S11-seller.mov | 57562dc | Seller 0x3D36…0E49, rabbystress | 2940×1616 | 36.9 dtk | OK |
-| S12 | S12-repay.mov | e1c4b39 | repay-mxb6b4hj, #60, tx 1, tx 2, [#61](https://hashscan.io/testnet/topic/0.0.11750452/message/61) | 2940×1616 | 19.0 dtk | OK |
-| S13 | S13-mandate-run.mov | e1c4b39 | dec-mxbrjvou, hold dan hold, Fees paid 0 HBAR, [HCS plan #98](https://hashscan.io/testnet/topic/0.0.11750452/message/98) | 2940×1616 | 111.7 dtk | OK. Gemini mengisi cap 250, lalu diubah ke 350 di layar. Budget 0/0 |
-| S14 | S14a-revise-edit.mov, S14b-revise-confirm.mov | e1c4b39 | Revisi 5: cap 170, budget 0.3/0.3, Unichain Sepolia Uniswap mati | 2940×1616 | 32.9 + 29.3 dtk | OK. Kolom budget menampilkan .3 karena input angka menolak titik di depan angka (lihat catatan) |
-| S15 | S15-run-buy.mov | e1c4b39 | dec-mxbrp0od-5c8b, lower hold, upper escalate, [purchase #99](https://hashscan.io/testnet/topic/0.0.11750452/message/99), [plan #100](https://hashscan.io/testnet/topic/0.0.11750452/message/100) | 2940×1616 | 64.2 dtk | OK. Satu run |
-| S16 | S16-seller-choice.mov | e1c4b39 | stress-a dipilih karena favored, 0.3 HBAR | 2940×1616 | 18.2 dtk | OK |
-| S17 | S17-proof-paid.mov | e1c4b39 | 9/9 cek, Settled 0.3 HBAR, [x402 HashScan](https://hashscan.io/testnet/transaction/0.0.11754108@1796557092.816459689) | 2940×1616 | 25.0 dtk | OK |
-| S18 | S18-review-plan.mov | e1c4b39 | Plan escalate ke hedera only, SaucerSwap 14.99 USDC, quote 6:11 | 2940×1616 | 33.1 dtk | OK |
-| S19 | S19-result.mov | e1c4b39 | SaucerSwap 14.99 USDC ke HBAR (min 10.7007), [tx HashScan](https://hashscan.io/testnet/transaction/1796557373.108436651), [HCS swap #101](https://hashscan.io/testnet/topic/0.0.11750452/message/101) | 2940×1616 | 26.6 dtk | OK. Passcode dan klik Approve oleh Dien di luar rekaman. Take pertama dibuang karena popup Save password Brave |
-| S20 | S20-receipts.mov | e1c4b39 | dec-mxbrp0od, #99, #100, #101, Export CSV abu-abu | 2940×1616 | 48.7 dtk | OK. Link tx 1 di klip masih ke Uniscan (bug, fix 5a36016 belum live). Jangan tampilkan target link itu, pakai link HashScan dari S19 |
-| S21 |  |  |  |  |  | Tidak direkam. Wallet penjual tidak terhubung, pakai S11 |
-| S22 | S22-lp-range.mov | e1c4b39 | lp-mxayfpgl-36bd, lprange #39, [plan #40](https://hashscan.io/testnet/topic/0.0.11750452/message/40) | 2940×1616 | 18.6 dtk | OK |
+| ID | File | Durasi mentah | Posisi di video | Kejadian dan bukti |
+|---|---|---:|---|---|
+| N01 | N01-goal.mov | 68.62 dtk | 0:20–1:02.5 | **OK.** Limit Stablecoin Exposure. Mandat revisi 7 mengonfirmasi cap 170 USDC selama 24 jam, batas jual 150 USDC, slippage 1%, dan 0.3 HBAR per jawaban. Semua tempat penyimpanan USDC dihitung. Trade perlu persetujuan terpisah. |
+| N02 | N02-market.mov | 24.99 dtk | 1:02.5–1:12.5 | **OK.** Filter Market menampilkan 4 stress test terverifikasi. Harga stress-a 0.3 HBAR, stress-b 0.6 HBAR, dan 2 listing lain masing-masing 0.2 HBAR. |
+| N03 | N03-run.mov | 45.23 dtk | 1:12.5–1:23.5 | **OK.** Run memakai saldo akun demo Teraan dan posisi LP testnet sebagai snapshot. Budget 0.3 HBAR. Data publik memunculkan cabang hold dan eskalasi. |
+| N04 | N04-result.mov | 25.12 dtk | 1:23.5–1:46.5 | **OK.** 114.14 USDC mengarah ke hold dan 220.26 USDC mengarah ke eskalasi. Stress-a lolos 9 cek dan menerima 0.3 HBAR lewat x402 di Hedera. Panel hasil menampilkan **Accepted and Paid**. |
+| N05 | N05-plan.mov | 14.35 dtk | 1:46.5–1:57 | **OK.** Skenario data publik di batas atas memerlukan pengurangan 50.26 USDC, lebih besar daripada saldo Hedera yang tersedia. Jawaban terverifikasi menghasilkan peak 170.00, keputusan **hold**, dan **No Trade Needed**. Run berakhir tanpa swap. Panel Live Log menunjuk [topic HCS publik](https://hashscan.io/testnet/topic/0.0.11750452). Sequence persis untuk run ini belum dapat dikonfirmasi. |
+| N06 | N06-sell.mov | 59.47 dtk | 1:57–2:35 | **OK.** **ETH crash stress test** memakai ENS `eth-crash-stress-test.teraan.eth`, lulus uji sampel, dan menyiapkan payout Hedera 0.2 HBAR per jawaban, model Gemini, serta waktu 20 detik. Versi 1.0.0 berhenti pada **Review and Publish**. Wallet tidak menandatangani dan publish tidak dilakukan. |
+| N07 | N07-methods.mov | 25.26 dtk | 2:35–2:52 | **OK.** **Your Methods** memperlihatkan listing lama **rabbystress**, aktif di versi 1.0.1 dengan harga 0.2 HBAR. Detail ENS menampilkan metode Verified, model, hash, akun payout, cakupan, dan versi yang telah dipakai pembeli. |
