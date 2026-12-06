@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Warm smoked glass over a blurred room photo (after CodeXr admin dashboard v25).
+/* Neutral glass over a dimmed room photo (after CodeXr admin dashboard v25). See DESIGN.md.
    Tiles are translucent white on the glass; colour comes from a few solid tiles. */
 :root {
   --paper: #1f1d1c;
