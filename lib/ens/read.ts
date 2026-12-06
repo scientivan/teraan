@@ -6,6 +6,8 @@ import { normalize } from "viem/ens";
 import { ENS_SEPOLIA } from "../networks";
 import { LISTING_KEYS, PROOF_TYPES, VERIFIER_KEYS, proofDomain, proofMessage, type Listing } from "./listings";
 
+import { TITLE_KEY, DESCRIPTION_KEY } from "./listing-request";
+
 const client = createPublicClient({
   chain: sepolia,
   transport: http(process.env.SEPOLIA_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com"),
@@ -64,8 +66,12 @@ export async function readListing(name: string, expectedVerifier: Hex, resolverH
 
 // Public catalog metadata is separate from the records used to make purchase decisions.
 export async function readCatalogMetadata(name: string) {
-  const seller = await readText(name, "teraan.seller");
-  return { seller };
+  const [seller, title, description] = await Promise.all([
+    readText(name, "teraan.seller"),
+    readText(name, TITLE_KEY),
+    readText(name, DESCRIPTION_KEY),
+  ]);
+  return { seller, title, description };
 }
 
 export type CatalogListing = ResolvedListing & Awaited<ReturnType<typeof readCatalogMetadata>>;

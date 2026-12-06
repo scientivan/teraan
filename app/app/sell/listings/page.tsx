@@ -3,14 +3,14 @@
 import { List, RefreshCw, Tag } from "lucide-react";
 import { BrandMark, brandIcon } from "@/components/brand";
 import { Button, ButtonLink, Card, CardHead, Chip, ExtLink, PageHead } from "@/components/ui";
-import { useMarket } from "@/lib/ui/market";
+import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import { useWallet } from "@/lib/ui/wallet";
 
 export default function YourMethods() {
   const wallet = useWallet();
   const { data, loading, error, retry } = useMarket(wallet.connected);
   const address = wallet.accounts[0]?.toLowerCase();
-  const methods = data?.listings.filter((listing) => listing.seller?.toLowerCase() === address) ?? [];
+  const methods = data?.listings.filter((listing) => address && listing.seller?.toLowerCase() === address) ?? [];
 
   return (
     <Card>
@@ -33,9 +33,13 @@ export default function YourMethods() {
             <tbody>
               {methods.map((listing) => {
                 const verified = listing.status === "active" && listing.proofValid;
+                const description = catalogDescription(listing);
                 return (
                   <tr key={listing.name}>
-                    <td className="font-semibold text-ink">{listing.name.replace(/\.teraan\.eth$/, "")}</td>
+                    <td className="min-w-48">
+                      <span className="block font-semibold text-ink">{catalogTitle(listing)}</span>
+                      {description && <span className="block max-w-md text-[13px] text-ink-2 wrap-anywhere">{description}</span>}
+                    </td>
                     <td><Chip tone={verified ? "green" : "amber"}>{verified ? "Active" : listing.status === "active" ? "Unverified" : "Revoked"}</Chip></td>
                     <td>{listing.version}</td>
                     <td><span className="flex items-center gap-1.5"><BrandMark id="hbar" size={15} />{listing.price}</span></td>

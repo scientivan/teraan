@@ -3,7 +3,7 @@
 // Picking a row swaps the panel; search, filters and the selection stay in place.
 import { useState } from "react";
 import { Activity, BadgeCheck, Bot, ChevronDown, FileLock2, Fingerprint, Globe, RefreshCw, Search, ShieldCheck, Store, Tag, Timer, UserCheck } from "lucide-react";
-import { useMarket } from "@/lib/ui/market";
+import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
 import { Button, ButtonLink, Chip, Note, short } from "@/components/ui";
@@ -49,11 +49,14 @@ function Kpi({ icon: Icon, label: name, value, sub, tone }: { icon: typeof Store
 
 function Detail({ l }: { l: ResolvedListing }) {
   const selfService = !LISTING_LABELS.includes(label(l));
+  const description = catalogDescription(l);
   return (
     <aside aria-label={`Offer ${l.name}`} className="glass-tile flex flex-col items-center text-center" key={l.name}>
       <div className="detail-swap flex w-full flex-col items-center">
         <Avatar l={l} size={72} />
-        <h2 className="mt-3 text-[21px] font-semibold tracking-[-0.01em] wrap-anywhere">{l.name}</h2>
+        <h2 className="mt-3 text-[21px] font-semibold tracking-[-0.01em] wrap-anywhere">{catalogTitle(l)}</h2>
+        <p className="text-[13px] text-ink-3 wrap-anywhere">{l.name}</p>
+        {description && <p className="mt-2 text-sm text-ink-2 wrap-anywhere">{description}</p>}
         <p className="mt-0.5 text-[13.5px] text-ink-3">{SERVICE[l.service] ?? l.service} · version {l.version || "unknown"}</p>
         <div className="mt-2 flex gap-1.5"><Status l={l} />{selfService && <Chip tone="blue">Self-service</Chip>}</div>
 
@@ -98,7 +101,7 @@ export default function Market() {
 
   const listings = data?.listings ?? [];
   const term = query.trim().toLowerCase();
-  const rows = listings.filter((l) => (service === "all" || l.service === service) && [l.name, l.model, SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)));
+  const rows = listings.filter((l) => (service === "all" || l.service === service) && [l.name, l.model, catalogTitle(l), catalogDescription(l), SERVICE[l.service] ?? ""].some((v) => v.toLowerCase().includes(term)));
   const selected = rows.find((l) => l.name === picked) ?? rows[0];
   const verified = listings.filter(isVerified).length;
   const selfService = listings.filter((l) => !LISTING_LABELS.includes(label(l))).length;
@@ -120,7 +123,7 @@ export default function Market() {
             <label className="market-search grow">
               <Search size={16} className="shrink-0 text-ink-3" aria-hidden />
               <span className="sr-only">Search offers</span>
-              <input type="search" placeholder="Find a seller or model" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
+              <input type="search" placeholder="Find a method, seller or model" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
             </label>
             <div className="segmented" role="group" aria-label="Filter by service">
               {[["all", "All"], ...ORDER.map((id) => [id, SERVICE[id]])].map(([id, name]) => (
@@ -138,7 +141,7 @@ export default function Market() {
                     <td>
                       <button type="button" className="flex items-center gap-3 text-left" onClick={() => setPicked(l.name)} aria-label={`Show ${l.name}`}>
                         <Avatar l={l} />
-                        <span className="min-w-0"><span className="block font-semibold text-ink">{label(l)}</span><span className="block text-[12.5px] text-ink-3">.teraan.eth</span></span>
+                        <span className="min-w-0"><span className="block font-semibold text-ink">{catalogTitle(l)}</span><span className="block text-[12.5px] text-ink-3">{l.name}</span></span>
                       </button>
                     </td>
                     <td>{SERVICE[l.service] ?? l.service}</td>

@@ -32,3 +32,17 @@ export function useMarket(enabled = true) {
 
   return { data, loading, error: loading ? undefined : resolved?.error, retry: () => setRevision((value) => value + 1) };
 }
+
+export function catalogTitle(listing: CatalogListing) {
+  return listing.title?.trim() || listing.name.replace(/\.teraan\.eth$/, "");
+}
+
+export function catalogDescription(listing: CatalogListing): string {
+  if (listing.description?.trim()) return listing.description;
+  try {
+    const summary: unknown = JSON.parse(listing.context)?.summary;
+    return typeof summary === "string" ? summary : "";
+  } catch {
+    return "";
+  }
+}

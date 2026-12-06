@@ -20,23 +20,14 @@ import { clientFor } from "../hedera/client";
 import { sha256Hex } from "../harness/crypto";
 import { LISTING_LABELS } from "../agent/market-labels";
 import { PROOF_TYPES, dnsEncode, proofDomain, proofMessage, type ServiceKind } from "./listings";
+import { DESCRIPTION_KEY, DESCRIPTION_LIMIT, LABEL_PATTERN, REQUEST_TYPES, requestDomain, TITLE_KEY, TITLE_LIMIT, type ListingRequest } from "./listing-request";
 import { readListing, readText } from "./read";
 
 export const RESOLVER = "0x294167d434Fd980d9520C974b274C1bf83bF9485" as Hex;
 export const SERVICES: ServiceKind[] = ["stress_test", "exit_plan", "lp_range", "debt_repay"];
-export const SELLER_KEYS = ["teraan.seller", "teraan.seller_sig", "teraan.sealed_ref"] as const;
+export const SELLER_KEYS = ["teraan.seller", "teraan.seller_sig", "teraan.sealed_ref", TITLE_KEY, DESCRIPTION_KEY] as const;
 export const ROOT_LIST_KEY = "teraan.listings";
 
-export const REQUEST_TYPES = {
-  ListingRequest: [
-    { name: "name", type: "string" }, { name: "service", type: "string" }, { name: "version", type: "string" },
-    { name: "methodHash", type: "string" }, { name: "model", type: "string" }, { name: "price", type: "string" },
-    { name: "payTo", type: "string" }, { name: "coverage", type: "string" }, { name: "etaSec", type: "uint256" },
-    { name: "summary", type: "string" }, { name: "sealedSha256", type: "string" },
-  ],
-} as const;
-export const requestDomain = { name: "Teraan listing request", version: "1", chainId: 11155111 } as const;
-export type ListingRequest = { name: string; service: string; version: string; methodHash: string; model: string; price: string; payTo: string; coverage: string; etaSec: number; summary: string; sealedSha256: string };
 export type Sealed = { ephPub: string; box: unknown; methodHash: string };
 
 const abi = parseAbi([
@@ -51,9 +42,12 @@ const key = (n: string) => { const v = process.env[n]; if (!v) throw new Error(`
 const setText = (name: string, k: string, v: string) => encodeFunctionData({ abi, functionName: "setText", args: [dnsEncode(name), k, v] });
 
 function check(r: ListingRequest): string | null {
-  const m = r.name.match(/^([a-z0-9][a-z0-9-]{1,30})\.teraan\.eth$/);
-  if (!m) return "name must be <label>.teraan.eth, label 2 to 31 characters of a-z, 0-9, -";
-  if (LISTING_LABELS.includes(m[1])) return "that name belongs to a built-in listing";
+  if (typeof r.ensName !== "string" || !r.ensName.endsWith(".teraan.eth")) return "Use an ENS name under teraan.eth.";
+  const label = r.ensName.slice(0, -".teraan.eth".length);
+  if (!LABEL_PATTERN.test(label)) return "Enter an ENS label of 2 to 31 lowercase letters, numbers or hyphens.";
+  if (LISTING_LABELS.includes(label)) return "That ENS name belongs to a built-in listing.";
+  if (typeof r.name !== "string" || !r.name.trim() || r.name.length > TITLE_LIMIT) return `Enter a method name of 1 to ${TITLE_LIMIT} characters.`;
+  if (typeof r.description !== "string" || !r.description.trim() || r.description.length > DESCRIPTION_LIMIT) return `Enter a description of 1 to ${DESCRIPTION_LIMIT} characters.`;
   if (!SERVICES.includes(r.service as ServiceKind)) return "unknown service";
   if (!/^\d+\.\d+\.\d+$/.test(r.version)) return "version must look like 1.0.0";
   if (!/^0x[0-9a-f]{64}$/.test(r.methodHash)) return "method hash must be a sha256 hex";
@@ -63,7 +57,7 @@ function check(r: ListingRequest): string | null {
   const allowed = (process.env.GEMINI_MODELS || "gemini-3.1-flash-lite,gemini-3.5-flash-lite,gemini-3.6-flash").split(",").map((x) => x.trim());
   if (!r.model.split(",").every((x) => allowed.includes(x.trim()))) return `model must be one of ${allowed.join(", ")}`;
   try { JSON.parse(r.coverage); } catch { return "coverage must be JSON"; }
-  if (!(r.etaSec >= 5 && r.etaSec <= 120)) return "answer time must be 5 to 120 seconds";
+  if (!Number.isInteger(r.etaSec) || r.etaSec < 5 || r.etaSec > 120) return "answer time must be 5 to 120 seconds";
   return null;
 }
 
@@ -77,7 +71,8 @@ async function ensureOperatorRoles(keys: readonly string[]) {
   if (!missing.length) return;
   const w = createWalletClient({ chain: sepolia, transport, account: op });
   const h = await w.writeContract({ address: RESOLVER, abi, functionName: "multicall", args: [missing.map((k) => encodeFunctionData({ abi, functionName: "grantSetterRoles", args: [setText("", k, ""), op.address] }))] });
-  await pub.waitForTransactionReceipt({ hash: h });
+  const receipt = await pub.waitForTransactionReceipt({ hash: h });
+  if (receipt.status !== "success") throw new Error("Could not grant the ENS text record permissions.");
 }
 
 // Stores the sealed method (ciphertext only) on a public HCS topic and returns "hcs:<topic>:<seq>:<chunks>".
@@ -116,24 +111,25 @@ export async function publishListing(req: ListingRequest, signature: Hex, sealed
   if (sha256Hex(JSON.stringify(sealed)) !== req.sealedSha256) throw new Error("sealed method does not match the signed request");
   if (sealed.methodHash !== req.methodHash) throw new Error("method hash does not match the sealed method");
   const seller = await recoverTypedDataAddress({ domain: requestDomain, types: REQUEST_TYPES, primaryType: "ListingRequest", message: { ...req, etaSec: BigInt(req.etaSec) }, signature });
-  const owner = await readText(req.name, "teraan.seller");
-  if (owner && owner.toLowerCase() !== seller.toLowerCase()) throw new Error(`${req.name} belongs to another seller`);
+  const owner = await readText(req.ensName, "teraan.seller");
+  if (owner && owner.toLowerCase() !== seller.toLowerCase()) throw new Error(`${req.ensName} belongs to another seller`);
   const last = recent.get(seller) ?? 0;
   if (Date.now() - last < 60_000) throw new Error("one publish per minute per seller");
   recent.set(seller, Date.now());
 
-  const ref = await stash(sealed);
   await ensureOperatorRoles([...SELLER_KEYS, ROOT_LIST_KEY]);
+  const ref = await stash(sealed);
   const base = process.env.TERAAN_PUBLIC_URL || "https://teraan.vercel.app";
-  const label = req.name.split(".")[0];
+  const label = req.ensName.split(".")[0];
   const values: Record<string, string> = {
-    "agent-context": JSON.stringify({ service: req.service, summary: req.summary, input: "see Teraan docs for the service schema", seller }),
+    "agent-context": JSON.stringify({ service: req.service, summary: req.description, input: "see Teraan docs for the service schema", seller }),
     "agent-endpoint[x402]": `${base}/api/sellers/${label}`,
+    [TITLE_KEY]: req.name, [DESCRIPTION_KEY]: req.description,
     "teraan.service": req.service, "teraan.version": req.version, "teraan.method_hash": req.methodHash,
     "teraan.model": req.model, "teraan.price": req.price, "teraan.pay_to": req.payTo, "teraan.coverage": req.coverage,
     "teraan.eta": String(req.etaSec), "teraan.seller": seller, "teraan.seller_sig": signature, "teraan.sealed_ref": ref,
   };
-  const calls = Object.entries(values).map(([k, v]) => setText(req.name, k, v));
+  const calls = Object.entries(values).map(([k, v]) => setText(req.ensName, k, v));
   const list = ((await readText("teraan.eth", ROOT_LIST_KEY)) ?? "").split(",").filter(Boolean);
   if (!list.includes(label)) calls.push(setText("teraan.eth", ROOT_LIST_KEY, [...list, label].join(",")));
   const w = createWalletClient({ chain: sepolia, transport, account: privateKeyToAccount(key("EVM_KEY")) });
