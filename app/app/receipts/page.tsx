@@ -17,7 +17,7 @@ export default function Receipts() {
   const bought = runs.reduce((a, r) => a + r.decision.purchases.filter((p) => p.accepted).length, 0);
   const trades = runs.reduce((a, r) => a + (r.execution?.steps.length ?? 0), 0);
 
-  const heading = <Card className="mb-3"><PageHead icon={ReceiptText} title="Wallet Receipts" text="Review prior decisions, expert fees, and testnet trades." /></Card>;
+  const heading = <div className="mb-3"><PageHead icon={ReceiptText} title="Wallet Receipts" text="Past decisions, expert fees, and testnet trades, each with its Hedera record." /></div>;
 
   if (ready && runs.length === 0) return (
     <>

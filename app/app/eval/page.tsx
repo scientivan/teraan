@@ -16,10 +16,10 @@ export default function Eval() {
   const test = (results.summary as Record<string, Record<string, M>>).test;
   return (
     <>
-      <Card className="mb-3">
+      <div className="mb-3 flex flex-col gap-3">
         <PageHead icon={FlaskConical} title="Evaluation" text="We replayed the same 40 test episodes to see when paying for an expert answer changes the agent’s decisions, reduces risk, or adds cost." />
-        <p className="panel m-1 p-3 text-sm text-ink-2">Each buying approach faced the same real hourly ETH prices from June through November 2026. The positions and instructions were generated for the test and fixed before the replay.</p>
-      </Card>
+        <p className="glass-tile text-[14px] text-ink-2">Each buying approach faced the same real hourly ETH prices from June through November 2026. The positions and instructions were generated for the test and fixed before the replay.</p>
+      </div>
       <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
         {MODES.map((m) => {
           const x = test[m.key];

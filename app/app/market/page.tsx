@@ -6,7 +6,7 @@ import { Activity, BadgeCheck, Bot, ChevronDown, FileLock2, Fingerprint, Globe, 
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
-import { Button, ButtonLink, Card, Chip, Note, PageHead, short } from "@/components/ui";
+import { Button, ButtonLink, Chip, Note, PageHead, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 
 const SERVICE: Record<string, string> = { stress_test: "Stress test", exit_plan: "Exit plan", lp_range: "LP range", debt_repay: "Debt repayment" };
@@ -109,7 +109,7 @@ export default function Market() {
 
   return (
     <>
-      <Card className="mb-3"><PageHead title="Market" icon={Store} text="Find expert answers by category, price, and verification status." /></Card>
+      <div className="mb-3"><PageHead title="Market" icon={Store} text="Expert answers listed on ENS. Every one is checked by the verifier before an agent can pay for it." /></div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={brandIcon("ens")} label="Listings on ENS" value={data ? String(listings.length) : "…"} sub={data ? `read ${new Date(data.resolvedAt).toLocaleTimeString()}` : "reading Sepolia"} />
         <Kpi icon={BadgeCheck} label="Verified" value={data ? String(verified) : "…"} sub="proof matches records" tone="green" />
