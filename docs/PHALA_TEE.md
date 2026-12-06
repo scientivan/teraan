@@ -80,7 +80,7 @@ Honest pitch wording: "The session quote is now signed by Intel TDX hardware on 
 
 **[Fakta]** The settlement transaction id starts with the CVM fee payer account, so the transfer was submitted by the key that only the attested compose can derive.
 
-**[Fakta]** Not yet repeated in CVM mode: the cheating-seller test. It needs `SELLER_B_MODEL_OVERRIDE` set as a CVM env var, which means one more deploy by the user. The same gate code refused the cheating seller in mock mode (see `docs/EVALUATION.md`).
+**[Fakta]** Cheating-seller test in CVM mode (6 Dec 2026): the user redeployed with `SELLER_B_MODEL_OVERRIDE=gemini-3.1-flash-lite`, a model not in the stress-b ENS list. `npx tsx scripts/buy.ts stress-b https://teraan.vercel.app` failed `model_version` ("answered by gemini-3.1-flash-lite, ENS allows gemini-3.6-flash or gemini-3.5-flash-lite"), the gate refused with no settlement (`settlementTx=none`), and the rejection is HCS seq 47. Adding the env var changed the compose-hash to `e92e97ce…223e`, because Phala hashes the list of allowed env names into `app_compose`; the buyer pinned that hash for this one test only. The CVM was then redeployed without the override.
 
 ### How it was built
 
