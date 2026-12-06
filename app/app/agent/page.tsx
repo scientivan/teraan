@@ -297,14 +297,14 @@ function ExposureAgent({ tabs }: { tabs: ReactNode }) {
                   <p className="text-[13.5px] text-ink-2"><b className="text-ink">The mandate changed after this plan.</b> This plan was made under revision {d.mandate.revision} and the mandate is now revision {mandate.revision}, so it can no longer be approved. Run the agent again.</p>
                 </div>
               )}
-              {d.outcome === "act" && !exec && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "demo wallets, after the passcode"} />}
+              {d.outcome === "act" && !exec && d.mandate.revision === mandate.revision && <ApprovalDetails d={d} signer={isWallet ? `your wallet ${short(owner!.uniWallet, 4)}` : "Teraan testnet accounts, after the passcode"} />}
               {d.outcome === "act" && (exec || d.mandate.revision === mandate.revision) && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   {!isWallet && <><label htmlFor="passcode" className="sr-only">Operator passcode</label>
                   <input id="passcode" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)}
                     className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
                   <Button icon={state === "executing" ? Loader2 : isWallet ? Signature : BadgeCheck} onClick={approve} disabled={state !== "decided" || !!exec}>{state === "executing" ? "Waiting for the wallet" : exec ? "Executed" : isWallet ? (sentN ? "Continue in your wallet" : "Approve in your wallet") : "Approve and execute"}</Button>
-                  <span className="text-[12.5px] text-ink-2">{isWallet ? "Your wallet asks you to sign each trade. Uniswap goes first, then the agent re-reads both chains and sizes the SaucerSwap trade from what happened." : "Trades move testnet funds from the demo wallets, so the public demo asks for a passcode. Connect your own wallet to sign trades yourself."}<Explain term="Two approvals">Confirming the mandate only lets the agent buy answers. Trades need this second approval, after the plan and fresh quotes are shown.</Explain></span>
+                  <span className="text-[12.5px] text-ink-2">{isWallet ? "Your wallet asks you to sign each trade. Uniswap goes first, then the agent re-reads both chains and sizes the SaucerSwap trade from what happened." : "Trades move testnet funds from Teraan's accounts, so the operator passcode is needed. Connect your own wallet to sign trades yourself."}<Explain term="Two approvals">Confirming the mandate only lets the agent buy answers. Trades need this second approval, after the plan and fresh quotes are shown.</Explain></span>
                 </div>
               )}
               {txs.length > 0 && (
