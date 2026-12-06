@@ -96,7 +96,7 @@ export default function Home() {
         <div className="card flex flex-col justify-center p-7 md:p-9">
           <h2 className="text-[34px] font-extrabold tracking-[-0.03em] md:text-[40px]">When a seller cheats</h2>
           <p className="mt-2 text-[18px] text-ink-2">Agents cannot read a seller's code, so they need a reason to trust the answer. Teraan ties the fee to proof, which makes swapping in a cheaper model or a different method unprofitable.</p>
-          <div className="mt-5 panel flex gap-3 p-3"><Lock size={18} className="mt-0.5 shrink-0 text-amber" aria-hidden /><p className="text-[15px] text-ink-2"><b className="text-ink">The TEE is a mock today.</b> We found no free hardware TEE, so a software key stands in for it. The flow mirrors a real TEE and the gap is written up in the repo.</p></div>
+          <div className="mt-5 panel flex gap-3 p-3"><Lock size={18} className="mt-0.5 shrink-0 text-amber" aria-hidden /><p className="text-[15px] text-ink-2"><b className="text-ink">Only part of the TEE is live today.</b> Every session carries a genuine Intel TDX quote from a Phala CVM, but the seller code still runs on our server. The gap is written up in the repo.</p></div>
         </div>
       </section>
 

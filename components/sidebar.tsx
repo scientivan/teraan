@@ -37,7 +37,7 @@ export function Sidebar() {
       </nav>
       <div className="panel mt-auto flex gap-2.5 p-3 max-lg:hidden">
         <FlaskConical size={16} className="mt-0.5 shrink-0 text-amber" aria-hidden />
-        <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-bold text-ink">Testnet demo.</span> Hedera testnet, Unichain Sepolia, and ENS on Sepolia. The TEE is a mock.</p>
+        <p className="text-[12.5px] leading-snug text-ink-2"><span className="font-bold text-ink">Testnet demo.</span> Hedera testnet, Unichain Sepolia, and ENS on Sepolia. The TDX quote is real, the seller gate still runs on our server.</p>
       </div>
     </aside>
   );
