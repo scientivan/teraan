@@ -1,8 +1,8 @@
 ---
 name: Teraan
-description: "Warm smoked glass for a marketplace where AI agents verify DeFi expertise before paying."
+description: "Black glass for a marketplace where AI agents verify DeFi expertise before paying."
 colors:
-  primary: "#3558ea"
+  primary: "#3d5cf0"
   primary-hover: "#2847d3"
   primary-ink: "#b7c5ff"
   primary-soft: "#28345c"
@@ -12,27 +12,27 @@ colors:
   warning-soft: "#4b3824"
   refusal: "#ffc0bd"
   refusal-soft: "#512c2d"
-  paper: "#292421"
-  card: "#39332f"
-  panel: "#1b181744"
-  ink: "#fcf8f4"
-  ink-secondary: "#e1d9d3"
-  ink-muted: "#c7bcb3"
-  line: "#766b63"
+  paper: "#0b0c10"
+  card: "#1c1f28"
+  panel: "#080a114d"
+  ink: "#f7f8fc"
+  ink-secondary: "#d8dbe5"
+  ink-muted: "#b2b7c6"
+  line: "#696f83"
   line-soft: "#ffffff22"
   white: "#ffffff"
 typography:
   display:
     fontFamily: "Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif"
-    fontSize: "54px"
+    fontSize: "52px"
     fontWeight: 600
-    lineHeight: 1.06
-    letterSpacing: "-0.05em"
+    lineHeight: 1.07
+    letterSpacing: "-0.04em"
   display-mobile:
-    fontSize: "36px"
+    fontSize: "34px"
     fontWeight: 600
-    lineHeight: 1.06
-    letterSpacing: "-0.05em"
+    lineHeight: 1.07
+    letterSpacing: "-0.04em"
   headline:
     fontSize: "28px"
     fontWeight: 600
@@ -42,6 +42,15 @@ typography:
     fontSize: "16px"
     fontWeight: 700
     lineHeight: 1.375
+  featured-title:
+    fontSize: "19px"
+    fontWeight: 600
+  card-metric:
+    fontSize: "26px"
+    fontWeight: 600
+    lineHeight: 1
+  account-caption:
+    fontSize: "11px"
   body:
     fontSize: "13.5px"
     lineHeight: 1.625
@@ -62,7 +71,9 @@ rounded:
   control: "10px"
   panel: "12px"
   verdict: "14px"
+  popover: "18px"
   card: "19px"
+  tile: "24px"
   pill: "9999px"
 spacing:
   tight: "4px"
@@ -101,10 +112,24 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "2px 10px"
-  workspace-tab:
-    textColor: "{colors.ink-secondary}"
-    rounded: "{rounded.panel}"
+  workspace-rail-link:
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.pill}"
     height: "44px"
+    width: "44px"
+  workspace-rail-link-current:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.white}"
+  account-trigger:
+    rounded: "{rounded.pill}"
+    height: "46px"
+  balance-tab:
+    textColor: "{colors.ink-secondary}"
+    rounded: "{rounded.pill}"
+    height: "38px"
+  balance-tab-selected:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.white}"
   card:
     backgroundColor: "{colors.card}"
     textColor: "{colors.ink}"
@@ -113,11 +138,19 @@ components:
   panel:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.panel}"
+  glass-tile:
+    rounded: "{rounded.tile}"
+    padding: "{spacing.gap}"
   exposure-dial:
     textColor: "{colors.ink}"
     typography: "{typography.metric}"
-    width: "11rem"
-    height: "9.25rem"
+    width: "min(13.5rem, 95%)"
+  cap-slider:
+    width: "24px"
+    height: "86px"
+  cap-switch:
+    textColor: "{colors.ink-secondary}"
+    height: "36px"
   proof-verdict:
     textColor: "{colors.ink}"
     rounded: "{rounded.verdict}"
@@ -130,61 +163,63 @@ components:
 
 ## Overview
 
-**Design direction:** Full-width charcoal glass
+**Design direction:** Full-viewport black glass
 
 **[Fakta]** Teraan takes its name from *tanda tera*, the seal of accuracy. It is a marketplace for AI agents to buy expertise, with hardware-backed proof as the product design and privacy for both the seller’s method and the buyer’s input. DeFi strategies are the first catalog. The Hedera agent is the demo buyer. [Product design](PRODUCT.md)
 
-**[Inferensi]** The charcoal glass surface fills the viewport, with translucent cards layered over a solid charcoal ground. The experience leads from browsing expertise to seeing payment depend on verification, then brings the same clarity to portfolio risk and actions within a mandate.
+**[Fakta]** The landing and workspace share a black glass surface over a solid near-black ground. The lighting comes from CSS gradients and translucent tiles. The only raster art in the shared visual system is the original 3D icon sheet. [Visual styles](app/globals.css) · [Icon artwork prompt](public/teraan-glass-icons.webp.json)
 
-**[Fakta]** Dien selected CodeXr UI’s Admin Dashboard v25 as a visual reference. Teraan adapts its hierarchy and density through a header-led workspace and views built around DeFi positions and purchase evidence. Dien chose an edge-to-edge surface over a solid charcoal ground for the landing and application. [Reference](https://codexrui.com/components/admin-dashboard-v25) · [Redesign record](AI_USAGE.md)
+**[Fakta]** Dien selected CodeXr UI’s Admin Dashboard v25 as the art-direction reference. Teraan applies the dark surfaces, compact sidebar, and sculpted icons to its own DeFi positions and purchase evidence. [Reference](https://codexrui.com/components/admin-dashboard-v25) · [Redesign record](AI_USAGE.md)
 
 **Key Characteristics:**
 
-- **[Fakta]** Full-viewport charcoal glass over a solid dark ground.
+- **[Fakta]** Full-viewport black glass with a persistent left sidebar and a wallet menu at the top right of the workspace.
 - **[Fakta]** Inter for both the landing and the workspace.
 - **[Fakta]** Cobalt actions, light blue proof markers, and a cyan exposure arc.
-- **[Fakta]** A visible purchase verdict on the landing and a portfolio led by exposure, liquidity, and debt. [Visual styles](app/globals.css) · [Landing](app/page.tsx) · [Portfolio](app/app/page.tsx)
+- **[Fakta]** Function-specific 3D icons anchored to their own tiles, a visible purchase verdict on the landing, and a portfolio led by exposure, liquidity, and debt. [Visual styles](app/globals.css) · [Landing](app/page.tsx) · [Portfolio](app/app/page.tsx)
 
 ## Colors
 
-- **[Fakta] Primary.** Cobalt fills primary actions and the highest-priority goal. Its darker shade handles hover. Pale blue highlights proof checks and external links. A muted blue backs proof chips and icon tiles.
-- **[Fakta] Secondary.** The exposure arc runs from periwinkle to cyan. Past the mandate limit, the arc runs through amber into red, with a red total and limit chip. The balance sources retain distinct labeled markers.
+- **[Fakta] Primary.** Cobalt fills primary actions, the current sidebar item, selected tabs, and the enabled preview switch. Its darker shade handles primary button hover. Pale blue highlights proof checks, external links, and keyboard focus.
+- **[Fakta] Secondary.** The exposure arc runs from periwinkle to cyan. Past the displayed cap, the arc runs through amber into red, with a red total and an explicit over-cap amount. Emerald identifies the Uniswap liquidity tile. Balance sources retain distinct labeled markers.
 - **[Fakta] Status.** Red accompanies failed checks, refused purchases, and over-limit exposure. Amber marks network context and warnings such as an unavailable snapshot. Verdicts carry explicit text.
-- **[Fakta] Neutral.** Warm charcoal establishes the ground. Near-white text leads, with two muted levels for supporting copy and metadata. Low-opacity strokes divide cards and rows. A stronger stroke outlines controls. [Palette](app/globals.css) · [Primitives](components/ui.tsx) · [Portfolio](app/app/page.tsx) · [Purchase replay](components/hero-demo.tsx)
+- **[Fakta] Neutral.** Cool black establishes the ground. Near-white text leads, with two muted levels for supporting copy and metadata. Low-opacity strokes divide cards and rows. A stronger cool-gray stroke outlines controls. [Palette](app/globals.css) · [Primitives](components/ui.tsx) · [Portfolio](app/app/page.tsx) · [Purchase replay](components/hero-demo.tsx)
 
 ## Typography
 
-**[Fakta]** Inter is shared across the site. The landing headline uses tight tracking and grows from 36px to 54px at 640px. Workspace page titles use 28px. Card headings use 16px in bold, supporting copy uses 13.5px, and status chips use 12.5px in semibold. The exposure total uses 36px. Balances, prices, limits, and quotes use tabular numerals. [Font](app/layout.tsx) · [Global styles](app/globals.css) · [Landing](app/page.tsx) · [Primitives](components/ui.tsx) · [Portfolio](app/app/page.tsx)
+**[Fakta]** Inter is shared across the site. The landing headline uses tight tracking and grows from 34px to 52px at 640px. Workspace page titles use 28px, and prominent tile headings use 19px in semibold. Standard card headings use 16px in bold, supporting copy uses 13–13.5px, and status chips use 12.5px in semibold. The exposure total uses 36px. Balances, prices, caps, and quotes use tabular numerals. [Font](app/layout.tsx) · [Landing](app/page.tsx) · [Primitives](components/ui.tsx) · [Portfolio](app/app/page.tsx)
 
 ## Layout
 
-**[Fakta]** The shared glass surface spans the full viewport and grows with the page content. Cards typically use a 16px gap. Content padding is 12px on phones and reaches 24px on wide screens. [Landing frame](app/page.tsx) · [Workspace frame](app/app/layout.tsx)
+**[Fakta]** The shared glass surface spans the full viewport and grows with the content. A fixed-width grid column reserves room for the vertical sidebar beside the header and main content. The sidebar column is 76px wide and narrows to 50px below 640px. [Shell styles](app/globals.css) · [Landing frame](app/page.tsx) · [Workspace frame](app/app/layout.tsx)
 
-- **[Fakta] Landing.** The introduction and actions sit beside the verification replay on desktop. Below 1,024px, the replay follows the introduction. Below 640px, the visual verdict sits above the replay’s question and checklist. Catalog links expand from one column to two and then four. [Landing](app/page.tsx) · [Purchase replay](components/hero-demo.tsx)
-- **[Fakta] Workspace.** Exposure anchors the portfolio, with the Uniswap range and Morpho loan alongside at 1,280px and up. The two-column layout begins at 768px. On narrow screens, exposure, liquidity, loan, and goal choices follow one another. Quote tables stay in their own horizontally scrollable panels. [Portfolio](app/app/page.tsx)
-- **[Fakta] Navigation.** Workspace tabs wrap across the header and form a three-column grid below 640px. Wallet access and testnet context stay in the header. Landing section shortcuts appear at 768px, and the app entry remains visible at small widths. [Workspace header](components/workspace-header.tsx) · [Landing header](app/page.tsx)
+- **[Fakta] Landing.** The introduction and actions sit beside the verification replay from 1,024px. Below that width, the replay follows the introduction. Catalog links expand from one column to two and then four. [Landing](app/page.tsx)
+- **[Fakta] Portfolio.** Exposure spans the left column above 960px. The exposure cap sits above the Uniswap and Morpho tiles in the right column. At 960px and below, the dial, cap, and position tiles stack in that order. The two position tiles stack separately at 420px and below. Quote tables keep their own horizontal scrolling. [Portfolio](app/app/page.tsx) · [Grid styles](app/globals.css)
+- **[Fakta] Navigation.** The shared sticky icon rail stays vertical on phones. Its disclosure expands to show labels and collapses after navigation below 640px. The top right holds the app entry on the landing and the wallet menu in the workspace. [Sidebar](components/navigation-rail.tsx) · [Landing sidebar](components/landing-rail.tsx) · [Workspace header](components/workspace-header.tsx)
 
 ## Elevation & Depth
 
-**[Fakta]** A translucent charcoal gradient covers the solid page ground. The landing header uses 16px of backdrop blur. Cards use a translucent wash, while darker inset panels group form fields, checks, and data rows. The wallet popover uses an opaque charcoal surface and a deeper shadow. [Surface styles](app/globals.css)
+**[Fakta]** A near-black gradient covers the solid page ground. Cards use a translucent wash and a soft inset highlight. Darker inset panels group form fields, checks, and data rows. The sidebar uses 18px of backdrop blur and a shadow. The wallet popover uses an opaque near-black surface and a deeper shadow. [Surface styles](app/globals.css)
 
 ## Shapes
 
-**[Fakta]** The viewport surface extends to the screen edges. Cards use 19px corners, panels use 12px, and standard controls use 10px. Pills mark status or enclose the wallet summary. The blue stamp icon sits in a compact rounded square. Circles mark the exposure dial and proof seal. [Shape styles](app/globals.css) · [Primitives](components/ui.tsx) · [Workspace header](components/workspace-header.tsx)
+**[Fakta]** Standard cards use 19px corners, inset panels use 12px, and standard controls use 10px. Featured glass tiles and the expanded sidebar use 24px corners. Featured tiles return to 19px below 640px. Pills frame the collapsed sidebar, selection controls, status chips, and wallet summary. Circles mark the avatar, exposure dial, and proof seal. [Shape styles](app/globals.css) · [Primitives](components/ui.tsx)
 
 ## Components
 
-- **[Fakta] Buttons.** A standard workspace action is 38px high. Primary actions use cobalt and white. Secondary actions use charcoal and change their border on hover. Disabled buttons dim. The global keyboard focus outline uses pale blue. [Primitives](components/ui.tsx) · [Focus styles](app/globals.css)
-- **[Fakta] Mandate fields.** Numeric inputs sit in a charcoal shell with an attached unit. The shell changes its border on focus and uses red for an invalid value. [Mandate fields](app/app/mandate/page.tsx)
+- **[Fakta] Buttons.** A standard workspace action is 38px high. Primary actions use cobalt and white. Secondary actions use a cool dark surface and change their border on hover. Disabled buttons dim. The global keyboard focus outline uses pale blue. [Primitives](components/ui.tsx) · [Focus styles](app/globals.css)
+- **[Fakta] Mandate fields.** Numeric inputs sit in a dark shell with an attached unit. The shell changes its border on focus and uses red for an invalid value. [Mandate fields](app/app/mandate/page.tsx)
 - **[Fakta] Chips and cards.** Chips pair a short label with an optional icon. Card headings orient the reader, inset panels group related data, and rows put values on the right. [Primitives](components/ui.tsx)
-- **[Fakta] Navigation.** Workspace tabs pair icons with labels. The active route uses an inset border, a tinted fill, and an accessible current-page state. A skip link targets workspace content. The wallet control is a disclosure. [Workspace header](components/workspace-header.tsx) · [Active tab styles](app/globals.css)
-- **[Fakta] Exposure dial.** The arc shows current USDC exposure relative to the cap and fills up to 260 degrees. The total, unit, mandate limit, and source breakdown sit together. With no available snapshot, the total shows a dash and the arc is empty. [Portfolio](app/app/page.tsx) · [Dial styles](app/globals.css)
-- **[Fakta] Purchase verdict.** The illustrated testnet replay pairs the buyer’s question, seller, fee, and checks with a held, settled, or refused verdict. The seal animates after successful checks. A model mismatch produces a refused verdict. The pause control stops the loop. Reduced-motion settings show the completed successful state and disable UI animations. [Purchase replay](components/hero-demo.tsx) · [Motion styles](app/globals.css)
+- **[Fakta] Sidebar and wallet.** The current sidebar item uses a cobalt fill and `aria-current`. Links retain accessible names when the labels are hidden. A skip link reaches workspace content. The right-hand wallet disclosure uses a circular wallet avatar, a connection indicator, and a short address when available. It opens wallet actions and receipts, dismisses on an outside press, and returns focus to its trigger on Escape. [Sidebar](components/navigation-rail.tsx) · [Workspace header](components/workspace-header.tsx) · [Wallet states](components/wallet-button.tsx)
+- **[Fakta] Exposure dial and balance tabs.** The 260-degree arc shows total cross-chain USDC against the displayed cap, with the amount above or below it announced separately. The All balances, Hedera, and Unichain tabs filter the source rows and leave the dial on the combined total. Arrow keys, Home, and End move between tabs. Without a snapshot, the total shows a dash and the arc is empty. [Portfolio](app/app/page.tsx) · [Dial styles](app/globals.css)
+- **[Fakta] Cap preview and position details.** Enabling Preview cap unlocks a vertical slider that updates the dial and the above- or below-cap amount. Edit mandate opens the separate form that saves the actual cap. The liquidity and loan disclosures reveal price range, collateral, and related onchain links where available. [Portfolio](app/app/page.tsx) · [Mandate fields](app/app/mandate/page.tsx)
+- **[Fakta] Sculpted icons.** The original transparent PNG artwork is served as a 2×2 WebP sprite. Its upper-left shield sits at the left of the cap, and its upper-right liquidity rings sit centrally above the Uniswap balance. Its lower-left vault sits against the right of the Morpho tile, beneath the debt figure. Its lower-right stamped document sits beside the buyer’s question on the landing. [Icon sprite](public/teraan-glass-icons.webp) · [Artwork prompt](public/teraan-glass-icons.webp.json) · [Sprite offsets](app/globals.css)
+- **[Fakta] Purchase verification.** Each illustrated scenario runs once, from held payment to a final verdict. Expected model settles after nine checks. Model mismatch refuses the purchase at the model check and skips the later checks. The viewer can switch scenarios, pause or resume the run, and replay it once complete. Reduced-motion mode shows the selected scenario’s completed result immediately and keeps both scenarios selectable. [Purchase replay](components/hero-demo.tsx) · [Motion styles](app/globals.css)
 
 ## Do's and Don'ts
 
-- **[Inferensi]** Keep the viewport surface edge to edge and give data a legible panel. [Surface styles](app/globals.css)
+- **[Inferensi]** Do keep the viewport surface edge to edge. Use tonal layers for depth and keep raster artwork inside the tile it identifies. [Surface styles](app/globals.css)
 - **[Inferensi]** Do pair a status color with a word and, where available, an icon. Show the fee and the check that changed the verdict. [Purchase replay](components/hero-demo.tsx)
-- **[Inferensi]** Do keep the exposure total, cap, and units together at every width. [Portfolio](app/app/page.tsx)
+- **[Inferensi]** Do keep the exposure total, cap, and units together at every width. Label temporary cap changes as a preview. [Portfolio](app/app/page.tsx)
 - **[Inferensi]** Do label illustrative replays, network context, and demo-wallet data at the point of use. [Purchase replay](components/hero-demo.tsx) · [Workspace header](components/workspace-header.tsx) · [Portfolio](app/app/page.tsx)
 - **[Inferensi]** Do reserve the animated verdict seal for completed verification. [Purchase replay](components/hero-demo.tsx)

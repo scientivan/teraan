@@ -1,11 +1,9 @@
 "use client";
-// Wallet status in the sidebar: connect your own wallet, or keep using the demo wallets.
 import { Link2, Loader2, Unlink, Wallet } from "lucide-react";
-import { useWallet } from "@/lib/ui/wallet";
+import type { useWallet } from "@/lib/ui/wallet";
 import { short } from "./ui";
 
-export function WalletButton() {
-  const w = useWallet();
+export function WalletButton({ wallet: w }: { wallet: ReturnType<typeof useWallet> }) {
   if (!w.connected) return (
     <div className="panel flex flex-col gap-2 p-3">
       <p className="flex items-center gap-2 text-[13px] font-bold"><Wallet size={15} className="text-ink-3" aria-hidden />Demo wallets in use</p>

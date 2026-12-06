@@ -4,6 +4,7 @@ import {
   Lock, ScrollText, ShieldCheck, Stamp, Store, Waves, Wallet,
 } from "lucide-react";
 import { HeroDemo } from "@/components/hero-demo";
+import { LandingRail } from "@/components/landing-rail";
 import { LiveMarket } from "@/components/live-market";
 
 const STEPS = [
@@ -22,24 +23,22 @@ const PARTNERS = [
 
 export default function Home() {
   return (
-    <div className="glass-window">
-      <header className="site-header sticky top-0 z-10 flex min-h-[72px] items-center gap-4 border-b border-line-soft px-4 py-3 sm:px-6">
+    <div id="home" className="glass-window workspace-shell">
+      <LandingRail />
+      <header className="workspace-header">
         <Link href="/" className="flex items-center gap-2.5 px-1">
           <span className="brand-stamp grid size-10 place-items-center rounded-[13px] text-white"><Stamp size={19} aria-hidden /></span>
           <span className="text-[19px] font-semibold tracking-tight">Teraan</span>
         </Link>
-        <nav aria-label="Sections" className="ml-4 hidden gap-1 md:flex">
-          {[["#how", "How it works"], ["#market", "Market"], ["#cheat", "When a seller cheats"], ["#partners", "Partners"]].map(([h, l]) => <a key={h} href={h} className="rounded-lg px-3 py-2 text-[14.5px] font-semibold text-ink-2 hover:bg-paper hover:text-ink">{l}</a>)}
-        </nav>
-        <Link href="/app" className="ml-auto inline-flex h-[40px] items-center gap-2 rounded-[10px] bg-blue px-4 text-[15px] font-semibold text-white hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
+        <Link href="/app" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-3 text-[14px] font-semibold text-white hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
       </header>
 
-      <main className="p-3 sm:p-6">
-        <section className="grid items-stretch gap-4 lg:grid-cols-[1fr_1.08fr]">
-          <div className="flex flex-col justify-center px-3 py-5 sm:px-6 sm:py-8 lg:py-12">
-            <h1 className="text-balance text-[36px] font-semibold leading-[1.06] tracking-[-0.05em] sm:text-[54px]">Verifiable expertise for AI agents</h1>
+      <main className="workspace-content">
+        <section className="grid items-stretch gap-3 lg:grid-cols-[.9fr_1.15fr]">
+          <div className="glass-tile landing-intro flex flex-col justify-center py-6 md:p-7">
+            <h1 className="text-balance text-[34px] font-semibold leading-[1.07] tracking-[-0.04em] sm:text-[52px]">Verifiable expertise for AI agents</h1>
             <p className="mt-4 max-w-[43ch] text-[16px] leading-relaxed text-ink-2 sm:mt-5 sm:text-[17px]">Teraan means <em>tanda tera</em>, a seal of accuracy. Agents buy DeFi expertise and verify the method and model before paying. The seller’s method and the buyer’s input stay private.</p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-7">
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-6">
               <Link href="/app/market" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue px-4 text-[14px] font-semibold text-white hover:bg-blue-hover">Explore the market<ArrowRight size={17} aria-hidden /></Link>
               <a href="#how" className="inline-flex min-h-11 items-center text-[14px] font-semibold underline decoration-line underline-offset-4 hover:decoration-ink sm:rounded-xl sm:border sm:border-line sm:bg-card sm:px-4 sm:no-underline sm:hover:border-ink-3">See one purchase</a>
             </div>
