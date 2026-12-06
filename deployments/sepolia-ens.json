@@ -26,8 +26,8 @@
       "verifierTx": "0x390c6997cced4818275a5dfce4c7dd06f1821b0e6da095bb5fc20a1e1f83e081"
     },
     "repay.teraan.eth": {
-      "listingTx": "0x5e90ffa08ce68beb8e0a6c13bebd496b08d459f953b53b51ec3001094a36681e",
-      "verifierTx": "0x2cc6ec5184ffce5b08e8586e18ba99638b101ed3b00a9bf6d32df53e6c13dc7f"
+      "listingTx": "0x488e356c6c5a8f6794345b9b5d15a2464e0baecd4081c262f49663cf80af1a05",
+      "verifierTx": "0xc9359d1c5e5a72cd69c664739302b20991ed74e679f39b37d4ebb0ac781c9308"
     }
   },
   "negativeTestTx": "0xa8e464affa5ad13777921ff43ab889cc287f9a39d682ea995710dca389d25bd0",

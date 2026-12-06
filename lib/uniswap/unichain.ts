@@ -43,7 +43,7 @@ export const routerAbi = parseAbi([
 export async function withLagRetry<T>(fn: () => Promise<T>, tries = 6): Promise<T> {
   for (let i = 0; ; i++) {
     try { return await fn(); }
-    catch (e) { if (i >= tries - 1 || !/STF|Invalid token ID|nonce too low/.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 3000)); }
+    catch (e) { if (i >= tries - 1 || !/STF|Invalid token ID|nonce too low|block not found/.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 3000)); }
   }
 }
 
@@ -194,4 +194,28 @@ export async function rerangePosition(key: Hex, tokenId: bigint, priceLower: num
   const transfer = mintR.logs.find((l) => l.address.toLowerCase() === U.positionManager.toLowerCase() && l.topics[0]?.startsWith("0xddf252ad"));
   const newTokenId = BigInt(transfer!.topics[3]!);
   return { oldTokenId: tokenId, newTokenId, tickLower, tickUpper, collected: { usdc: Number(usdc) / 1e6, weth: Number(weth) / 1e18 }, used: { usdc: Number(a0) / 1e6, weth: Number(a1) / 1e18 }, txs };
+}
+
+// WETH -> USDC (used to cover a loan repayment shortfall). quote returns USDC base units.
+export async function quoteWethToUsdc(amountInWei: bigint): Promise<bigint> {
+  const { result } = await uniPublic().simulateContract({
+    address: U.quoterV2 as Hex, abi: quoterAbi, functionName: "quoteExactInputSingle",
+    args: [{ tokenIn: U.weth as Hex, tokenOut: U.usdc as Hex, amountIn: amountInWei, fee: FEE, sqrtPriceLimitX96: 0n }],
+  });
+  return result[0];
+}
+export async function swapWethForUsdc(key: Hex, amountInWei: bigint, minOutUsdc: bigint) {
+  const w = uniWallet(key), c = uniPublic(), me = w.account.address;
+  const txs: Hex[] = [];
+  const a = await ensureAllowance(key, U.weth as Hex, SWAP_ROUTER02, amountInWei);
+  if (a) txs.push(a);
+  const h = await withLagRetry(() => w.writeContract({
+    address: SWAP_ROUTER02, abi: routerAbi, functionName: "exactInputSingle",
+    args: [{ tokenIn: U.weth as Hex, tokenOut: U.usdc as Hex, fee: FEE, recipient: me, amountIn: amountInWei, amountOutMinimum: minOutUsdc, sqrtPriceLimitX96: 0n }],
+    gas: 400_000n,
+  }));
+  const r = await c.waitForTransactionReceipt({ hash: h });
+  if (r.status !== "success") throw new Error(`uniswap swap reverted ${h}`);
+  txs.push(h);
+  return { txs, block: r.blockNumber };
 }

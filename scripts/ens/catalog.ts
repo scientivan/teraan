@@ -37,10 +37,10 @@ const drafts: Draft[] = [
     summary: "Compares candidate Uniswap v3 ranges from current pool state.",
   },
   {
-    name: "repay.teraan.eth", service: "debt_repay", version: "1.1.0", methodHash: "pending",
+    name: "repay.teraan.eth", service: "debt_repay", version: "1.2.0", methodHash: "pending",
     model: "gemini-3.5-flash-lite,gemini-3.1-flash-lite", price: "0.4 HBAR", payTo: SELLER_A, etaSec: 30,
-    coverage: { chains: ["hedera-testnet"], assets: ["USDC", "HBAR"], scenarios: ["swap_plan"] },
-    summary: "Plans a loan repayment on Bonzo (Hedera testnet): repayment amount with an interest buffer, and a SaucerSwap swap only for the shortfall.",
+    coverage: { chains: ["unichain-sepolia"], assets: ["USDC", "WETH"], scenarios: ["swap_plan"] },
+    summary: "Plans a loan repayment on Morpho Blue (Unichain Sepolia): repayment amount with an interest buffer, and a Uniswap swap only for the shortfall.",
   },
 ];
 

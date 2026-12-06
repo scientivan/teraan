@@ -1,0 +1,35 @@
+{
+  "source": {
+    "repo": "https://github.com/morpho-org/morpho-blue",
+    "commit": "e9df9fb",
+    "oracle": "contracts/src/UniswapSpotOracle.sol"
+  },
+  "owner": "0xf9B3ad378176e2dd95b23466450FFDCAe042de49",
+  "borrower": "0x3D3645529277091Fc12ee3eA9c8E2cA6F3390E49",
+  "txs": {
+    "deploy_morpho": "0xf2cb4d7d660e1d4b2b10a3e42c72e149b35f0bdf847a5305670139efbd688f99",
+    "deploy_irm": "0x010c5fe1987c8968448b965ad2c7d7d751ba64add26f98889f3e3eb68f3a031d",
+    "deploy_oracle": "0x2879af4e5215e71d79cf991f8e67b60c051e63ede3dc80845901372735c20ca1",
+    "enable_irm": "0x5affb9736005d05731dcbb437b7d5e2d0ba915e3da3e77598d7bc2c75524d40b",
+    "enable_lltv": "0x34b97a0f59580e6aabddcaea82e9ef4da8267574d37976c9b0384d89134041e9",
+    "create_market": "0x3ed96d7d72b4eb33dd8ca1dde3abcfd9c90cdd7b3249a2772236cd5829554315",
+    "lender_swap": "0x99791536cb5a4af1605910b9eaa2f641507c43ac0edb778aa4f5d1fbeac99c8d",
+    "lender_supply": "0x1db841da6f8c7f81735098475d85a73b987ccc88f1de3a31dd386867a3c2c451",
+    "borrower_gas": "0xd4cebc078fa24e65b8cbe2070740c47d08ed2f3d9169f5aa206c35abde635354",
+    "borrower_weth": "0xcd559743a63485a0db6502dc80c92f9d8385979394cfebf9a8c0d90d4f3d1894",
+    "collateral": "0x7a6374158aa8943e5866c4fe56a19f4814c6ea405fceb11863e62f43e60f0302",
+    "borrow": "0x21b9e7bc290a7b5f44d610d00c672a807ff1d75f9657bf88fc6c29f338a512a0",
+    "spend": "0xfbd2c3e15de81980f9d3e5da4d43c2704c2c4576120cd5c21f273e1169551064",
+    "borrower_weth_spare": "0x6e3de07232d2f2b9591144ff1654bd973cfd06a316e27d0068db50d797737744"
+  },
+  "morpho": "0xcd36b06f92fbe259f94280ceb29d73350649ec9e",
+  "irm": "0x12ade1317097e204219cfe17a16f9e64f576e876",
+  "oracle": "0x14176f90fcacc60d2f17703b103d51ff102ca7a2",
+  "market": {
+    "loanToken": "0x31d0220469e10c4E71834a79b1f276d740d3768F",
+    "collateralToken": "0x4200000000000000000000000000000000000006",
+    "oracle": "0x14176f90fcacc60d2f17703b103d51ff102ca7a2",
+    "irm": "0x12ade1317097e204219cfe17a16f9e64f576e876",
+    "lltv": "860000000000000000"
+  }
+}

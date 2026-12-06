@@ -29,3 +29,6 @@ runs/
 .env*
 tee/phala/node_modules/
 tee/harness/app/
+
+# foundry
+contracts/cache/

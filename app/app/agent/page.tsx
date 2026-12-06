@@ -392,13 +392,12 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   const [state, setState] = useState<"idle" | "planning" | "planned" | "executing" | "done">("idle");
   const [err, setErr] = useState<string | null>(null);
   const [passcode, setPasscode] = useState("");
-  const [debt, setDebt] = useState(1);
   const p = signed?.plan;
   const purchaseEv = events.find((e) => e.phase === "purchase" && e.data)?.data as Purchase | undefined;
   const plan = async () => {
     setEvents([]); setSigned(null); setResult(null); setErr(null); setState("planning");
     try {
-      await postSse("/api/agent/repay", { debtUsdc: debt, mandateRevision: mandate.revision }, (ev, data) => {
+      await postSse("/api/agent/repay", { mandateRevision: mandate.revision }, (ev, data) => {
         if (ev === "step") setEvents((x) => [...x, data as AgentEvent]);
         if (ev === "plan") setSigned(data as { plan: RepayPlan; mac: string });
         if (ev === "error") setErr((data as { message: string }).message);
@@ -420,7 +419,7 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
   };
   return (
     <>
-      <PageHead title="Agent" text="Get the USDC to repay a loan on Hedera, paid with HBAR so the USDC the exposure mandate watches stays put."
+      <PageHead title="Agent" text="Repay a real USDC loan on Morpho, Unichain Sepolia. The agent swaps WETH on Uniswap only for the USDC the wallet is short."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} />
       {tabs}
       {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
@@ -429,28 +428,24 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
           <Card>
             <div className="panel m-1 flex items-center gap-3 p-3">
               <Coins size={16} className="text-ink-3" aria-hidden />
-              <label htmlFor="debt" className="flex-1"><span className="block text-[13.5px] font-semibold">Debt to repay</span><span className="block text-[12.5px] text-ink-2">Used when Bonzo shows no debt for this account. Between 0.1 and 5 USDC.</span></label>
-              <div className="flex h-[38px] items-center overflow-hidden rounded-[10px] border border-line bg-card focus-within:border-blue">
-                <input id="debt" type="number" step={0.1} min={0.1} max={5} value={debt} onChange={(e) => setDebt(Number(e.target.value))} className="h-full w-20 bg-transparent px-3 text-right text-[14px] font-semibold tnum outline-none" />
-                <span className="border-l border-line-soft px-2.5 text-[12.5px] font-semibold text-ink-3">USDC</span>
-              </div>
+              <p className="flex-1 text-[13.5px] text-ink-2"><span className="block font-semibold text-ink">The debt is read from the chain</span>Morpho holds a USDC loan for this wallet, backed by WETH. Nothing here is typed in by hand.</p>
             </div>
-            <CardHead icon={Landmark} title="Loan on Bonzo, Hedera testnet" text="The agent reads the debt from the Bonzo lending pool. This account cannot open a loan there because Bonzo testnet refuses its deposits, so the stated amount is planned and the repay call is skipped with that reason." />
+            <CardHead icon={Landmark} title="Loan on Morpho Blue, Unichain Sepolia" text="Morpho has no Unichain Sepolia deployment, so Teraan deployed the official Morpho Blue code there. Its price comes from our Uniswap pool, which is fine for a testnet and unsafe for real money." />
           </Card>
           {purchaseEv && <PurchaseCard p={purchaseEv} />}
           {p && (
             <Card>
               <div className="m-1 grid gap-2 md:grid-cols-3">
-                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Debt, {p.debtSource === "bonzo" ? "read from Bonzo" : "stated"}</p><p className="text-[17px] font-extrabold tnum">{fmt(p.debtUsdc, 4)} USDC</p></div>
-                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Seller says swap at most</p><p className="text-[17px] font-extrabold tnum">{p.answer?.swap ? `${fmt(p.answer.swap.amountInMax, 4)} HBAR` : "Nothing"}</p></div>
-                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Wallet quote for that HBAR</p><p className="text-[17px] font-extrabold tnum">{p.walletOutUsdc !== undefined ? `${fmt(p.walletOutUsdc, 4)} USDC` : "Unknown"}</p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Debt on Morpho, wallet holds {fmt(p.walletUsdc, 2)} USDC</p><p className="text-[17px] font-extrabold tnum">{fmt(p.debtUsdc, 4)} USDC</p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Seller says swap at most</p><p className="text-[17px] font-extrabold tnum">{p.answer?.swap ? `${fmt(p.answer.swap.amountInMax, 6)} WETH` : "Nothing"}</p></div>
+                <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Uniswap quote for that WETH</p><p className="text-[17px] font-extrabold tnum">{p.walletOutUsdc !== undefined ? `${fmt(p.walletOutUsdc, 4)} USDC` : "Unknown"}</p></div>
               </div>
               <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
               {p.verdict === "approve" && !result && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
                   <label htmlFor="rp-passcode" className="sr-only">Demo passcode</label>
                   <input id="rp-passcode" type="password" autoComplete="off" placeholder="Demo passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-40 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" />
-                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and swap"}</Button>
+                  <Button icon={state === "executing" ? Loader2 : BadgeCheck} onClick={approve} disabled={state !== "planned"}>{state === "executing" ? "Executing" : "Approve and repay"}</Button>
                 </div>
               )}
             </Card>
@@ -461,10 +456,10 @@ function RepayAgent({ tabs }: { tabs: ReactNode }) {
                 {result.steps.map((x) => (
                   <div key={x.step} className="flex flex-wrap items-center gap-3 border-b border-line-soft px-3 py-2.5 last:border-0">
                     <Landmark size={16} className="text-blue" aria-hidden />
-                    <span className="text-[13.5px] font-bold">{x.step === "swap" ? "SaucerSwap on Hedera" : "Bonzo repay"}</span>
+                    <span className="text-[13.5px] font-bold">{x.step === "swap" ? "Uniswap swap" : "Morpho repay"}</span>
                     <Chip tone={x.status === "done" ? "blue" : "plain"}>{x.status}</Chip>
                     <span className="text-[12.5px] text-ink-2">{x.detail}</span>
-                    <span className="ml-auto text-[12.5px]"><ExtLink href={x.url}>HashScan</ExtLink></span>
+                    <span className="ml-auto text-[12.5px]"><ExtLink href={x.url}>Uniscan</ExtLink></span>
                   </div>
                 ))}
               </div>
