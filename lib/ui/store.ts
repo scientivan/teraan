@@ -1,12 +1,12 @@
 "use client";
 // Browser-side session state. The mandate stays in this browser (private); decisions and
 // executions are kept here so the Receipts page can list them.
-import { useEffect, useState } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { Decision, Mandate } from "../agent/types";
 import type { Execution } from "../agent/execute";
 import { DEFAULT_MANDATE } from "../agent/defaults";
 
-const K = { mandate: "teraan.mandate", runs: "teraan.runs" };
+const K = { mandate: "teraan.mandate", runs: "teraan.runs", progress: "teraan.agent-progress" };
 export type Run = { decision: Decision; mac: string; execution?: Execution; savedAt: string };
 
 function read<T>(key: string, fallback: T): T {
@@ -15,20 +15,35 @@ function read<T>(key: string, fallback: T): T {
 }
 function write(key: string, v: unknown) { localStorage.setItem(key, JSON.stringify(v)); window.dispatchEvent(new Event("teraan-store")); }
 
+function subscribe(listener: () => void) {
+  window.addEventListener("teraan-store", listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener("teraan-store", listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
 function useStored<T>(key: string, fallback: T): [T, (v: T) => void, boolean] {
-  const [v, setV] = useState<T>(fallback);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const load = () => setV(read(key, fallback));
-    load(); setReady(true);
-    // "storage" fires when another tab changes the mandate, so a plan open in this tab sees the
-    // new revision and can no longer be approved.
-    window.addEventListener("teraan-store", load);
-    window.addEventListener("storage", load);
-    return () => { window.removeEventListener("teraan-store", load); window.removeEventListener("storage", load); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return [v, (nv: T) => { setV(nv); write(key, nv); }, ready];
+  const raw = useSyncExternalStore(subscribe, () => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }, () => undefined);
+  const value = useMemo(() => {
+    try { return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; }
+  }, [raw, fallback]);
+  return [value, (next) => write(key, next), raw !== undefined];
+}
+
+export type AgentGoal = "exposure" | "lp" | "repay";
+type AgentProgress = {
+  goal?: AgentGoal;
+  confirmation?: { goal: AgentGoal; revision: number };
+  plan?: { goal: Exclude<AgentGoal, "exposure">; revision: number; complete: boolean };
+};
+const EMPTY_PROGRESS: AgentProgress = {};
+export const useAgentProgress = () => useStored<AgentProgress>(K.progress, EMPTY_PROGRESS);
+export function updateAgentProgress(changes: Partial<AgentProgress>) {
+  write(K.progress, { ...read(K.progress, EMPTY_PROGRESS), ...changes });
 }
 
 export const useMandate = () => useStored<Mandate>(K.mandate, DEFAULT_MANDATE);

@@ -5,8 +5,9 @@ import { type CSSProperties, type KeyboardEvent, useEffect, useId, useState } fr
 import Link from "next/link";
 import { ArrowRight, Gauge, Layers, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import type { Snapshot } from "@/lib/agent/types";
-import { useMandate } from "@/lib/ui/store";
+import { useAgentProgress, useMandate, useRuns } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
+import { FlowGuide } from "@/components/flow-guide";
 import { DetailSheet } from "@/components/detail-sheet";
 import { BrandMark, brandIcon, type BrandId } from "@/components/brand";
 import { ButtonLink, Explain, ExtLink, Note, Row, fmt, short } from "@/components/ui";
@@ -43,7 +44,14 @@ export default function Portfolio() {
   const [detail, setDetail] = useState<"liquidity" | "loan">();
   const tabsId = useId();
   const [mandate] = useMandate();
+  const [progress] = useAgentProgress();
+  const [[lastRun]] = useRuns();
   const w = useWallet();
+  const goal = progress.goal ?? (mandate.approvedAt ? "exposure" : undefined);
+  const confirmed = !!mandate.approvedAt && (progress.confirmation?.goal ?? "exposure") === goal;
+  const complete = confirmed && (goal === "exposure"
+    ? !!lastRun && lastRun.decision.mandate.revision === mandate.revision && (lastRun.decision.outcome !== "act" || !!lastRun.execution)
+    : progress.plan?.goal === goal && progress.plan.revision === mandate.revision && progress.plan.complete);
   const o = w.discovery?.owner;
   const q = o ? `?hedera=${o.hederaEvm}&uni=${o.uniWallet}&tokenId=${o.tokenId}${w.discovery?.loanWallet ? `&loan=${w.discovery.loanWallet}` : ""}` : "";
   const current = result?.query === q ? result : undefined;
@@ -86,6 +94,12 @@ export default function Portfolio() {
     <>
       {error && <div className="mb-3"><Note icon={Gauge} title="Could not read the chains" tone="amber">{error}. The page tries again when you come back to it.</Note></div>}
 
+      <FlowGuide title="How to Buy Answers" steps={[
+        { label: "Connect Wallet", done: w.connected },
+        { label: "Choose a Goal", done: !!goal },
+        { label: "Describe and Confirm the Mandate", done: confirmed },
+        { label: "Run the Agent and Approve the Plan", done: complete },
+      ]} />
       <div className="pf-grid">
         <section className="glass-tile pf-exposure" aria-labelledby="exposure-title">
           <div className="flex items-start justify-between gap-2">
