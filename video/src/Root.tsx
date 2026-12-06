@@ -2,10 +2,11 @@ import type { Caption } from "@remotion/captions";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Composition, Sequence, Still, staticFile } from "remotion";
 import type { AppClip, Proof } from "./layout";
-import { Canvas, CaptionBar, ClipFrame, NarrationCaptions, fps, height, width } from "./layout";
+import { CaptionBar, ClipFrame, NarrationCaptions, fps, height, width } from "./layout";
 import { Evaluation, Opening, Partners } from "./Slides";
 import { Hook, hookSeconds, type PartnerCues } from "./Hook";
 import appCut from "./app-cut.json";
+import englishCaptions from "./captions-en.json";
 import "@fontsource-variable/inter";
 import "./style.css";
 
@@ -16,7 +17,7 @@ const replayEnd = 210 * fps;
 const end = 230 * fps;
 
 type TimedClip = AppClip & { id: string; durationInFrames: number };
-type Edit = { clips?: TimedClip[]; narration: string; captions: Caption[]; hookPartnerCues?: PartnerCues };
+type Edit = { clips?: TimedClip[]; narration?: string; captions?: Caption[]; hookPartnerCues?: PartnerCues };
 type DemoProps = { edit: Edit | null };
 
 const pictureClips: TimedClip[] = appCut.map((clip) => ({
@@ -48,17 +49,15 @@ function AppFootage({ clips = pictureClips }: { clips?: TimedClip[] }) {
 }
 
 function Demo({ edit }: DemoProps) {
-  if (!edit) return <Canvas><div className="slide">Add Dien’s narration and timed captions to preview the full edit.</div></Canvas>;
-
   return (
     <AbsoluteFill>
-      <Sequence durationInFrames={hookEnd}><Hook cues={edit.hookPartnerCues} /></Sequence>
+      <Sequence durationInFrames={hookEnd}><Hook cues={edit?.hookPartnerCues} /></Sequence>
       <Sequence from={hookEnd} durationInFrames={openingEnd - hookEnd}><Opening compact /></Sequence>
-      <Sequence from={openingEnd} durationInFrames={appEnd - openingEnd}><AppFootage clips={edit.clips} /></Sequence>
+      <Sequence from={openingEnd} durationInFrames={appEnd - openingEnd}><AppFootage clips={edit?.clips} /></Sequence>
       <Sequence from={appEnd} durationInFrames={replayEnd - appEnd}><Evaluation /></Sequence>
       <Sequence from={replayEnd} durationInFrames={end - replayEnd}><Partners /></Sequence>
-      <Audio src={staticFile(edit.narration)} />
-      <NarrationCaptions captions={edit.captions} />
+      {edit?.narration && <Audio src={staticFile(edit.narration)} />}
+      <NarrationCaptions captions={edit?.captions ?? englishCaptions} />
     </AbsoluteFill>
   );
 }

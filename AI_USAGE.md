@@ -31,4 +31,6 @@
 
 **[Fakta]** Codex memasang logo kaca hijau kebiruan yang dipilih Dien pada header beranda, header dashboard, dan favicon. Codex juga memasang judul yang diberikan Dien pada beranda dan judul tab browser. ESLint, TypeScript, dan pemeriksaan halaman lokal dengan Playwright lulus untuk perubahan ini. Codex mengambil ulang enam tangkapan layar dari aplikasi lokal dengan logo baru dan menambahkan satu tangkapan beranda yang memperlihatkan judul baru.
 
+**[Fakta]** Untuk video demo, Codex menyusun [naskah dan daftar adegan](DEMO.md), membuat animasi dan slide Remotion, menyunting rekaman app, serta mengekspor [subtitle bahasa Inggris](video/src/captions-en.json) dan MP4 tanpa audio. Claude Code merekam alur di aplikasi live dan mendokumentasikan klip serta receipt di [Catatan Rekaman](DEMO.md#catatan-rekaman). Dien menyetujui frame hook dan transaksi demo, memasukkan passcode operator di luar rekaman, dan memilih untuk menambahkan narasi suaranya sendiri.
+
 **[Inferensi]** Tambahkan entri saat AI membantu pekerjaan, lalu lengkapi dengan kontribusi serta bukti review yang benar-benar dilakukan. Catat alat lain beserta hasil yang dipakai jika kontribusinya masuk repo. Tautkan paket kerja, file, dan commit terkait saat tersedia. Gunakan konfigurasi contoh dan fixture publik untuk bukti yang dibagikan.

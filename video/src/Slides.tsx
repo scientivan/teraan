@@ -30,7 +30,10 @@ const rows = [
 const format = (value: number, decimals: number) => value === 0 ? "0" : value.toFixed(decimals);
 
 export function Opening({ still = false, compact = false }: { still?: boolean; compact?: boolean }) {
-  const frame = useCurrentFrame();
+  return <OpeningFrame frame={useCurrentFrame()} still={still} compact={compact} />;
+}
+
+export function OpeningFrame({ frame, still = false, compact = false }: { frame: number; still?: boolean; compact?: boolean }) {
   const opacity = still ? 1 : interpolate(frame, [0, 9], [0, 1], { extrapolateRight: "clamp" });
 
   return (
@@ -66,7 +69,10 @@ export function Opening({ still = false, compact = false }: { still?: boolean; c
 }
 
 export function Evaluation({ still = false }: { still?: boolean }) {
-  const frame = useCurrentFrame();
+  return <EvaluationFrame frame={useCurrentFrame()} still={still} />;
+}
+
+export function EvaluationFrame({ frame, still = false }: { frame: number; still?: boolean }) {
   const showMethod = !still && frame < 7 * fps;
   const showEpisode = !still && frame >= 30 * fps;
   return (
