@@ -320,6 +320,11 @@
         "name": "rail",
         "value": "0 9px 25px #0007",
         "purpose": "Separates the floating rail from the page."
+      },
+      {
+        "name": "detail-sheet",
+        "value": "0 28px 80px #0009",
+        "purpose": "Lifts the active detail above its blurred dashboard context."
       }
     ],
     "motion": [
@@ -332,6 +337,11 @@
         "name": "row-in",
         "value": "420ms",
         "purpose": "Brings in agent timeline rows."
+      },
+      {
+        "name": "detail-arrive",
+        "value": "330ms cubic-bezier(.17, .86, .27, 1)",
+        "purpose": "Brings a contextual detail into view. Disabled with reduced motion."
       },
       {
         "name": "seal-in",

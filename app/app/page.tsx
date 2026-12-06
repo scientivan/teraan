@@ -1,11 +1,12 @@
 "use client";
 import { type CSSProperties, type KeyboardEvent, useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Coins, Droplets, Gauge, Landmark, Layers, RefreshCw, ShieldCheck, Wallet, Waves } from "lucide-react";
+import { ArrowRight, Coins, Droplets, Gauge, Landmark, Layers, RefreshCw, ShieldCheck, Wallet, Waves } from "lucide-react";
 import type { Snapshot } from "@/lib/agent/types";
 import { useMandate } from "@/lib/ui/store";
 import { useWallet } from "@/lib/ui/wallet";
-import { Button, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
+import { DetailSheet } from "@/components/detail-sheet";
+import { Button, ButtonLink, Card, CardHead, Chip, Explain, ExtLink, Note, PageHead, Row, fmt, short } from "@/components/ui";
 
 const BALANCE_TABS = [
   { label: "All balances", source: "all" },
@@ -42,6 +43,7 @@ export default function Portfolio() {
   const [activeTab, setActiveTab] = useState(0);
   const [preview, setPreview] = useState(false);
   const [previewCap, setPreviewCap] = useState<number>();
+  const [detail, setDetail] = useState<"liquidity" | "loan">();
   const tabsId = useId();
   const [mandate] = useMandate();
   const w = useWallet();
@@ -176,41 +178,65 @@ export default function Portfolio() {
         </section>
 
         <div className="position-tiles">
-          <section className="glass-tile liquidity-tile" aria-labelledby="liquidity-title">
+          <section className="glass-tile liquidity-tile detail-tile" aria-labelledby="liquidity-title">
             <h2 id="liquidity-title" className="text-[16px] font-semibold">Uniswap liquidity</h2>
             <p className="text-xs text-ink-2">WETH / USDC · Unichain</p>
             <div className="widget-art widget-art-liquidity" aria-hidden />
             <p className="text-[26px] font-semibold leading-none tracking-tight tnum">{s ? fmt(s.unichain.lpUsdc) : "—"}<span className="ml-1.5 text-xs text-ink-2">USDC in LP</span></p>
-            <details className="tile-disclosure">
-              <summary>Position details <ChevronDown size={14} aria-hidden /></summary>
-              {lp && rangePosition && (
-                <div className="rounded-lg bg-black/18 p-2">
-                  <div className="relative my-1.5 h-1.5 rounded-full bg-white/25" role="img" aria-label={`Current price ${fmt(lp.p, 0)} USDC per WETH, range ${fmt(lp.pa, 0)} to ${fmt(lp.pb, 0)}`}>
-                    <div className="absolute inset-y-0 rounded-full bg-white/70" style={{ left: `${rangePosition(lp.pa)}%`, right: `${100 - rangePosition(lp.pb)}%` }} />
-                    <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" style={{ left: `${rangePosition(lp.p)}%` }} />
-                  </div>
-                  <p className="mt-2 text-center text-xs tnum">{fmt(lp.p, 0)} USDC / WETH</p>
-                </div>
-              )}
-              <Row icon={Droplets} label="WETH in position" value={s ? fmt(s.unichain.lpEth, 5) : "—"} />
-              <Row icon={Layers} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "—"} />
-            </details>
+            <button type="button" className="detail-trigger" aria-haspopup="dialog" onClick={() => setDetail("liquidity")}>
+              Position details <ArrowRight size={15} aria-hidden />
+            </button>
           </section>
 
-          <section className="glass-tile loan-tile" aria-labelledby="loan-title">
+          <section className="glass-tile loan-tile detail-tile" aria-labelledby="loan-title">
             <h2 id="loan-title" className="text-[16px] font-semibold">Morpho Blue loan</h2>
             <p className="text-xs text-ink-3">USDC debt · Unichain</p>
             <p className="mt-4 text-[26px] font-semibold leading-none tracking-tight tnum">{data?.loan ? fmt(data.loan.debtUsdc, 4) : data ? "No loan" : "—"}{data?.loan && <span className="ml-1.5 text-xs text-ink-2">USDC</span>}</p>
             <div className="widget-art widget-art-vault" aria-hidden />
-            <details className="tile-disclosure">
-              <summary>Loan details <ChevronDown size={14} aria-hidden /></summary>
-              <Row icon={Droplets} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "—"} />
-              <Row icon={Wallet} label="Borrower" value={data?.loan ? <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.borrower}`}>{short(data.loan.borrower, 4)}</ExtLink> : "—"} />
-              {data?.loan && <Row icon={Landmark} label="Market" value={<ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink>} />}
-            </details>
+            <button type="button" className="detail-trigger" aria-haspopup="dialog" onClick={() => setDetail("loan")}>
+              Loan details <ArrowRight size={15} aria-hidden />
+            </button>
           </section>
         </div>
       </div>
+
+      {detail === "liquidity" && (
+        <DetailSheet title="Uniswap liquidity" subtitle="WETH / USDC · Unichain" onClose={() => setDetail(undefined)}
+          art={<div className="widget-art widget-art-liquidity" aria-hidden />}>
+          <div className="panel p-2">
+            <Row icon={Coins} label="USDC in position" value={s ? fmt(s.unichain.lpUsdc) : "—"} />
+            {lp && rangePosition && (
+              <div className="rounded-lg bg-black/18 p-2">
+                <div className="relative my-1.5 h-1.5 rounded-full bg-white/25" role="img" aria-label={`Current price ${fmt(lp.p, 0)} USDC per WETH, range ${fmt(lp.pa, 0)} to ${fmt(lp.pb, 0)}`}>
+                  <div className="absolute inset-y-0 rounded-full bg-white/70" style={{ left: `${rangePosition(lp.pa)}%`, right: `${100 - rangePosition(lp.pb)}%` }} />
+                  <div className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" style={{ left: `${rangePosition(lp.p)}%` }} />
+                </div>
+                <p className="mt-2 text-center text-xs tnum">{fmt(lp.p, 0)} USDC / WETH</p>
+              </div>
+            )}
+            <Row icon={Droplets} label="WETH in position" value={s ? fmt(s.unichain.lpEth, 5) : "—"} />
+            <Row icon={Layers} label="Position" value={s ? <ExtLink href={`https://sepolia.uniscan.xyz/token/0xB7F724d6dDDFd008eFf5cc2834edDE5F9eF0d075?a=${s.unichain.tokenId}`}>#{s.unichain.tokenId}</ExtLink> : "—"} />
+            {lp && <>
+              <Row label="Lower bound" value={`${fmt(lp.pa, 0)} USDC / WETH`} />
+              <Row label="Upper bound" value={`${fmt(lp.pb, 0)} USDC / WETH`} />
+            </>}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href="/app/agent?goal=lp" icon={Layers}>Review LP range</ButtonLink></div>
+        </DetailSheet>
+      )}
+
+      {detail === "loan" && (
+        <DetailSheet title="Morpho Blue loan" subtitle="USDC debt · Unichain" onClose={() => setDetail(undefined)}
+          art={<div className="widget-art widget-art-vault" aria-hidden />}>
+          <div className="panel p-2">
+            <Row icon={Coins} label="Debt" value={data?.loan ? `${fmt(data.loan.debtUsdc, 4)} USDC` : data ? "No loan" : "—"} />
+            <Row icon={Droplets} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "—"} />
+            <Row icon={Wallet} label="Borrower" value={data?.loan ? <ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.borrower}`}>{short(data.loan.borrower, 4)}</ExtLink> : "—"} />
+            {data?.loan && <Row icon={Landmark} label="Market" value={<ExtLink href={`https://sepolia.uniscan.xyz/address/${data.loan.morpho}`}>{short(data.loan.morpho, 4)}</ExtLink>} />}
+          </div>
+          {data?.loan && <div className="mt-4 flex flex-wrap gap-2"><ButtonLink href="/app/agent?goal=repay" icon={Coins}>Review repayment</ButtonLink></div>}
+        </DetailSheet>
+      )}
 
       <section aria-labelledby="goals-title" className="mt-4">
         <h2 id="goals-title" className="mb-2 text-[16px] font-semibold">Choose an agent goal</h2>

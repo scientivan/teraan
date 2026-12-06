@@ -17,8 +17,10 @@
   --red-soft: #512c2d;
   --amber: #ffda9b;
   --amber-soft: #4b3824;
-  --glass: linear-gradient(145deg, #14161ee0, #090a0e);
-  --glass-panel: linear-gradient(145deg, #ffffff16, #ffffff07);
+  --glass: #10131a8f;
+  --glass-panel: linear-gradient(145deg, #ffffff18, #ffffff08);
+  --glass-accent: radial-gradient(ellipse at 24% 0%, #667ecf35, transparent 57%);
+  --sheet-bg: #1c2333ed;
   color-scheme: dark;
 }
 
@@ -49,6 +51,21 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 17% 22%, #25345a 0, transparent 47%),
+    radial-gradient(ellipse at 83% 43%, #33304e 0, transparent 48%),
+    radial-gradient(ellipse at 59% 100%, #173a37 0, transparent 53%),
+    var(--paper);
+}
+
+body { isolation: isolate; }
+
 ::selection { background: var(--blue); color: #fff; }
 :focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 3px; }
 * { scrollbar-color: var(--line) transparent; }
@@ -72,8 +89,18 @@ a { text-underline-offset: 3px; }
 }
 
 .glass-window {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: 100dvh;
+}
+
+.glass-window::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
   background: var(--glass);
 }
 
@@ -302,6 +329,73 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   background: var(--glass-panel);
 }
 
+.market-offer, .detail-tile {
+  position: relative;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.market-offer:hover, .detail-tile:hover, .detail-tile:has(.detail-trigger:focus-visible) {
+  border-color: var(--line);
+  box-shadow: inset 0 1px #ffffff20;
+}
+
+.detail-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.detail-trigger::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.detail-trigger svg { flex: none; transition: translate 180ms ease; }
+.detail-trigger:hover svg { translate: 3px; }
+
+.detail-sheet {
+  position: fixed;
+  inset: 0;
+  width: min(554px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--glass-accent), var(--sheet-bg);
+  box-shadow: 0 28px 80px #0009;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.detail-sheet[open] { animation: detail-arrive 330ms cubic-bezier(.17, .86, .27, 1) both; }
+.detail-sheet::backdrop { background: #080a11a8; backdrop-filter: blur(8px); }
+.detail-sheet-content { padding: 18px; }
+.detail-sheet-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.detail-sheet-header .widget-art { width: clamp(48px, 16%, 76px); flex: none; }
+html:has(.detail-sheet[open]) { overflow: hidden; }
+
+@keyframes detail-arrive {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 639px) {
+  .detail-sheet { margin-block: auto 10px; border-radius: 19px; }
+  .detail-sheet-content { padding: 14px; }
+}
+
 .exposure-tile {
   grid-area: exposure;
   background: radial-gradient(ellipse at 50% 45%, #283049aa, transparent 67%), var(--glass-panel);
@@ -401,8 +495,67 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   background: radial-gradient(circle at 93% 75%, #35335c75, transparent 54%), var(--glass-panel);
 }
 .loan-tile .widget-art { width: min(98px, 70%); margin: 0 0 -5px auto; }
-.tile-disclosure { margin-top: auto; }
-.tile-disclosure summary {
+.market-overview {
+  background: var(--glass-accent), var(--glass-panel);
+}
+
+.market-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.market-stats > div + div {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line-soft);
+}
+
+.market-stats dt { font-size: 12px; color: var(--ink-2); }
+.market-stats dd { margin-top: 3px; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.market-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.market-filters button {
+  min-height: 38px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.market-filters button:hover { border-color: var(--line); }
+.market-filters button[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.market-search {
+  display: flex;
+  width: min(100%, 225px);
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--glass);
+}
+
+.market-search:focus-within { border-color: var(--blue-ink); }
+.market-search input { width: 100%; min-width: 0; font-size: 13px; }
+.market-search input::placeholder { color: var(--ink-3); }
+
+.role-disclosure summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -413,10 +566,10 @@ details[open] .account-trigger > svg { rotate: 180deg; }
   font-weight: 600;
   cursor: pointer;
 }
-.tile-disclosure summary::-webkit-details-marker { display: none; }
-.tile-disclosure summary > svg { flex-shrink: 0; transition: rotate 180ms ease; }
-.tile-disclosure[open] summary > svg { rotate: 180deg; }
-.tile-disclosure[open] summary { border-bottom: 1px solid var(--line-soft); }
+.role-disclosure summary::-webkit-details-marker { display: none; }
+.role-disclosure summary > svg { flex-shrink: 0; transition: rotate 180ms ease; }
+.role-disclosure[open] summary > svg { rotate: 180deg; }
+.role-disclosure[open] summary { border-bottom: 1px solid var(--line-soft); }
 
 @media (max-width: 960px) {
   .portfolio-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "exposure" "cap" "positions"; }

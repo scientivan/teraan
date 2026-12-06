@@ -15,6 +15,7 @@ colors:
   paper: "#0b0c10"
   card: "#1c1f28"
   panel: "#080a114d"
+  detail: "#1c2333ed"
   ink: "#f7f8fc"
   ink-secondary: "#d8dbe5"
   ink-muted: "#b2b7c6"
@@ -141,6 +142,10 @@ components:
   glass-tile:
     rounded: "{rounded.tile}"
     padding: "{spacing.gap}"
+  detail-sheet:
+    backgroundColor: "{colors.detail}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tile}"
   exposure-dial:
     textColor: "{colors.ink}"
     typography: "{typography.metric}"
@@ -199,7 +204,7 @@ components:
 
 ## Elevation & Depth
 
-**[Fakta]** A near-black gradient covers the solid page ground. Cards use a translucent wash and a soft inset highlight. Darker inset panels group form fields, checks, and data rows. The sidebar uses 18px of backdrop blur and a shadow. The wallet popover uses an opaque near-black surface and a deeper shadow. [Surface styles](app/globals.css)
+**[Fakta]** Cool pools of light sit under a translucent black tint across the viewport. Cards use a translucent wash and a soft inset highlight. Darker inset panels group form fields, checks, and data rows. The sidebar uses 18px of backdrop blur and a shadow. Detail dialogs dim and blur the underlying page with an 8px backdrop blur. [Surface styles](app/globals.css)
 
 ## Shapes
 
@@ -212,7 +217,9 @@ components:
 - **[Fakta] Chips and cards.** Chips pair a short label with an optional icon. Card headings orient the reader, inset panels group related data, and rows put values on the right. [Primitives](components/ui.tsx)
 - **[Fakta] Sidebar and wallet.** The current sidebar item uses a cobalt fill and `aria-current`. Links retain accessible names when the labels are hidden. A skip link reaches workspace content. The right-hand wallet disclosure uses a circular wallet avatar, a connection indicator, and a short address when available. It opens wallet actions and receipts, dismisses on an outside press, and returns focus to its trigger on Escape. [Sidebar](components/navigation-rail.tsx) · [Workspace header](components/workspace-header.tsx) · [Wallet states](components/wallet-button.tsx)
 - **[Fakta] Exposure dial and balance tabs.** The 260-degree arc shows total cross-chain USDC against the displayed cap, with the amount above or below it announced separately. The All balances, Hedera, and Unichain tabs filter the source rows and leave the dial on the combined total. Arrow keys, Home, and End move between tabs. Without a snapshot, the total shows a dash and the arc is empty. [Portfolio](app/app/page.tsx) · [Dial styles](app/globals.css)
-- **[Fakta] Cap preview and position details.** Enabling Preview cap unlocks a vertical slider that updates the dial and the above- or below-cap amount. Edit mandate opens the separate form that saves the actual cap. The liquidity and loan disclosures reveal price range, collateral, and related onchain links where available. [Portfolio](app/app/page.tsx) · [Mandate fields](app/app/mandate/page.tsx)
+- **[Fakta] Cap preview and position details.** Enabling Preview cap unlocks a vertical slider that updates the dial and the above- or below-cap amount. Edit mandate opens the separate form that saves the actual cap. Liquidity and debt cards open contextual details with position data, explorer references, and a link to the relevant agent goal. [Portfolio](app/app/page.tsx) · [Mandate fields](app/app/mandate/page.tsx)
+- **[Fakta] Market and receipts.** Market cards show seller, service, price, model, and verification status. Search, service filters, and the Verified only switch refine the visible offers. Offer details include the method hash and ENS record link. Receipt cards summarize paid fees, purchases, and trades. Opening one reveals verification checks, trades, and available onchain references. [Market](app/app/market/page.tsx) · [Receipts](app/app/receipts/page.tsx)
+- **[Fakta] Detail dialogs.** Detail opens without navigating away. The dialog is centered on desktop and aligned near the bottom on phones. The close button, Escape, and backdrop close it while preserving the surrounding page state. Reduced motion removes the entrance animation. [Detail sheet](components/detail-sheet.tsx) · [Dialog styles](app/globals.css)
 - **[Fakta] Sculpted icons.** The original transparent PNG artwork is served as a 2×2 WebP sprite. Its upper-left shield sits at the left of the cap, and its upper-right liquidity rings sit centrally above the Uniswap balance. Its lower-left vault sits against the right of the Morpho tile, beneath the debt figure. Its lower-right stamped document sits beside the buyer’s question on the landing. [Icon sprite](public/teraan-glass-icons.webp) · [Artwork prompt](public/teraan-glass-icons.webp.json) · [Sprite offsets](app/globals.css)
 - **[Fakta] Purchase verification.** Each illustrated scenario runs once, from held payment to a final verdict. Expected model settles after nine checks. Model mismatch refuses the purchase at the model check and skips the later checks. The viewer can switch scenarios, pause or resume the run, and replay it once complete. Reduced-motion mode shows the selected scenario’s completed result immediately and keeps both scenarios selectable. [Purchase replay](components/hero-demo.tsx) · [Motion styles](app/globals.css)
 
