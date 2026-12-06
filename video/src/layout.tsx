@@ -18,6 +18,7 @@ export type AppClip = {
   proof: Proof;
   detail?: string;
   logo?: "phala";
+  evidence?: { text: string; url?: string };
 };
 
 export function Canvas({ children }: { children: ReactNode }) {
@@ -64,6 +65,11 @@ export function ClipFrame({ clip, duration, still = false }: ClipFrameProps) {
   return (
     <Canvas>
       <ProofTag label={clip.proof} detail={clip.detail} logo={clip.logo} />
+      {clip.evidence && (
+        <div className="clip-evidence">
+          {clip.evidence.url ? <a href={clip.evidence.url} target="_blank" rel="noreferrer">{clip.evidence.text}</a> : clip.evidence.text}
+        </div>
+      )}
       <div className="app-box" style={{ width: croppedWidth * scale, height: croppedHeight * scale }}>
         {still ? (
           <Img src={staticFile(clip.src)} style={mediaStyle} />

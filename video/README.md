@@ -14,13 +14,18 @@ npm run stills
 
 Lihat `out/opening.png`, `out/app.png`, dan `out/evaluation.png`. `npm run studio` membuka proyek di browser.
 
+## Potongan app
+
+**[Fakta]** Komposisi `AppPictureEdit` memakai [daftar potongan](src/app-cut.json) dari rekaman di [catatan demo](../DEMO.md#catatan-rekaman). Bagian ini berlangsung 152 detik dan menempati 0:20 sampai 2:52 di video lengkap.
+
+Jalankan `npm run prepare:footage` untuk menautkan file asli dari `~/Movies/Teraan-demo` ke `public/clips`. Bila sumber berada di volume lain, gunakan `npm run prepare:footage -- /path/ke/rekaman`. Tautan tersebut tidak menggandakan ukuran klip. Buka `AppPictureEdit` di Studio untuk memeriksa detail potongan.
+
 ## Rakit setelah persetujuan
 
 Jalankan `npm run hook:stills` untuk merender frame 2, 5, dan 11 detik dari komposisi `Hook`. `TeraanDemo` memakai hook pada 0:00–0:12 dan slide pembuka ringkas pada 0:12–0:20. Isi `edit.hookPartnerCues` dengan detik relatif hook untuk onset `ens`, `hedera`, dan `uniswap` pada narasi Dien. Komposisi mandiri memakai cue dan caption sementara untuk review.
 
-1. Simpan rekaman di `public/clips/`. Ambil dimensi setiap klip pakai `ffprobe`. Gunakan ukuran piksel file asli untuk kalkulasi crop.
-2. Potong jeda dengan beberapa potongan dari sumber yang sama. Setiap elemen `clips` di `out/edit.json` memakai `id`, `src` relatif terhadap `public/`, `width`, `height`, `startFrame`, `durationInFrames`, dan `proof`. Gunakan `detail` untuk konteks bukti. Opsional, isi `crop` dengan `left`, `top`, `right`, dan `bottom` dalam piksel sumber. `logo` bernilai `phala` untuk bukti TEE. Jumlah potongan app harus 4.560 frame. Urutan adalah urutan edit.
-3. Isi `edit.narration` dengan path trek suara Dien, misalnya `audio/dien.wav`. Isi `edit.captions` dengan cue teks, `startMs`, `endMs`, `timestampMs`, dan `confidence` sesuai suara aktual. Tinjau tiap cue agar maksimal dua baris.
-4. Jalankan `npm run render`. Periksa format, durasi 230 detik, audio, serta isi akhir dengan `ffprobe` dan pemutaran.
+1. Tautkan rekaman dengan `npm run prepare:footage`. Komposisi penuh menggunakan daftar potongan app secara default. Jika perlu geser potongan mengikuti narasi, salin daftar itu ke `edit.clips` di `out/edit.json`. Pertahankan total 4.560 frame dan kecepatan asli.
+2. Isi `edit.narration` dengan path suara Dien, misalnya `audio/dien.wav`. Isi `edit.captions` dengan cue teks, `startMs`, `endMs`, `timestampMs`, dan `confidence` sesuai suara aktual. Tinjau tiap cue agar maksimal dua baris.
+3. Periksa ruang kosong untuk keluaran dan berkas sementara. Setelah itu, jalankan `npm run render` dan periksa format, durasi 230 detik, serta audio dengan `ffprobe` dan pemutaran.
 
-`out/edit.json` membungkus `clips`, `narration`, dan `captions` dalam objek `edit`. Jangan gunakan still review sebagai pengganti klip live pada ekspor. File media dan render berada di luar Git.
+`out/edit.json` membungkus `narration`, `captions`, `hookPartnerCues`, dan penggantian `clips` opsional dalam objek `edit`. File media dan render berada di luar Git.
