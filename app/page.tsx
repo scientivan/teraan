@@ -23,14 +23,16 @@ const PARTNERS = [
 
 export default function Home() {
   return (
-    <div id="home" className="glass-window workspace-shell">
+    <div id="home" className="workspace-stage">
       <LandingRail />
+      <div className="glass-window">
       <header className="workspace-header">
-        <Link href="/" className="flex items-center gap-2.5 px-1">
-          <span className="brand-stamp grid size-10 place-items-center rounded-[13px] text-white"><Stamp size={19} aria-hidden /></span>
-          <span className="text-[19px] font-semibold tracking-tight">Teraan</span>
+        <Link href="/" className="brand">
+          <span className="brand-mark"><Stamp size={22} aria-hidden /><span className="brand-badge" aria-hidden /></span>
+          <span><span className="block text-[17px] font-semibold leading-tight">Teraan</span><span className="block text-[12px] font-medium text-ink-3">Verifiable expertise for agents</span></span>
         </Link>
-        <Link href="/app" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-3 text-[14px] font-semibold text-white hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
+        <span aria-hidden />
+        <Link href="/app" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-blue px-5 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_#2f5be6cc] hover:bg-blue-hover">Open the app<ArrowRight size={16} aria-hidden /></Link>
       </header>
 
       <main className="workspace-content">
@@ -39,8 +41,8 @@ export default function Home() {
             <h1 className="text-balance text-[34px] font-semibold leading-[1.07] tracking-[-0.04em] sm:text-[52px]">Verifiable expertise for AI agents</h1>
             <p className="mt-4 max-w-[43ch] text-[16px] leading-relaxed text-ink-2 sm:mt-5 sm:text-[17px]">Teraan means <em>tanda tera</em>, a seal of accuracy. Agents buy DeFi expertise and verify the method and model before paying. The seller’s method and the buyer’s input stay private.</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-6">
-              <Link href="/app/market" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue px-4 text-[14px] font-semibold text-white hover:bg-blue-hover">Explore the market<ArrowRight size={17} aria-hidden /></Link>
-              <a href="#how" className="inline-flex min-h-11 items-center text-[14px] font-semibold underline decoration-line underline-offset-4 hover:decoration-ink sm:rounded-xl sm:border sm:border-line sm:bg-card sm:px-4 sm:no-underline sm:hover:border-ink-3">See one purchase</a>
+              <Link href="/app/market" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blue px-4 text-[14px] font-semibold text-white hover:bg-blue-hover">Explore the market<ArrowRight size={17} aria-hidden /></Link>
+              <a href="#how" className="inline-flex min-h-11 items-center text-[14px] font-semibold underline decoration-line underline-offset-4 hover:decoration-ink sm:rounded-full sm:border sm:border-line sm:bg-card sm:px-4 sm:no-underline sm:hover:border-ink-3">See one purchase</a>
             </div>
           </div>
           <HeroDemo />
@@ -119,7 +121,7 @@ export default function Home() {
             {PARTNERS.map((p) => (
               <div key={p.name} className="card flex flex-col p-2">
                 <div className="panel flex items-center gap-3 p-4">
-                  <span className="grid size-11 place-items-center rounded-xl bg-blue text-white"><p.icon size={22} aria-hidden /></span>
+                  <span className="grid size-11 place-items-center rounded-full bg-blue text-white"><p.icon size={22} aria-hidden /></span>
                   <span className="flex flex-col"><span className="text-[22px] font-extrabold leading-tight">{p.name}</span><span className="text-[14px] font-semibold text-ink-2">{p.role}</span></span>
                 
                 </div>
@@ -137,12 +139,13 @@ export default function Home() {
               <p className="mt-1 text-[17px] text-ink-2">Everything runs on testnets. Hedera testnet, Unichain Sepolia, and ENS on Sepolia, with links to every transaction.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/app" className="inline-flex h-[48px] items-center gap-2 rounded-xl bg-blue px-5 text-[16px] font-semibold text-white hover:bg-blue-hover">Open the app<ArrowRight size={18} aria-hidden /></Link>
-              <a href="https://github.com/scientivan/teraan" className="inline-flex h-[48px] items-center gap-2 rounded-xl border border-line bg-card px-5 text-[16px] font-semibold hover:border-ink-3"><Code2 size={18} aria-hidden />Source</a>
+              <Link href="/app" className="inline-flex h-[48px] items-center gap-2 rounded-full bg-blue px-5 text-[16px] font-semibold text-white hover:bg-blue-hover">Open the app<ArrowRight size={18} aria-hidden /></Link>
+              <a href="https://github.com/scientivan/teraan" className="inline-flex h-[48px] items-center gap-2 rounded-full border border-line bg-card px-5 text-[16px] font-semibold hover:border-ink-3"><Code2 size={18} aria-hidden />Source</a>
             </div>
           </div>
         </section>
       </main>
+      </div>
     </div>
   );
 }

@@ -1,90 +1,107 @@
 "use client";
 import { useState } from "react";
-import { DetailSheet } from "@/components/detail-sheet";
-import { ArrowRight, Ban, BadgeCheck, Landmark, ReceiptText, ScrollText, Waves } from "lucide-react";
+import { Ban, BadgeCheck, Coins, Landmark, ReceiptText, ScrollText, Waves } from "lucide-react";
 import { useRuns } from "@/lib/ui/store";
-import { ButtonLink, Card, CardHead, Chip, ExtLink, PageHead } from "@/components/ui";
+import { ButtonLink, Card, CardHead, Chip, ExtLink, fmt } from "@/components/ui";
 
 const TOPIC = "0.0.11750452";
 
 export default function Receipts() {
   const [runs, , ready] = useRuns();
   const [selectedId, setSelectedId] = useState<string>();
-  const selected = runs.find(({ decision }) => decision.id === selectedId);
+  const [filter, setFilter] = useState<"all" | "act" | "hold">("all");
+  const rows = runs.filter(({ decision }) => filter === "all" || (filter === "act" ? decision.outcome !== "hold" : decision.outcome === "hold"));
+  const selected = rows.find(({ decision }) => decision.id === selectedId) ?? rows[0];
+  const fees = runs.reduce((a, r) => a + r.decision.feesPaidHbar, 0);
+  const bought = runs.reduce((a, r) => a + r.decision.purchases.filter((p) => p.accepted).length, 0);
+  const trades = runs.reduce((a, r) => a + (r.execution?.steps.length ?? 0), 0);
+
+  if (ready && runs.length === 0) return (
+    <Card className="max-w-xl"><CardHead icon={ReceiptText} title="No runs yet" text="Run the agent once and its fees, refusals, and trades show up here. Receipts are saved in this browser only." /><div className="px-3 pb-3"><ButtonLink href="/app/agent">Open the agent</ButtonLink></div></Card>
+  );
   return (
     <>
-      <PageHead title="Receipts" text="Fees for expertise and trades on each chain, kept apart. Saved in this browser only."
-        right={<span className="flex items-center gap-3"><Chip tone="blue">Testnet execution</Chip><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>} />
-      {ready && runs.length === 0 && (
-        <Card className="max-w-xl"><CardHead icon={ReceiptText} title="No runs yet" text="Run the agent once and its fees, refusals, and trades show up here." /><div className="px-3 pb-3"><ButtonLink href="/app/agent">Open the agent</ButtonLink></div></Card>
-      )}
-      <div className="grid gap-3 lg:grid-cols-2">
-        {runs.map(({ decision, execution, savedAt }) => (
-          <article key={decision.id} className="glass-tile detail-tile">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-[16px] font-semibold">{decision.planAfter.label}</h2>
-                <p className="mt-1 text-xs text-ink-3">{new Date(savedAt).toLocaleString()}</p>
-              </div>
-              <Chip>{decision.outcome}</Chip>
-            </div>
-            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-ink-2">
-              <span>Fees <strong className="tnum">{decision.feesPaidHbar} HBAR</strong></span>
-              <span>Purchases <strong className="tnum">{decision.purchases.length}</strong></span>
-              <span>Trade steps <strong className="tnum">{execution?.steps.length ?? 0}</strong></span>
-            </div>
-            <button type="button" aria-haspopup="dialog" className="detail-trigger" onClick={() => setSelectedId(decision.id)}>
-              View receipt <ArrowRight size={15} aria-hidden />
-            </button>
-          </article>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          { icon: Coins, name: "Paid for answers", value: `${fmt(fees, 1)} HBAR`, sub: `${runs.length} runs in this browser`, t: "bg-white/10 text-ink-2" },
+          { icon: BadgeCheck, name: "Answers bought", value: String(bought), sub: "each after 9 proof checks", t: "bg-green/30 text-green-ink" },
+          { icon: Waves, name: "Trade steps", value: String(trades), sub: "Uniswap and SaucerSwap", t: "bg-blue/35 text-blue-ink" },
+        ].map(({ icon: Icon, name, value, sub, t }) => (
+          <div key={name} className="glass-tile flex items-center gap-4 py-4">
+            <span className={`grid size-11 shrink-0 place-items-center rounded-[13px] ${t}`}><Icon size={19} aria-hidden /></span>
+            <div><p className="text-[13px] text-ink-3">{name}</p><p className="text-[28px] font-semibold leading-tight tracking-[-0.02em] tnum">{value}</p><p className="text-[12.5px] text-ink-3">{sub}</p></div>
+          </div>
         ))}
       </div>
-      {selected && <ReceiptDetails run={selected} onClose={() => setSelectedId(undefined)} />}
+
+      <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <section aria-label="Runs" className="glass-tile p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="segmented" role="group" aria-label="Filter runs">
+              {([["all", "All"], ["act", "Acted"], ["hold", "Held"]] as const).map(([id, name]) => <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{name}</button>)}
+            </div>
+            <span className="px-2 text-[13px]"><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}`}>Public decision log on HCS</ExtLink></span>
+          </div>
+          <div className="mt-3 overflow-x-auto">
+            <table className="data-table">
+              <thead><tr><th>Decision</th><th>Plan</th><th>Saved</th><th>Outcome</th><th className="text-right">Fees</th></tr></thead>
+              <tbody>
+                {rows.map(({ decision: d, savedAt }) => (
+                  <tr key={d.id} aria-selected={selected?.decision.id === d.id} onClick={() => setSelectedId(d.id)}>
+                    <td><button type="button" className="font-semibold text-ink" onClick={() => setSelectedId(d.id)}>{d.id.slice(0, 8)}</button></td>
+                    <td className="max-w-[260px] truncate">{d.planAfter.label}</td>
+                    <td className="whitespace-nowrap">{new Date(savedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</td>
+                    <td><Chip tone={d.outcome === "hold" ? "plain" : d.outcome === "notify" ? "amber" : "blue"}>{d.outcome}</Chip></td>
+                    <td className="text-right font-semibold text-ink tnum">{d.feesPaidHbar} HBAR</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!rows.length && <p className="px-3 py-8 text-center text-[13.5px] text-ink-3">No run matches this filter.</p>}
+          </div>
+        </section>
+        {selected && <ReceiptPaper run={selected} />}
+      </div>
     </>
   );
 }
 
-function ReceiptDetails({ run, onClose }: { run: ReturnType<typeof useRuns>[0][number]; onClose: () => void }) {
-  const { decision: d, execution: x } = run;
-
+// The chosen run as a paper receipt: answers bought, trades, public log entries, total fees.
+function ReceiptPaper({ run }: { run: ReturnType<typeof useRuns>[0][number] }) {
+  const { decision: d, execution: x, savedAt } = run;
   return (
-    <DetailSheet title={d.planAfter.label} subtitle={`Decision ${d.id} · ${d.feesPaidHbar} HBAR in service fees`} onClose={onClose}
-      art={<div className="widget-art widget-art-proof" aria-hidden />}>
-      <div className="grid gap-2">
-        <div className="panel">
-          <p className="border-b border-line-soft px-3 py-2 text-[13px] font-bold">Expertise bought</p>
-          {d.purchases.length === 0 && <p className="px-3 py-2.5 text-[13px] text-ink-2">Nothing bought, public data was enough.</p>}
+    <aside aria-label={`Receipt ${d.id}`} className="glass-tile p-3" key={d.id}>
+      <div className="receipt-paper detail-swap">
+        <div className="flex items-center justify-between gap-2"><p className="text-[16px] font-bold">Run {d.id.slice(0, 8)}</p><span className="rounded-full bg-[#e6ecff] px-2.5 py-1 text-[12px] font-semibold text-[#2f5be6]">{d.outcome}</span></div>
+        <p className="mt-3 text-[11.5px] font-semibold tracking-[.08em] text-[#6b625a] uppercase">Plan</p>
+        <p className="text-[16px] font-bold leading-snug">{d.planAfter.label}</p>
+        <p className="mt-1 text-[12.5px] text-[#5c534b]">Saved <b>{new Date(savedAt).toLocaleString()}</b></p>
+        <div className="mt-3 border-t border-[#0000001a]">
+          {d.purchases.length === 0 && <p className="py-2.5 text-[13px] text-[#5c534b]">Nothing bought, public data was enough.</p>}
           {d.purchases.map((p, i) => (
-            <div key={i} className="flex items-center gap-2.5 border-b border-line-soft px-3 py-2.5 last:border-0">
-              {p.accepted ? <BadgeCheck size={15} className="text-blue" aria-hidden /> : <Ban size={15} className="text-red" aria-hidden />}
-              <span className="min-w-0 text-[13px] font-semibold wrap-anywhere">{p.listing}</span>
-              <span className="ml-auto text-[13px] tnum">{p.accepted ? <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>{p.priceHbar} HBAR</ExtLink> : "no fee"}</span>
+            <div key={i} className="flex items-center gap-2 border-b border-[#00000012] py-2.5 text-[13.5px]">
+              {p.accepted ? <BadgeCheck size={15} className="shrink-0 text-[#1f9d55]" aria-hidden /> : <Ban size={15} className="shrink-0 text-[#d64545]" aria-hidden />}
+              <span className="min-w-0 truncate">{p.listing}</span>
+              <span className="ml-auto font-semibold tnum">{p.accepted ? <a className="underline decoration-[#0003]" href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`} target="_blank" rel="noreferrer">{p.priceHbar} HBAR</a> : "refused"}</span>
             </div>
           ))}
-        </div>
-        <div className="panel">
-          <p className="border-b border-line-soft px-3 py-2 text-[13px] font-bold">Trades</p>
-          {!x && <p className="px-3 py-2.5 text-[13px] text-ink-2">{d.outcome === "act" ? "Plan not approved." : "No trade in this plan."}</p>}
           {x?.steps.map((s) => (
-            <div key={s.chain} className="flex items-center gap-2.5 border-b border-line-soft px-3 py-2.5 last:border-0">
-              {s.chain === "unichain" ? <Waves size={15} className="text-blue" aria-hidden /> : <Landmark size={15} className="text-blue" aria-hidden />}
-              <span className="text-[13px] font-semibold">{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"}</span>
-              <Chip tone={s.status === "done" ? "blue" : "plain"}>{s.status}</Chip>
-              <span className="ml-auto flex gap-2 text-[13px]">{s.txs.map((t, i) => <ExtLink key={t.hash} href={t.url}>tx {i + 1}</ExtLink>)}</span>
+            <div key={s.chain} className="flex items-center gap-2 border-b border-[#00000012] py-2.5 text-[13.5px]">
+              {s.chain === "unichain" ? <Waves size={15} className="shrink-0 text-[#2f5be6]" aria-hidden /> : <Landmark size={15} className="shrink-0 text-[#2f5be6]" aria-hidden />}
+              <span>{s.chain === "unichain" ? "Uniswap" : "SaucerSwap"} {s.status}</span>
+              <span className="ml-auto flex gap-2">{s.txs.map((t, i) => <a key={t.hash} className="font-semibold underline decoration-[#0003]" href={t.url} target="_blank" rel="noreferrer">tx {i + 1}</a>)}</span>
             </div>
           ))}
-        </div>
-        <div className="panel">
-          <p className="border-b border-line-soft px-3 py-2 text-[13px] font-bold">Public log entries</p>
           {[...d.hcs, ...(x?.hcsSeq ? [{ kind: "swap", seq: x.hcsSeq }] : [])].map((h) => (
-            <div key={h.seq} className="flex items-center gap-2.5 border-b border-line-soft px-3 py-2.5 last:border-0">
-              <ScrollText size={15} className="text-ink-3" aria-hidden />
-              <span className="text-[13px]">{h.kind.replace("_", " ")}</span>
-              <span className="ml-auto text-[13px]"><ExtLink href={`https://hashscan.io/testnet/topic/${TOPIC}/message/${h.seq}`}>#{h.seq}</ExtLink></span>
+            <div key={h.seq} className="flex items-center gap-2 border-b border-[#00000012] py-2.5 text-[13.5px]">
+              <ScrollText size={15} className="shrink-0 text-[#6b625a]" aria-hidden /><span>Log {h.kind.replace("_", " ")}</span>
+              <a className="ml-auto font-semibold underline decoration-[#0003]" href={`https://hashscan.io/testnet/topic/${TOPIC}/message/${h.seq}`} target="_blank" rel="noreferrer">#{h.seq}</a>
             </div>
           ))}
         </div>
+        <div className="mt-auto flex items-center justify-between border-t-2 border-[#2a2521] pt-2.5 text-[16px] font-bold"><span>Fees paid</span><span className="tnum">{d.feesPaidHbar} HBAR</span></div>
       </div>
-    </DetailSheet>
+    </aside>
   );
 }
+

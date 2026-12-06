@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BadgeCheck, Bell, Clock, Coins, FileCode2, Gauge, Layers, ListChecks, LogOut, Route, Settings2, ShieldCheck, Sparkles, Store, Target, Timer, TrendingUp, Wand2, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import { HEDERA_TESTNET, UNICHAIN_SEPOLIA } from "@/lib/networks";
@@ -79,6 +79,12 @@ export default function MandatePage() {
   const cur = m ?? saved;
   const edit = (f: (x: Mandate) => void) => { const x = structuredClone(cur); f(x); x.approvedAt = undefined; setM(x); };
   const [text, setText] = useState("Keep my stablecoins under 250 units for the next day even if ETH jumps 20%. Sell at most 150 units, and spend at most 1.5 HBAR on advice.");
+  // A goal typed in the header box arrives here through sessionStorage.
+  useEffect(() => {
+    const take = () => { const g = sessionStorage.getItem("teraan.goalDraft"); if (g) { sessionStorage.removeItem("teraan.goalDraft"); setText(g); document.getElementById("goal")?.focus(); } };
+    take(); window.addEventListener("teraan-goal-draft", take);
+    return () => window.removeEventListener("teraan-goal-draft", take);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 

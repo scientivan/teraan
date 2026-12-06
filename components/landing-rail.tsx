@@ -2,7 +2,6 @@
 
 import { Calculator, Globe, Home, ShieldCheck, Store } from "lucide-react";
 import { useSyncExternalStore } from "react";
-import { NavigationRail } from "./navigation-rail";
 
 const SECTIONS = [
   { href: "#home", label: "Home", icon: Home },
@@ -19,5 +18,13 @@ function subscribe(onChange: () => void) {
 
 export function LandingRail() {
   const section = useSyncExternalStore(subscribe, () => window.location.hash || "#home", () => "#home");
-  return <NavigationRail items={SECTIONS} current={section} label="Page sections" />;
+  return (
+    <nav aria-label="Page sections" className="nav-rail landing-rail">
+      {SECTIONS.map(({ href, label, icon: Icon }) => (
+        <a key={href} href={href} aria-label={label} aria-current={section === href ? "location" : undefined} className="nav-rail-item">
+          <Icon size={19} strokeWidth={1.9} aria-hidden /><span className="nav-rail-tip" aria-hidden>{label}</span>
+        </a>
+      ))}
+    </nav>
+  );
 }
