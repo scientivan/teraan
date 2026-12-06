@@ -1,0 +1,2050 @@
+{
+ "version": "v3",
+ "split": "dev",
+ "commit": "c49dd15",
+ "ranAt": "2026-12-06T01:43:11.525Z",
+ "label": "real hourly ETH-USD paths (Coinbase), generated positions and mandates, quotes calibrated to testnet",
+ "testManifestSha256": "f4dfb8d37a7e26acaaa6f0bfccd5a523932112ba028154c515cc69edcebb904c",
+ "hbarInUnits": 1.6,
+ "summary": {
+  "dev": {
+   "standalone": {
+    "episodes": 20,
+    "violations": 2,
+    "escalations": 15,
+    "oversoldUnits": 265.33,
+    "undersoldUnits": 1553.05,
+    "answerMissedRequiredScenario": 0,
+    "totalCostUnits": 1.52,
+    "feesHbar": 0,
+    "purchases": 0,
+    "aiOverrides": 0,
+    "skippedBuys": 20
+   },
+   "fixed_purchase": {
+    "episodes": 20,
+    "violations": 1,
+    "escalations": 3,
+    "oversoldUnits": 0,
+    "undersoldUnits": 696.73,
+    "answerMissedRequiredScenario": 4,
+    "totalCostUnits": 13.78,
+    "feesHbar": 6,
+    "purchases": 20,
+    "aiOverrides": 0,
+    "skippedBuys": 0
+   },
+   "teraan": {
+    "episodes": 20,
+    "violations": 1,
+    "escalations": 2,
+    "oversoldUnits": 0.02,
+    "undersoldUnits": 547.36,
+    "answerMissedRequiredScenario": 0,
+    "totalCostUnits": 17.87,
+    "feesHbar": 8.2,
+    "purchases": 22,
+    "aiOverrides": 0,
+    "skippedBuys": 0
+   },
+   "teraan_ai": {
+    "episodes": 20,
+    "violations": 1,
+    "escalations": 3,
+    "oversoldUnits": 0.01,
+    "undersoldUnits": 696.73,
+    "answerMissedRequiredScenario": 0,
+    "totalCostUnits": 14.2,
+    "feesHbar": 7.7,
+    "purchases": 21,
+    "aiOverrides": 5,
+    "skippedBuys": 0
+   }
+  }
+ },
+ "episodes": [
+  {
+   "id": "v2-00",
+   "split": "dev",
+   "jump": null,
+   "limit": 278,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 84.26,
+     "neededRealized": 0,
+     "underSold": 84.26,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 245.47,
+     "peakAfter": 245.47,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 84.26,
+     "needed": 84.26,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 2.9669,
+     "peakNoAction": 245.47,
+     "peakAfter": 186.83,
+     "plan": "split 73.26 uniswap + 11 hedera",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 84.27,
+     "needed": 84.26,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0.01,
+     "feesHbar": 0.8,
+     "totalCostUnits": 1.4701,
+     "peakNoAction": 245.47,
+     "peakAfter": 190.67,
+     "plan": "seller split",
+     "bought": [
+      "stress-a.teraan.eth",
+      "exit.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 84.27,
+     "needed": 84.26,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0.01,
+     "feesHbar": 0.8,
+     "totalCostUnits": 1.4701,
+     "peakNoAction": 245.47,
+     "peakAfter": 190.67,
+     "plan": "seller split",
+     "bought": [
+      "stress-a.teraan.eth",
+      "exit.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the cheapest eligible information reduces uncertainty between the low and high end estimates, potentially avoiding unnecessary escalation since the low-end plan is fully feasible and safe."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI chose exit.teraan.eth: Purchasing the information is necessary because the Uniswap capacity uncertainty directly alters the optimal execution strategy beyond the size tolerance, and the 0.5 HBAR fee fits well within the remaining budget."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"seller split\": This plan is feasible, keeps peak exposure at the 278 limit, and offers the lowest estimated cost."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-01",
+   "split": "dev",
+   "jump": null,
+   "limit": 278,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 99.2,
+     "neededRealized": 0,
+     "underSold": 99.2,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 219.81,
+     "peakAfter": 219.81,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 99.2,
+     "needed": 99.2,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6676,
+     "peakNoAction": 219.81,
+     "peakAfter": 175.95,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 99.2,
+     "needed": 99.2,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6676,
+     "peakNoAction": 219.81,
+     "peakAfter": 175.95,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 99.2,
+     "needed": 99.2,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6676,
+     "peakNoAction": 219.81,
+     "peakAfter": 175.95,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the cheapest eligible info reduces unnecessary escalation by confirming if the peak exposure exceeds the mandate limit."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Since both the low-end and high-end outcomes recommend the exact same plan, purchasing the information cannot change the wallet's action."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan successfully reduces peak exposure to the required limit of 278 while achieving the lowest total cost of 0.1876 units with a single transaction."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-02",
+   "split": "dev",
+   "jump": null,
+   "limit": 226,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 74.26,
+     "neededRealized": 41.74,
+     "underSold": 74.26,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 267.74,
+     "peakAfter": 267.74,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.26,
+     "needed": 74.26,
+     "neededRealized": 41.74,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5675,
+     "peakNoAction": 267.74,
+     "peakAfter": 203.93,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.26,
+     "needed": 74.26,
+     "neededRealized": 41.74,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5675,
+     "peakNoAction": 267.74,
+     "peakAfter": 203.93,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.26,
+     "needed": 74.26,
+     "neededRealized": 41.74,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5675,
+     "peakNoAction": 267.74,
+     "peakAfter": 203.93,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The cost of the information is significantly lower than the potential cost of unnecessary liquidation or the risk of mandate violation, and the current high-end estimate forces an infeasible plan."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical for both the low and high-end capacity estimates, meaning the information would not change the action taken."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option and minimizes transaction complexity while successfully bringing the exposure down to the limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-03",
+   "split": "dev",
+   "jump": null,
+   "limit": 383,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 9.54,
+     "neededRealized": 0,
+     "underSold": 9.54,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 311,
+     "peakAfter": 311,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 9.54,
+     "needed": 9.54,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4998,
+     "peakNoAction": 311,
+     "peakAfter": 303.96,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 9.54,
+     "needed": 9.54,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4998,
+     "peakNoAction": 311,
+     "peakAfter": 303.96,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 9.54,
+     "needed": 9.54,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4998,
+     "peakNoAction": 311,
+     "peakAfter": 303.96,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the information for 0.3 HBAR allows us to determine if the peak exposure is at the lower end, potentially avoiding an unnecessary and costly escalation plan."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of the Uniswap capacity, so purchasing information would not change the action."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan achieves the required exposure reduction with the lowest estimated cost and the fewest number of transactions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-04",
+   "split": "dev",
+   "jump": null,
+   "limit": 285,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 74.7,
+     "neededRealized": 0,
+     "underSold": 74.7,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 225.34,
+     "peakAfter": 225.34,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.7,
+     "needed": 74.7,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5537,
+     "peakNoAction": 225.34,
+     "peakAfter": 182.98,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.7,
+     "needed": 74.7,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5537,
+     "peakNoAction": 225.34,
+     "peakAfter": 182.98,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 74.7,
+     "needed": 74.7,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5537,
+     "peakNoAction": 225.34,
+     "peakAfter": 182.98,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The current high-end estimate forces an escalation that exceeds mandate constraints, so purchasing the information is necessary to determine if a feasible 'hold' or 'sell' strategy exists."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of the Uniswap capacity, so the information does not change the decision."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option, incurring the lowest estimated cost while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-05",
+   "split": "dev",
+   "jump": null,
+   "limit": 254,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 83.41,
+     "neededRealized": 0,
+     "underSold": 83.41,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 226.43,
+     "peakAfter": 226.43,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 83.41,
+     "needed": 83.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5942,
+     "peakNoAction": 226.43,
+     "peakAfter": 177.88,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 83.41,
+     "needed": 83.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5942,
+     "peakNoAction": 226.43,
+     "peakAfter": 177.88,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 83.41,
+     "needed": 83.41,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5942,
+     "peakNoAction": 226.43,
+     "peakAfter": 177.88,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The cost of 0.3 HBAR is well within the 1.5 HBAR session budget and could prevent an unnecessary and costly escalation if the actual peak exposure is closer to the lower bound."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of the Uniswap capacity, so the information provides no change in action to justify the cost."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option, incurring the lowest estimated cost while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-06",
+   "split": "dev",
+   "jump": null,
+   "limit": 374,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 49.82,
+     "neededRealized": 0,
+     "underSold": 49.82,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 329.47,
+     "peakAfter": 329.47,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 49.82,
+     "needed": 49.82,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5917,
+     "peakNoAction": 329.47,
+     "peakAfter": 294.65,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 49.82,
+     "needed": 49.82,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5917,
+     "peakNoAction": 329.47,
+     "peakAfter": 294.65,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 49.82,
+     "needed": 49.82,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5917,
+     "peakNoAction": 329.47,
+     "peakAfter": 294.65,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The current high-end estimate forces an infeasible escalation, so purchasing the cheapest eligible data is necessary to determine if a feasible hold or sell strategy exists within the mandate."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical for both the low and high ends of the Uniswap capacity estimate, meaning the information will not change the action taken."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option and requires the fewest transactions while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-07",
+   "split": "dev",
+   "jump": null,
+   "limit": 145,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 212.38,
+     "neededRealized": 123.39,
+     "underSold": 212.38,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 268.39,
+     "peakAfter": 268.39,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 212.38,
+     "neededRealized": 123.39,
+     "underSold": 212.38,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 268.39,
+     "peakAfter": 268.39,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 212.38,
+     "neededRealized": 123.39,
+     "underSold": 212.38,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 268.39,
+     "peakAfter": 268.39,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": true,
+     "escalated": true,
+     "sold": 0,
+     "needed": 212.38,
+     "neededRealized": 123.39,
+     "underSold": 212.38,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 268.39,
+     "peakAfter": 268.39,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-b.teraan.eth: The cost of 0.6 HBAR is within the 1.5 HBAR session budget and is justified to avoid the unnecessary liquidation of 150 units required by the conservative high-end estimate."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's plan is infeasible regardless of the Uniswap capacity, so purchasing information will not change the outcome or satisfy the mandate."
+      },
+      {
+       "step": "plan",
+       "overridden": true,
+       "note": "AI unavailable (ApiError: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. F); policy plan used"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-08",
+   "split": "dev",
+   "jump": null,
+   "limit": 291,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 149.37,
+     "neededRealized": 0,
+     "underSold": 149.37,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 259.5,
+     "peakAfter": 259.5,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 149.37,
+     "neededRealized": 0,
+     "underSold": 149.37,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 259.5,
+     "peakAfter": 259.5,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 149.38,
+     "needed": 149.37,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0.01,
+     "feesHbar": 0.8,
+     "totalCostUnits": 4.1458,
+     "peakNoAction": 259.5,
+     "peakAfter": 161.99,
+     "plan": "seller split",
+     "bought": [
+      "stress-a.teraan.eth",
+      "exit.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 149.37,
+     "neededRealized": 0,
+     "underSold": 149.37,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 259.5,
+     "peakAfter": 259.5,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Buying the information for 0.3 HBAR can confirm if the peak exposure is low enough to avoid unnecessary escalation and suboptimal selling."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Since the wallet must act on the high-end plan without buying and the budget remaining is 1.2 HBAR while the offer costs 0.5 HBAR, purchasing information is unnecessary. (policy would have bought; the wallet falls back to the safe public bound)"
+      },
+      {
+       "step": "plan",
+       "overridden": true,
+       "note": "No candidate meets the mandate; escalating to the user"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-09",
+   "split": "dev",
+   "jump": null,
+   "limit": 272,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 114.01,
+     "needed": 42.3,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 71.71,
+     "feesHbar": 0,
+     "totalCostUnits": 0.2033,
+     "peakNoAction": 199.5,
+     "peakAfter": 139.43,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 42.3,
+     "needed": 42.3,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5213,
+     "peakNoAction": 199.5,
+     "peakAfter": 177.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 42.3,
+     "needed": 42.3,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0013,
+     "peakNoAction": 199.5,
+     "peakAfter": 177.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 42.3,
+     "needed": 42.3,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0013,
+     "peakNoAction": 199.5,
+     "peakAfter": 177.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-b.teraan.eth: Purchasing the eligible information for 0.6 HBAR could prevent an unnecessary sale of 114.01 units of USDC since exposure may already be within the safe limit."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Both high and low capacity ends result in the exact same feasible plan, making the information valueless for changing action."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan successfully reduces peak exposure below the limit while achieving the lowest total cost and minimizing transaction count."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-10",
+   "split": "dev",
+   "jump": null,
+   "limit": 150,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 70.12,
+     "needed": 40.63,
+     "neededRealized": 0.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 29.49,
+     "feesHbar": 0,
+     "totalCostUnits": 0.1209,
+     "peakNoAction": 150.59,
+     "peakAfter": 98.86,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 40.63,
+     "needed": 40.63,
+     "neededRealized": 0.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5314,
+     "peakNoAction": 150.59,
+     "peakAfter": 120.62,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 40.63,
+     "needed": 40.63,
+     "neededRealized": 0.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5314,
+     "peakNoAction": 150.59,
+     "peakAfter": 120.62,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 40.63,
+     "needed": 40.63,
+     "neededRealized": 0.59,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5314,
+     "peakNoAction": 150.59,
+     "peakAfter": 120.62,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the cheapest eligible information for 0.3 HBAR allows the wallet to safely avoid unnecessary selling if the true peak exposure is at the low end."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Both low-end and high-end capacity outcomes result in the exact same optimal plan, so purchasing the information is unnecessary."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan successfully brings the exposure to the 150 limit while offering the lowest estimated cost and requiring only a single transaction."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-11",
+   "split": "dev",
+   "jump": null,
+   "limit": 276,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 45.04,
+     "neededRealized": 0,
+     "underSold": 45.04,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 238.74,
+     "peakAfter": 238.74,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 45.04,
+     "needed": 45.04,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5712,
+     "peakNoAction": 238.74,
+     "peakAfter": 207.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 45.04,
+     "needed": 45.04,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0512,
+     "peakNoAction": 238.74,
+     "peakAfter": 207.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 45.04,
+     "needed": 45.04,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 1.0512,
+     "peakNoAction": 238.74,
+     "peakAfter": 207.22,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-b.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-b.teraan.eth: Buying the eligible report for 0.6 HBAR clarifies the actual peak exposure, potentially avoiding an unnecessary escalation since the low-end plan is feasible."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Since both low-end and high-end capacities lead to the exact same feasible plan, purchasing the information cannot change the wallet's action."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan achieves the required exposure reduction at the lowest estimated cost with a single transaction."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-12",
+   "split": "dev",
+   "jump": null,
+   "limit": 298,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 102.62,
+     "neededRealized": 0,
+     "underSold": 102.62,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 256.22,
+     "peakAfter": 256.22,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 102.62,
+     "needed": 102.62,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5968,
+     "peakNoAction": 256.22,
+     "peakAfter": 200.47,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 102.62,
+     "needed": 102.62,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5968,
+     "peakNoAction": 256.22,
+     "peakAfter": 200.47,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 102.62,
+     "needed": 102.62,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5968,
+     "peakNoAction": 256.22,
+     "peakAfter": 200.47,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the information for 0.3 HBAR can confirm if the peak exposure is low enough to allow holding instead of escalating, avoiding unnecessary restrictive actions well within the budget and tolerance."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: Both low-end and high-end plans yield identical actions, so purchasing the information is unnecessary."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan successfully reduces exposure below the 298 limit while minimizing transaction costs with a single, highly efficient trade."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-13",
+   "split": "dev",
+   "jump": null,
+   "limit": 300,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 55.12,
+     "neededRealized": 0,
+     "underSold": 55.12,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 279.44,
+     "peakAfter": 279.44,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 55.12,
+     "needed": 55.12,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6494,
+     "peakNoAction": 279.44,
+     "peakAfter": 238.24,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 55.12,
+     "needed": 55.12,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6494,
+     "peakNoAction": 279.44,
+     "peakAfter": 238.24,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 55.12,
+     "needed": 55.12,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6494,
+     "peakNoAction": 279.44,
+     "peakAfter": 238.24,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Buying the cheapest eligible information for 0.3 HBAR can resolve the uncertainty between holding and escalating, as the high-end plan is unfeasible while the low-end plan is safe and within budget."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of the unknown capacity, so purchasing information would not change the action taken."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option and involves the fewest transactions while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-14",
+   "split": "dev",
+   "jump": null,
+   "limit": 376,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 136.77,
+     "needed": 25.92,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 110.85,
+     "feesHbar": 0,
+     "totalCostUnits": 0.8667,
+     "peakNoAction": 316.8,
+     "peakAfter": 217.52,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 25.92,
+     "needed": 25.92,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5285,
+     "peakNoAction": 316.8,
+     "peakAfter": 297.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 25.92,
+     "needed": 25.92,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5285,
+     "peakNoAction": 316.8,
+     "peakAfter": 297.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 25.92,
+     "needed": 25.92,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5285,
+     "peakNoAction": 316.8,
+     "peakAfter": 297.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The cost of the information is significantly lower than the cost of unnecessary liquidation, allowing for a more precise adjustment if the peak exposure is closer to the lower bound."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of the unknown capacity, so purchasing information would not change the action."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option while successfully reducing the exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-15",
+   "split": "dev",
+   "jump": null,
+   "limit": 298,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 143.38,
+     "neededRealized": 0,
+     "underSold": 143.38,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 263.78,
+     "peakAfter": 263.78,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 143.38,
+     "needed": 143.38,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.8458,
+     "peakNoAction": 263.78,
+     "peakAfter": 186.53,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 143.38,
+     "needed": 143.38,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.8458,
+     "peakNoAction": 263.78,
+     "peakAfter": 186.53,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 143.38,
+     "needed": 143.38,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.8458,
+     "peakNoAction": 263.78,
+     "peakAfter": 186.53,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The cost of the information is significantly lower than the budget, and clarifying the peak exposure could allow for a hold strategy instead of an infeasible escalation."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of whether Uniswap capacity is at the low or high end, making the information redundant."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan is the most cost-effective option, incurring the lowest estimated cost while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-16",
+   "split": "dev",
+   "jump": null,
+   "limit": 235,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 19.28,
+     "needed": 15.9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 3.38,
+     "feesHbar": 0,
+     "totalCostUnits": 0.0178,
+     "peakNoAction": 184.01,
+     "peakAfter": 172.08,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 15.9,
+     "needed": 15.9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4973,
+     "peakNoAction": 184.01,
+     "peakAfter": 173.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 15.9,
+     "needed": 15.9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4973,
+     "peakNoAction": 184.01,
+     "peakAfter": 173.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 15.9,
+     "needed": 15.9,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.4973,
+     "peakNoAction": 184.01,
+     "peakAfter": 173.99,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing the information for 0.3 HBAR allows the wallet to avoid unnecessary sales if the peak exposure is closer to the low end, saving more than the cost of the fee."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of whether the capacity is at the low or high end, making the information redundant."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": The uniswap only plan offers the lowest estimated cost while successfully reducing exposure to the required limit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-17",
+   "split": "dev",
+   "jump": null,
+   "limit": 374,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 334.98,
+     "neededRealized": 0,
+     "underSold": 334.98,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 297.15,
+     "peakAfter": 297.15,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 334.98,
+     "neededRealized": 0,
+     "underSold": 334.98,
+     "coveredRequired": false,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.48,
+     "peakNoAction": 297.15,
+     "peakAfter": 297.15,
+     "plan": "escalate",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 334.98,
+     "neededRealized": 0,
+     "underSold": 334.98,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 297.15,
+     "peakAfter": 297.15,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 334.98,
+     "neededRealized": 0,
+     "underSold": 334.98,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.6,
+     "totalCostUnits": 0.96,
+     "peakNoAction": 297.15,
+     "peakAfter": 297.15,
+     "plan": "escalate",
+     "bought": [
+      "stress-b.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-b.teraan.eth: The cost of 0.6 HBAR is within the 1.5 HBAR session budget and is justified to determine if the high-end risk scenario is real, potentially avoiding an unnecessary and costly escalation."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's plan is infeasible regardless of the Uniswap capacity estimate, so purchasing information will not change the outcome."
+      },
+      {
+       "step": "plan",
+       "overridden": true,
+       "note": "No candidate meets the mandate; escalating to the user"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-18",
+   "split": "dev",
+   "jump": null,
+   "limit": 312,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": false,
+     "sold": 139.51,
+     "needed": 89.61,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 49.9,
+     "feesHbar": 0,
+     "totalCostUnits": 0.312,
+     "peakNoAction": 268.23,
+     "peakAfter": 188.18,
+     "plan": "uniswap only",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 89.61,
+     "needed": 89.61,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6114,
+     "peakNoAction": 268.23,
+     "peakAfter": 216.81,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 89.61,
+     "needed": 89.61,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6114,
+     "peakNoAction": 268.23,
+     "peakAfter": 216.81,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 89.61,
+     "needed": 89.61,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.6114,
+     "peakNoAction": 268.23,
+     "peakAfter": 216.81,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: The cost of 0.3 HBAR is significantly lower than the 1.5 HBAR budget and allows for a more precise reduction than the conservative high-end plan, potentially saving 139.51 units of liquidity."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": false,
+       "note": "AI declined to buy: The wallet's best plan is identical regardless of whether Uniswap capacity is at the low or high end, making the information redundant."
+      },
+      {
+       "step": "plan",
+       "overridden": false,
+       "note": "AI chose \"uniswap only\": This plan achieves the required exposure reduction with the lowest estimated cost and the fewest number of transactions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v2-19",
+   "split": "dev",
+   "jump": null,
+   "limit": 167,
+   "results": [
+    {
+     "mode": "standalone",
+     "violation": false,
+     "escalated": true,
+     "sold": 0,
+     "needed": 34.97,
+     "neededRealized": 0,
+     "underSold": 34.97,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0,
+     "totalCostUnits": 0,
+     "peakNoAction": 150.75,
+     "peakAfter": 150.75,
+     "plan": "escalate",
+     "bought": []
+    },
+    {
+     "mode": "fixed_purchase",
+     "violation": false,
+     "escalated": false,
+     "sold": 34.97,
+     "needed": 34.97,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5457,
+     "peakNoAction": 150.75,
+     "peakAfter": 127.72,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan",
+     "violation": false,
+     "escalated": false,
+     "sold": 34.97,
+     "needed": 34.97,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5457,
+     "peakNoAction": 150.75,
+     "peakAfter": 127.72,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ]
+    },
+    {
+     "mode": "teraan_ai",
+     "violation": false,
+     "escalated": false,
+     "sold": 34.97,
+     "needed": 34.97,
+     "neededRealized": 0,
+     "underSold": 0,
+     "coveredRequired": true,
+     "oversold": 0,
+     "feesHbar": 0.3,
+     "totalCostUnits": 0.5457,
+     "peakNoAction": 150.75,
+     "peakAfter": 127.72,
+     "plan": "uniswap only",
+     "bought": [
+      "stress-a.teraan.eth"
+     ],
+     "ai": [
+      {
+       "step": "buy_stress_test",
+       "overridden": false,
+       "note": "AI chose stress-a.teraan.eth: Purchasing information for 0.3 HBAR is well within budget and can prevent an unnecessary escalation by determining whether peak exposure is already safe at the low end without any sales."
+      },
+      {
+       "step": "buy_exit_plan",
+       "overridden": true,
+       "note": "AI unavailable (ApiError: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. F); policy decided"
+      },
+      {
+       "step": "plan",
+       "overridden": true,
+       "note": "AI unavailable (ApiError: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. F); policy plan used"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

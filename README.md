@@ -1,6 +1,6 @@
 # Teraan
 
-Teraan is a marketplace where AI agents buy expertise they can verify before they pay. The first catalog is DeFi risk. A wallet agent watches a mandate (for example "keep my USDC exposure under 230 units if ETH moves 20%"), tries to decide from public data, and buys an answer only when the answer could change what it does. The fee settles over x402 on Hedera **only after** the answer's proof checks pass. Sellers are listed and governed through ENS. Actions run on Uniswap (Unichain Sepolia) and SaucerSwap (Hedera testnet) after the user approves.
+Teraan is a marketplace where AI agents buy expertise they can verify before they pay. The first catalog is DeFi risk. A wallet agent watches a mandate (for example "keep my USDC exposure under 230 units if ETH moves 20%"), tries to decide from public data, and buys an answer only when the answer could change what it does. The fee settles over x402 on Hedera **only after** the answer's proof checks pass. Sellers are listed and governed through ENS. Actions run on Uniswap (Unichain Sepolia) and SaucerSwap (Hedera testnet) after the user approves. A third goal repays a real Morpho Blue loan on Unichain Sepolia.
 
 The name comes from *tanda tera*, the Indonesian stamp that certifies a scale was checked.
 
@@ -17,7 +17,8 @@ Everything here runs on testnets. "Units" are testnet USDC, not money.
 2. Open `/app/mandate`, pick the preset **"Demo, hard case"**, confirm.
 3. Open `/app/agent`, press **Run agent**. You will see the public plan, the question worth paying for, the ENS market with refused sellers and the reason, the x402 purchase with nine proof checks, and the final plan. The verdicts land on the HCS topic above.
 4. Execution needs a demo passcode, so the public app cannot spend the demo wallets. Receipts from earlier executions are linked below.
-5. Pick the preset **"Demo, public data is enough"** and run again. The agent holds without buying anything.
+5. Pick the preset **"Demo, two services"** and run again. The stress answer shows a cut too big for the Uniswap sizes the wallet was quoted, so the agent also buys an exit plan, and the plan moves from a Hedera split to Uniswap only.
+6. Pick the preset **"Demo, public data is enough"** and run again. The agent holds without buying anything.
 
 ## Architecture
 
@@ -57,9 +58,9 @@ Budget states are `reserved`, `paid` and `released`. If a purchase response is l
 
 | Track | Where in the code | Evidence |
 |---|---|---|
-| **Hedera** (Smartest DeFi Agent) | `lib/agent/*` decisions, `lib/x402/*` and `lib/sellers/handler.ts` x402 gate, `lib/buyer/purchase.ts` buyer, `lib/hedera/saucerswap.ts` SaucerSwap V2 quotes and swaps, `lib/hedera/hcs.ts` decision log, `lib/hedera/bonzo.ts` Bonzo reads | [HEDERA.md](HEDERA.md) |
+| **Hedera** (Smartest DeFi Agent) | `lib/agent/*` decisions, `lib/x402/*` and `lib/sellers/handler.ts` x402 gate, `lib/buyer/purchase.ts` buyer, `lib/hedera/saucerswap.ts` SaucerSwap V2 quotes and swaps, `lib/hedera/hcs.ts` decision log | [HEDERA.md](HEDERA.md) |
 | **ENS** (ENSv2 + AI agents) | `lib/ens/*` listings and EIP-712 proofs, `scripts/ens/records.ts` publish, `scripts/ens/revoke.ts` permission test, `lib/agent/market.ts` market rules | [ENS.md](ENS.md) |
-| **Uniswap** | `lib/uniswap/unichain.ts` position reads, QuoterV2 ladders, remove liquidity + swap with minimum output, range reset; `lib/agent/rerange.ts` LP range goal | [FEEDBACK.md](FEEDBACK.md), receipts below |
+| **Uniswap** | `lib/uniswap/unichain.ts` position reads, QuoterV2 ladders, remove liquidity + swap with minimum output, range reset; `lib/agent/rerange.ts` LP range goal; `lib/agent/repay.ts` and `lib/uniswap/morpho.ts` loan repayment that swaps WETH only for the shortfall | [FEEDBACK.md](FEEDBACK.md), receipts below |
 
 Selected receipts:
 
@@ -69,6 +70,7 @@ Selected receipts:
 | Same run, SaucerSwap leg sized from the Uniswap result | [0x0201…7340](https://hashscan.io/testnet/tx/0x0201d9c5773d8f35b0c9a89a7cfd3a091521f05a33ed97efbe98447d79167340) |
 | LP range reset from the app (position #418396 to #418397) | [close](https://sepolia.uniscan.xyz/tx/0x3cee459cd44d4314a5b3740f1dff738e41f02c6d9d91d84aa6d667e139e4884b), [mint](https://sepolia.uniscan.xyz/tx/0xfdd8b39b4d73d25b280e7205fadf1da2a9dc7bca109f3edd321d8a757dc1ddcc), HCS seq 40 |
 | ENS revoke, the agent switches seller | [revoke](https://sepolia.etherscan.io/tx/0x140897b4e2dc5b3aeea4d95ed4989ba67adeb4d72ef8924344f59e444079d217) and four more steps in [ENS.md](ENS.md) |
+| Loan repayment: Uniswap WETH to USDC for the shortfall, then Morpho repay, debt 5 to 0 USDC | [swap](https://sepolia.uniscan.xyz/tx/0xc7783f3ddf6d9eb1058e8fe254476060019de2bc637bbd625c08726f06f3a732), [repay](https://sepolia.uniscan.xyz/tx/0xccc4821caa2111baae06eee6adb3165ddba5966a293f6536c9a239817ad21942), HCS seq 61 |
 | Lost-response retry, one payment only | Hedera tx `0.0.7162784@1796507308.182524012` (one SUCCESS on the mirror node) |
 
 ## TEE status
@@ -82,20 +84,21 @@ Gemini does not issue signed receipts. The "model receipt" is signed by the harn
 
 ## Evaluation
 
-`eval/run.ts` replays 40 frozen test episodes (real hourly ETH prices, generated positions and mandates) under four policies. The test split was frozen before tuning (`eval/test-manifest-v2.json`).
+`eval/run.ts` replays 40 frozen test episodes (real hourly ETH prices, generated positions and mandates) under four policies. The v3 test split was frozen before the gas-aware policy was tuned (`eval/test-manifest-v3.json`), and it ran once (`eval/results/v3-c49dd15-test.json`).
 
-| Policy | Over the limit | Handed back | Oversold units | Answer missed a required scenario | Fees HBAR |
-|---|---|---|---|---|---|
-| Standalone, public data only | 4/40 | 18/40 | 1094.93 | 0 | 0 |
-| Fixed purchase, always stress-a | 2/40 | 5/40 | 0 | 12 | 12 |
-| Teraan rules | 2/40 | 5/40 | 0 | 0 | 16.8 |
-| Teraan with Gemini proposer | 2/40 | 5/40 | 0 | 0 | 16.3 |
+| Policy | Over the limit | Handed back | Oversold units | Missed a required scenario | Fees HBAR | Total cost, units |
+|---|---|---|---|---|---|---|
+| Standalone, public data only | 2/40 | 20/40 | 923.21 | 0 | 0 | 11.68 |
+| Fixed purchase, always stress-a | 2/40 | 6/40 | 0 | 7 | 12 | 27.98 |
+| Teraan rules | 2/40 | 6/40 | 0 | 0 | 14.3 | 29.37 |
+| Teraan with Gemini proposer | 2/40 | 6/40 | 0 | 0 | 14.3 | 29.37 |
 
 Honest reading, with the details in [docs/EVALUATION.md](docs/EVALUATION.md):
 
-- Buying a verified answer cuts the hand-backs from 18 to 5 and removes the overselling.
-- Teraan and fixed purchase reach the same plans. Teraan pays more because it buys the path test when the mandate requires it, which fixed purchase skips in 12 episodes.
-- With gas measured on real receipts, a SaucerSwap swap through the JSON-RPC relay costs about 1.67 HBAR, far above the 0.02 units assumed earlier. That changes total costs a lot (`eval/results/v2-5b17ee2-test-gas.json`). The eval does not yet prove "buy only when needed", because the public bound almost always leaves the plan open.
+- Buying a verified answer cuts the hand-backs from 20 to 6 and removes the overselling.
+- Teraan's trades cost less than fixed purchase (6.49 against 8.78 units). It skipped one purchase where public data was enough, and in one episode bought an exit plan that moved the trade from Hedera to Uniswap.
+- Teraan still costs 1.39 units more in total. Its fees are higher because it buys the path test when the mandate requires it, which fixed purchase skips in 7 episodes. "Cheaper than a fixed purchase" is not proven.
+- The wallet's own method is deliberately simple (a linear LP estimate and only the Uniswap sizes it was quoted). Sellers earn their fee with a better method, not with private data.
 
 ## Run it locally
 
@@ -114,7 +117,8 @@ npx tsx scripts/agent.ts --cap=230        # one agent run from the terminal
 npx tsx scripts/demo/reset.ts --dry       # check that both demo presets still branch
 npx tsx scripts/test/guards.ts <run.json> # deadline, stale quote, notify-only guards
 npx tsx scripts/ens/revoke.ts             # ENS permission test on Sepolia
-npx tsx eval/run.ts v2 test               # replay (needs MOCK_SEAL_KEY to open seller methods)
+npx tsx eval/run.ts v3 test               # replay (needs MOCK_SEAL_KEY to open seller methods)
+npx tsx scripts/morpho/reborrow.ts        # reopen the demo Morpho loan after a repayment
 npx tsx eval/run.ts pick-fixed            # dev-only choice of the fixed seller
 node tee/harness/build.mjs                # rebuild the CVM compose file
 ```
@@ -127,7 +131,7 @@ Seller method sources (`sellers/*.js`) are private to the seller and are not in 
 
 ## New work and reuse
 
-All code in this repo was written during the event (history starts on 6 Dec 2026). Reused pieces are open-source libraries pinned in `pnpm-lock.yaml`: viem, `@x402/core` and `@x402/hedera`, `@hashgraph/sdk`, quickjs-emscripten, `@phala/dcap-qvl`, `@google/genai`, Next.js, lucide-react. Contract addresses for SaucerSwap, Uniswap, ENSv2 and Bonzo were read and checked on chain.
+All code in this repo was written during the event (history starts on 6 Dec 2026). Reused pieces are open-source libraries pinned in `pnpm-lock.yaml`: viem, `@x402/core` and `@x402/hedera`, `@hashgraph/sdk`, quickjs-emscripten, `@phala/dcap-qvl`, `@google/genai`, Next.js, lucide-react. Contract addresses for SaucerSwap, Uniswap, ENSv2 and Bonzo were read and checked on chain. The Morpho Blue market on Unichain Sepolia runs Teraan's own deployment of the official Morpho Blue code (commit `e9df9fb`), because Morpho has no deployment there. Its oracle (`contracts/src/UniswapSpotOracle.sol`) reads the Uniswap pool's spot price, which can be moved within a block, so it is for testnet only. Addresses are in `deployments/unichain-morpho.json`.
 
 AI assistance is disclosed in [AI_USAGE.md](AI_USAGE.md).
 

@@ -1,6 +1,6 @@
 import { AlertTriangle, Ban, Coins, FlaskConical, Hash, ShieldCheck, Store, TrendingDown } from "lucide-react";
-import results from "@/eval/results/v2-5b17ee2-test.json";
-import manifest from "@/eval/test-manifest-v2.json";
+import results from "@/eval/results/v3-c49dd15-test.json";
+import manifest from "@/eval/test-manifest-v3.json";
 import { Card, CardHead, Chip, Note, PageHead, Row } from "@/components/ui";
 
 type M = { episodes: number; violations: number; escalations: number; oversoldUnits: number; undersoldUnits: number; answerMissedRequiredScenario: number; totalCostUnits: number; feesHbar: number; purchases: number };
@@ -28,6 +28,7 @@ export default function Eval() {
                 <Row icon={TrendingDown} label="Sold beyond the mandate minimum" value={`${x.oversoldUnits} units`} />
                 <Row icon={Store} label="Answers missing a required test" value={`${x.answerMissedRequiredScenario}`} />
                 <Row icon={Coins} label="Fees paid for answers" value={`${x.feesHbar} HBAR, ${x.purchases} buys`} />
+                <Row icon={Coins} label="Total cost with gas and fees" value={`${x.totalCostUnits} units`} />
               </div>
               <CardHead icon={m.key === "teraan_ai" ? ShieldCheck : FlaskConical} title={m.title} text={m.text} right={m.key === "teraan_ai" ? <Chip tone="blue">This product</Chip> : undefined} />
             </Card>
@@ -35,8 +36,8 @@ export default function Eval() {
         })}
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Note icon={ShieldCheck} title="Buying answers halved breaches and cut needless hand-backs.">Public data alone breached the cap in 4 of 40 episodes and handed 18 back to you, because its risk estimate is too loose to act on. With a verified stress answer the agent breached in 2 and handed back 5, selling only what the mandate needed.</Note>
-        <Note icon={AlertTriangle} title="Gemini skipped one purchase that changed nothing." tone="amber">In 31 of 33 exit plan questions Gemini declined to buy because both outcomes led to the same plan. That saved 0.5 HBAR once. Overall it still paid 4.3 HBAR more than always buying one seller, because the mandate sometimes required the dearer path test.</Note>
+        <Note icon={ShieldCheck} title="Buying answers cut hand-backs from 20 to 6.">Public data alone handed 20 of 40 episodes back to you and sold 923 units more than the mandate needed, because its risk estimate is too loose to act on. With a verified stress answer the agent handed back 6 and sold only what the mandate needed.</Note>
+        <Note icon={AlertTriangle} title="Teraan still costs 1.39 units more than always buying one seller." tone="amber">Its trades were cheaper (6.49 against 8.78 units), because it skipped one purchase and bought one exit plan that moved the trade to Uniswap. Its fees were higher, because in 7 episodes the mandate required the path test, which always buying one seller skips.</Note>
       </div>
       <div className="mt-4">
         <Card>
@@ -44,7 +45,7 @@ export default function Eval() {
             <Row icon={Hash} label="Frozen test manifest" value={<span className="font-mono text-[12.5px]">{manifest.sha256.slice(0, 16)}…</span>} />
             <Row icon={FlaskConical} label="Run at commit" value={results.commit} />
           </div>
-          <CardHead title="How the run was kept honest" text="Price paths are real ETH-USD hourly closes from Coinbase. Dev episodes use the first half of the year and test episodes the second half. The test list was committed before any policy ran on it, and seller answers come from the real sealed seller code." />
+          <CardHead title="How the run was kept honest" text="Price paths are real ETH-USD hourly closes from Coinbase. Dev episodes use the first half of the year and test episodes the second half. This test list was committed before the gas-aware policy was tuned, and it ran once. Seller answers come from the real sealed seller code." />
         </Card>
       </div>
     </>

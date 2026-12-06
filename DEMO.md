@@ -22,10 +22,11 @@ Panduan pembuatan video ada di [PRODUCT.md](PRODUCT.md). Gunakan bagian berikut 
 | 0:40–1:00 | `/app/mandate`, preset hard case, dua pertanyaan lanjutan, Confirm | "The mandate sets the limit, what the agent may do, and its budget for expertise." |
 | 1:00–1:50 | `/app/agent`, Run agent | "Public data gives a range that straddles the limit, so the answer is worth buying. The agent reads the market from ENS, refuses sellers that are revoked or too slow, and buys a stress test over x402. Payment waits while nine proofs are checked. Then it plans on the verified answer." Sorot kartu anggaran dan log HCS. |
 | 1:50–2:15 | Potongan run penjual curang (409, `model_version` gagal) | "Here the seller silently swapped its model. The check fails and the fee never moves." Tunjukkan HCS `purchase_rejected`. |
-| 2:15–2:35 | Preset "public data is enough" | "When public data is enough, the agent buys nothing." |
-| 2:35–2:55 | Approve dengan passcode, receipt Uniscan dan HashScan | "After approval the agent reduces on Uniswap first, then sizes the Hedera leg from what actually happened." |
-| 2:55–3:15 | `/app/eval` | "Across 40 frozen episodes, buying verified answers cut hand-backs from 18 to 5 and removed overselling. It costs more than a fixed purchase, because it buys the path test when the mandate requires it." |
-| 3:15–3:30 | Penutup partner | "Hedera settles fees only after proof and logs every verdict. ENS lists sellers and lets a verifier revoke them. Uniswap is where the agent acts." |
+| 2:15–2:40 | Preset "Demo, two services", Run agent | "This time the stress answer shows a cut too big for the Uniswap sizes the wallet was quoted. An exit plan could save more than it costs, so the agent buys a second service, and the trade moves from Hedera to Uniswap." Sorot dua kartu pembelian dan baris "the answer could save 2.3 units, price 0.8". |
+| 2:40–2:55 | Approve dengan passcode, receipt Uniscan dan HashScan | "After approval the agent reduces on Uniswap first, then sizes any Hedera leg from what actually happened." |
+| 2:55–3:10 | Tab "Prepare a loan repayment", Plan, Approve | "The same market sizes a real Morpho loan repayment. The agent swaps WETH on Uniswap only for the USDC it is short, repays, and reads the debt again: zero." Jalankan `npx tsx scripts/morpho/reborrow.ts` sebelum rekaman. |
+| 3:10–3:20 | `/app/eval` | "On 40 frozen episodes, verified answers cut hand-backs from 20 to 6. Teraan's trades were cheaper, but its total was 5% higher than a fixed purchase, because it buys the path test the mandate requires." |
+| 3:20–3:30 | Penutup partner | "Hedera settles fees only after proof and logs every verdict. ENS lists sellers and lets a verifier revoke them. Uniswap is where the agent acts." |
 
 ## Catatan Rekaman
 
