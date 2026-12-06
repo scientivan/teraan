@@ -11,6 +11,9 @@ export type Mandate = {
     scope?: "all" | "hedera";
     // When the cap is at risk: prepare a plan for approval, or only tell the user.
     onBreach?: "plan" | "notify";
+    // Evaluation trigger, separate from the unit cap: the agent only works when ETH has moved at
+    // least this much from the price recorded when the mandate was confirmed. 0 or unset: every run.
+    trigger?: { ethMovePct: number; baselineEthPrice?: number; baselineAt?: string };
   };
   limits: {
     maxSellUnits: number; maxSlippageBps: number; sizeToleranceUnits: number; allowedActions: ("uni_decrease_lp" | "uni_swap" | "saucer_swap")[]; quoteMaxAgeSec: number;
@@ -27,7 +30,7 @@ export type Snapshot = {
   takenAt: string;
   hedera: { account: string; evm: string; usdc: number; hbar: number; usdcToHbar: Ladder; hbarPerUsdc: number };
   unichain: {
-    block: string; tokenId: string; walletUsdc: number;
+    block: string; tokenId: string; walletUsdc: number; wallet?: string;
     lp: { L: number; pa: number; pb: number; p: number }; lpUsdc: number; lpEth: number;
     usdcToWeth: Ladder;
   };

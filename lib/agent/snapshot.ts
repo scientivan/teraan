@@ -35,7 +35,7 @@ export async function takeSnapshot(cfg: { buyerEvm: Hex; uniWallet: Hex; tokenId
     takenAt: new Date().toISOString(),
     hedera: { account, evm: cfg.buyerEvm, usdc: Number(usdcRaw) / 1e6, hbar, usdcToHbar, hbarPerUsdc: usdcToHbar[0]?.out ?? 0 },
     unichain: {
-      block: block.toString(), tokenId: cfg.tokenId.toString(), walletUsdc: Number(walletUsdcRaw) / 1e6,
+      block: block.toString(), tokenId: cfg.tokenId.toString(), wallet: cfg.uniWallet, walletUsdc: Number(walletUsdcRaw) / 1e6,
       lp: pos.lp, lpUsdc: pos.amounts.usdc, lpEth: pos.amounts.eth, usdcToWeth: uniLadder,
     },
   };

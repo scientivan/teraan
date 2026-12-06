@@ -18,7 +18,12 @@ export type DecideOptions = {
   emit?: (e: AgentEvent) => void;
   seed?: number;
   mode?: "ai" | "policy"; // ai: Gemini proposes, code gates. policy: deterministic only. Default AGENT_MODE or ai.
+  // Whose portfolio to read: a connected wallet (Hedera EVM address, Unichain address, LP token id).
+  // Default: the demo wallets from the environment.
+  owner?: Owner;
 };
+export type Owner = { hederaEvm: Hex; uniWallet: Hex; tokenId: bigint };
+export const demoOwner = (): Owner => ({ hederaEvm: env("BUYER_WALLET") as Hex, uniWallet: env("EVM_WALLET") as Hex, tokenId: demoTokenId() });
 
 type StressResult = { peakTotal: number; unitsToReduce: number; scenarios: { lpUsdc: number; total: number }[] };
 type ExitResult = { feasible: boolean; steps?: { chain: string; amountIn: number }[] };
@@ -44,13 +49,28 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   emit("snapshot", "Reading balances, LP position, and quotes on Hedera and Unichain");
   const t0 = Date.now();
   const secondsLeft = () => (m.limits.decisionDeadlineSec ?? 180) - (Date.now() - t0) / 1000;
-  const raw: Snapshot = await takeSnapshot({ buyerEvm: env("BUYER_WALLET") as Hex, uniWallet: env("EVM_WALLET") as Hex, tokenId: demoTokenId() });
-  const s = scopeSnapshot(raw, m);
+  const owner = opts.owner ?? demoOwner();
+  const snap = async () => scopeSnapshot(await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId }), m);
+  const raw: Snapshot = await takeSnapshot({ buyerEvm: owner.hederaEvm, uniWallet: owner.uniWallet, tokenId: owner.tokenId });
+  let s = scopeSnapshot(raw, m);
   if (s !== raw) emit("snapshot", "Mandate counts the Hedera balance only, so the Unichain wallet and the LP are left out");
   emit("snapshot", `Hedera ${s.hedera.usdc.toFixed(2)} USDC, Unichain wallet ${s.unichain.walletUsdc.toFixed(2)} USDC, LP ${s.unichain.lpUsdc.toFixed(2)} USDC at ${s.unichain.lp.p.toFixed(0)} USDC/WETH`, s);
 
   const q1 = stressQuestion(s, m);
   const planBefore = q1.planIfHi; // public plan that is safe under the public upper bound
+
+  // Evaluation trigger: until ETH has moved enough from the confirmed baseline, do nothing and buy nothing.
+  const trig = m.goal.trigger;
+  if (trig && trig.ethMovePct > 0 && trig.baselineEthPrice) {
+    const move = (s.unichain.lp.p / trig.baselineEthPrice - 1) * 100;
+    if (Math.abs(move) < trig.ethMovePct) {
+      const msg = `ETH moved ${move.toFixed(2)}% since the mandate was confirmed (${trig.baselineEthPrice.toFixed(0)} to ${s.unichain.lp.p.toFixed(0)} USDC/WETH), below the ${trig.ethMovePct}% trigger. Nothing to evaluate yet, nothing bought.`;
+      emit("trigger", msg);
+      const wait: Plan = { label: "wait for the trigger", steps: [], peakExposure: q1.bounds.hi, residualExposure: q1.bounds.hi, estCostUnits: 0, feasible: true, reason: msg };
+      return { id, mandate: m, snapshot: s, planBefore, questions: [], offers: [], purchases: [], planAfter: wait, feesPaidHbar: 0, outcome: "hold", budget: { limitHbar: m.serviceBudget.perSessionHbar, reservedHbar: 0, paidHbar: 0, leftHbar: m.serviceBudget.perSessionHbar }, narrative: msg, reasonerAgreed: true, hcs, mode: "policy", aiSteps: [] };
+    }
+    emit("trigger", `ETH moved ${move.toFixed(2)}% since confirmation, at or above the ${trig.ethMovePct}% trigger, so the agent evaluates the cap`);
+  }
   emit("public_plan", `Public data: exposure between ${q1.bounds.lo} and ${q1.bounds.hi} units. If low: ${q1.planIfLo.label}. If high: ${q1.planIfHi.label}.`, q1);
 
   const questions: Question[] = [q1];
@@ -182,6 +202,18 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
     const g = acceptPlan(prop, s, m, peak, peakLp, policyBest, candidates);
     gateNote("plan", g, prop.model);
     plan = g.value;
+  }
+
+  // Quotes age while sellers work. If the snapshot is past half its allowed age, read both chains
+  // again and size the plan on fresh quotes (the stress answer about the LP still applies).
+  const ageSec = (Date.now() - Date.parse(s.takenAt)) / 1000;
+  if (plan.steps.length && ageSec > m.limits.quoteMaxAgeSec / 2) {
+    emit("snapshot", `Quotes are ${ageSec.toFixed(0)} s old (limit ${m.limits.quoteMaxAgeSec} s), refreshing before sizing the plan`);
+    s = await snap();
+    const u = plan.steps.find((x) => x.chain === "unichain")?.reduceUnits ?? 0, h = plan.steps.find((x) => x.chain === "hedera")?.reduceUnits ?? 0;
+    const again = buildPlan(plan.label, s, m, peak, peakLp, u, h);
+    plan = again.feasible ? again : bestPlan(s, m, peak, peakLp, uniCap).best;
+    emit("plan", `Re-sized on fresh quotes: ${plan.label} (est. cost ${plan.estCostUnits} units)`, plan);
   }
 
   let outcome: Decision["outcome"] = !plan.feasible ? "escalate" : plan.steps.length ? "act" : "hold";

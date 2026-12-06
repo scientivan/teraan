@@ -8,7 +8,8 @@ import { demoTokenId } from "./decide";
 import { guardPlan, type GuardCheck } from "./guard";
 import { otherUsdc, round, scopeSnapshot } from "./policy";
 import { takeSnapshot } from "./snapshot";
-import type { AgentEvent, Decision } from "./types";
+import { checkTx, hashInError } from "../wallet/receipts";
+import type { AgentEvent, Decision, Snapshot } from "./types";
 
 export type ExecStep = { chain: string; action: string; status: "done" | "skipped" | "stopped" | "failed"; detail: string; txs: { hash: string; url: string }[] };
 export type Execution = { decisionId: string; guard: GuardCheck[]; steps: ExecStep[]; residualAfter?: number; hcsSeq?: string };
@@ -29,7 +30,6 @@ export async function execute(d: Decision, approval: { approvedRevision: number;
   const maxBps = m.limits.maxSlippageBps;
   const uni = plan.steps.find((x) => x.chain === "unichain");
   const hed = plan.steps.find((x) => x.chain === "hedera");
-  const peakLp0 = d.snapshot.unichain.lpUsdc > 0 && uni ? uni.reduceUnits / Math.max(uni.fraction, 1e-9) : 0;
 
   if (uni && uni.action === "remove_lp_and_swap") {
     try {
@@ -40,7 +40,16 @@ export async function execute(d: Decision, approval: { approvedRevision: number;
       out.steps.push({ chain: "unichain", action: uni.action, status: "done", detail: `removed liquidity ${r.removedLiquidity}`, txs: r.txs.map((h) => ({ hash: h, url: `https://sepolia.uniscan.xyz/tx/${h}` })) });
       emit("execute", "Uniswap step confirmed", out.steps.at(-1));
     } catch (e) {
-      out.steps.push({ chain: "unichain", action: uni.action, status: "failed", detail: String(e).slice(0, 200), txs: [] });
+      // A send may have gone out before the error. Check that hash before calling it failed, and
+      // never resend: a pending transaction is reported, and the Hedera step waits for the user.
+      const h = hashInError(e);
+      const st = h ? await checkTx("unichain", h) : null;
+      if (st?.status === "pending") {
+        out.steps.push({ chain: "unichain", action: uni.action, status: "stopped", detail: `transaction ${h} still pending; not resent, check it before running again`, txs: [{ hash: h!, url: `https://sepolia.uniscan.xyz/tx/${h}` }] });
+        emit("execute", "Uniswap transaction pending; stopping without a retry", out.steps.at(-1));
+        return finish(d, out, emit);
+      }
+      out.steps.push({ chain: "unichain", action: uni.action, status: "failed", detail: String(e).slice(0, 200), txs: h ? [{ hash: h, url: `https://sepolia.uniscan.xyz/tx/${h}` }] : [] });
       emit("execute", "Uniswap step failed; stopping before Hedera", out.steps.at(-1));
       return finish(d, out, emit);
     }
@@ -49,10 +58,7 @@ export async function execute(d: Decision, approval: { approvedRevision: number;
   // Re-read both chains and recompute what Hedera must still do.
   await new Promise((r) => setTimeout(r, 4000));
   const s2 = scopeSnapshot(await takeSnapshot({ buyerEvm: d.snapshot.hedera.evm as Hex, uniWallet: (process.env.EVM_WALLET || "") as Hex, tokenId: demoTokenId() }), m);
-  const peakLpBase = uni ? peakLp0 : d.planAfter.peakExposure - otherUsdc(d.snapshot);
-  const peakLp2 = d.snapshot.unichain.lp.L > 0 ? peakLpBase * (s2.unichain.lp.L / d.snapshot.unichain.lp.L) : 0;
-  const peak2 = otherUsdc(s2) + peakLp2;
-  const need = Math.max(0, peak2 - m.goal.maxUnits);
+  const { peak2, need } = hederaNeed(d, s2);
   out.residualAfter = round(peak2);
   emit("recompute", `After Uniswap: projected peak ${peak2.toFixed(2)} units; Hedera still needs ${need.toFixed(2)} units`, { peak2, need });
 
@@ -73,14 +79,29 @@ export async function execute(d: Decision, approval: { approvedRevision: number;
       out.steps.push({ chain: "hedera", action: "swap_usdc_hbar", status: r.status === "success" ? "done" : "failed", detail: `${amount.toFixed(2)} USDC`, txs });
       out.residualAfter = round(peak2 - amount);
     } catch (e) {
-      out.steps.push({ chain: "hedera", action: "swap_usdc_hbar", status: "failed", detail: String(e).slice(0, 200), txs: [] });
+      const h = hashInError(e);
+      const st = h ? await checkTx("hedera", h) : null;
+      const url = h ? `https://hashscan.io/testnet/transaction/${h}` : "";
+      out.steps.push({ chain: "hedera", action: "swap_usdc_hbar", status: st?.status === "success" ? "done" : st?.status === "pending" ? "stopped" : "failed",
+        detail: st?.status === "pending" ? `transaction ${h} still pending; not resent` : st?.status === "success" ? `${amount.toFixed(2)} USDC (confirmed after a lost response)` : String(e).slice(0, 200), txs: h ? [{ hash: h, url }] : [] });
     }
     emit("execute", "SaucerSwap step finished", out.steps.at(-1));
   }
   return finish(d, out, emit);
 }
 
-async function finish(d: Decision, out: Execution, emit: (p: string, m: string, x?: unknown) => void) {
+// After the Uniswap step: the LP's USDC at the stress peak scales with the liquidity left, so the
+// new peak is the other USDC now plus that share. Hedera must cover whatever is still above the cap.
+export function hederaNeed(d: Decision, s2: Snapshot) {
+  const uni = d.planAfter.steps.find((x) => x.chain === "unichain");
+  const peakLp0 = d.snapshot.unichain.lpUsdc > 0 && uni && uni.chain === "unichain" ? uni.reduceUnits / Math.max(uni.fraction, 1e-9) : 0;
+  const peakLpBase = uni ? peakLp0 : d.planAfter.peakExposure - otherUsdc(d.snapshot);
+  const peakLp2 = d.snapshot.unichain.lp.L > 0 ? peakLpBase * (s2.unichain.lp.L / d.snapshot.unichain.lp.L) : 0;
+  const peak2 = otherUsdc(s2) + peakLp2;
+  return { peak2, need: Math.max(0, peak2 - d.mandate.goal.maxUnits) };
+}
+
+export async function finish(d: Decision, out: Execution, emit: (p: string, m: string, x?: unknown) => void) {
   const r = await logDecision({ kind: "swap", decisionId: d.id, reason: out.steps.map((s) => `${s.chain}:${s.status}`).join(","), txIds: out.steps.flatMap((s) => s.txs.map((t) => t.hash)).slice(0, 6), residual: out.residualAfter }).catch(() => null);
   out.hcsSeq = r?.sequence;
   if (r) emit("hcs", `HCS swap seq ${r.sequence}`, r);

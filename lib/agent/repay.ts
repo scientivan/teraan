@@ -13,7 +13,7 @@ import { purchase } from "../buyer/purchase";
 import { accountIdFor } from "../hedera/client";
 import { logDecision } from "../hedera/hcs";
 import { quoteWethToUsdc, swapWethForUsdc, uniPublic, withLagRetry } from "../uniswap/unichain";
-import { BORROWER, debtOf, MORPHO, repayAll } from "../uniswap/morpho";
+import { debtOf, MORPHO, repayAll } from "../uniswap/morpho";
 import { UNICHAIN_SEPOLIA as U } from "../networks";
 import { ENS_RESOLVER } from "../sellers/registry";
 import type { AgentEvent, Purchase } from "./types";
@@ -26,17 +26,18 @@ const MAX_AGE_SEC = 600;
 const env = (n: string) => { const v = process.env[n]; if (!v) throw new Error(`Missing ${n}`); return v; };
 
 export type RepayPlan = {
-  id: string; createdAt: string; debtUsdc: number; debtSource: "morpho"; walletUsdc: number; walletWeth: number;
+  id: string; createdAt: string; debtUsdc: number; debtSource: "morpho"; borrower?: string; walletUsdc: number; walletWeth: number;
   wethPerUsdc: number; purchase?: Purchase;
   answer?: { repayAmount: number; shortfall: number; swap: { amountInMax: number; minOut: number } | null };
   walletOutUsdc?: number; verdict: "approve" | "keep" | "no_answer"; reason: string;
 };
 
-export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void }): Promise<RepayPlan> {
+// borrower: whose Morpho loan to repay (a connected wallet). Default: the demo wallet. Answers are
+// always paid from the agent's own Hedera account (BUYER_KEY), never from the borrower.
+export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent) => void; borrower?: Hex }): Promise<RepayPlan> {
   const emit = (phase: string, message: string, data?: unknown) => opts.emit?.({ at: new Date().toISOString(), phase, message, data });
   const id = `repay-${Date.now().toString(36)}-${randomUUID().slice(0, 4)}`;
-  const me = env("BUYER_WALLET") as Hex;
-  if (me.toLowerCase() !== BORROWER.toLowerCase()) throw new Error("the borrower in deployments/unichain-morpho.json is not this wallet");
+  const me = opts.borrower ?? (env("BUYER_WALLET") as Hex);
   // Every read is pinned to one block: the public RPC is load balanced and a lagging node could
   // otherwise return a debt from one block and a balance from an older one.
   const bn = await uniPublic().getBlockNumber();
@@ -45,14 +46,14 @@ export async function planRepay(opts: { baseUrl?: string; emit?: (e: AgentEvent)
   const usdcPerWeth = Number(per001) / 1e6 / 0.001, wethPerUsdc = 1 / usdcPerWeth;
   emit("snapshot", `Morpho (${MORPHO.slice(0, 10)}…) shows ${debtUsdc.toFixed(4)} USDC borrowed against ${(Number(d.collateralWeth) / 1e18).toFixed(4)} WETH. Wallet holds ${walletUsdc.toFixed(4)} USDC and ${walletWeth.toFixed(5)} WETH.`);
   emit("snapshot", `Uniswap quote: 1 WETH sells for about ${usdcPerWeth.toFixed(0)} USDC`);
-  const base = { id, createdAt: new Date().toISOString(), debtUsdc, debtSource: "morpho" as const, walletUsdc, walletWeth, wethPerUsdc };
+  const base = { id, createdAt: new Date().toISOString(), debtUsdc, debtSource: "morpho" as const, borrower: me, walletUsdc, walletWeth, wethPerUsdc };
   if (debtUsdc <= 0) return { ...base, verdict: "keep", reason: "no Morpho debt on this wallet, nothing to repay" };
 
   let listing = await readListing("repay.teraan.eth", env("ENS_VERIFIER_WALLET") as Hex, ENS_RESOLVER);
   if (opts.baseUrl) listing = { ...listing, endpoint: listing.endpoint.replace(/^https?:\/\/[^/]+/, opts.baseUrl) };
   emit("market", `Asking ${listing.name} v${listing.version} (${listing.price}) to size the repayment`);
   const r = await purchase({
-    listing, buyerAccountId: await accountIdFor(me), buyerKey: env("BUYER_KEY"),
+    listing, buyerAccountId: await accountIdFor(env("BUYER_WALLET")), buyerKey: env("BUYER_KEY"),
     input: { debtAsset: "USDC", debtAmount: debtUsdc, walletBalance: walletUsdc, payWith: "WETH", pricePerUnit: wethPerUsdc, maxSlippageBps: 100, bufferBps: 20, venue: "uniswap_v3" },
   });
   const failed = r.checks.filter((c) => !c.ok).map((c) => c.id);
