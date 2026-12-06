@@ -51,6 +51,17 @@ export async function quoteLadder(tokenIn: TokenSymbol, tokenOut: TokenSymbol, s
   return sizes.map((amountIn, i) => ({ amountIn, amountOut: out[i] }));
 }
 
+// Hedera charges at least 80% of the gas LIMIT, not the gas used, so a fixed 1,000,000 limit cost
+// about 1.67 HBAR per swap (measured 6 Dec 2026). The limit is now the relay's estimate plus 20%,
+// clamped to [60k, fallback]. If the estimate fails, the old fixed limit is used.
+export async function tightGas(from: Hex, to: Hex, data: Hex, value: bigint, fallback: bigint): Promise<bigint> {
+  try {
+    const g = await hederaPublic.estimateGas({ account: from, to, data, value });
+    const lim = (g * 120n) / 100n;
+    return lim < 60_000n ? 60_000n : lim > fallback ? fallback : lim;
+  } catch { return fallback; }
+}
+
 // Swaps native HBAR into a token. amountInTinybar uses WHBAR's 8 decimals; the relay expects
 // msg.value in 18-decimal weibars, so the value is scaled by 1e10.
 export async function swapExactHbarIn(params: {
@@ -64,10 +75,11 @@ export async function swapExactHbarIn(params: {
     args: [{ path: path("WHBAR", params.tokenOut), recipient: params.recipient, deadline, amountIn: params.amountInTinybar, amountOutMinimum: params.minOut }],
   });
   const refund = encodeFunctionData({ abi: routerAbi, functionName: "refundETH" });
-  const hash = await wallet.writeContract({
-    address: HEDERA_TESTNET.saucerswapV2.swapRouter.evm as Hex, abi: routerAbi, functionName: "multicall",
-    args: [[swap, refund]], value: params.amountInTinybar * 10_000_000_000n, gas: 1_000_000n,
-  });
+  const router = HEDERA_TESTNET.saucerswapV2.swapRouter.evm as Hex;
+  const value = params.amountInTinybar * 10_000_000_000n;
+  const data = encodeFunctionData({ abi: routerAbi, functionName: "multicall", args: [[swap, refund]] });
+  const gas = await tightGas(account.address, router, data, value, 1_000_000n);
+  const hash = await wallet.sendTransaction({ to: router, data, value, gas });
   const receipt = await hederaPublic.waitForTransactionReceipt({ hash });
   return { hash, status: receipt.status };
 }
@@ -84,7 +96,8 @@ export async function swapExactTokenForHbar(params: {
   const hashes: Hex[] = [];
   const allowance = await hederaPublic.readContract({ address: token, abi: erc20Abi, functionName: "allowance", args: [account.address, router] });
   if (allowance < params.amountIn) {
-    const h = await wallet.writeContract({ address: token, abi: erc20Abi, functionName: "approve", args: [router, 10n ** 15n], gas: 1_000_000n });
+    const approveData = encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [router, 10n ** 15n] });
+    const h = await wallet.sendTransaction({ to: token, data: approveData, gas: await tightGas(account.address, token, approveData, 0n, 1_000_000n) });
     await hederaPublic.waitForTransactionReceipt({ hash: h });
     hashes.push(h);
   }
@@ -94,7 +107,8 @@ export async function swapExactTokenForHbar(params: {
     args: [{ path: path(params.tokenIn, "WHBAR"), recipient: router, deadline, amountIn: params.amountIn, amountOutMinimum: params.minOutTinybar }],
   });
   const unwrap = encodeFunctionData({ abi: routerAbi, functionName: "unwrapWHBAR", args: [params.minOutTinybar, params.recipient] });
-  const hash = await wallet.writeContract({ address: router, abi: routerAbi, functionName: "multicall", args: [[swap, unwrap]], gas: 1_500_000n });
+  const data = encodeFunctionData({ abi: routerAbi, functionName: "multicall", args: [[swap, unwrap]] });
+  const hash = await wallet.sendTransaction({ to: router, data, gas: await tightGas(account.address, router, data, 0n, 1_500_000n) });
   const receipt = await hederaPublic.waitForTransactionReceipt({ hash });
   hashes.push(hash);
   return { hash, hashes, status: receipt.status };

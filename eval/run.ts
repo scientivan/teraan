@@ -10,14 +10,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import "../scripts/env";
 import { methodSource } from "../lib/harness/run";
 import { runInSandbox } from "../lib/harness/sandbox";
-import { bestPlan, buildPlan, exitInput, exitQuestion, lpUsdcExact, otherUsdc, publicPeakLp as publicPeakLpOf, round, stressInput, stressQuestion, unitsToReduce } from "../lib/agent/policy";
+import { bestPlan, buildPlan, exitInput, exitQuestion, HBAR_IN_UNITS, publicUniCap, lpUsdcExact, otherUsdc, publicPeakLp as publicPeakLpOf, round, stressInput, stressQuestion, unitsToReduce } from "../lib/agent/policy";
 import { chooseSeller } from "../lib/agent/market";
 import { acceptBuy, acceptPlan, proposeBuy, proposePlan } from "../lib/agent/proposer";
 import type { ResolvedListing } from "../lib/ens/read";
 import type { Mandate, Plan, Snapshot } from "../lib/agent/types";
 import type { Episode } from "./generate";
 
-const HBAR_IN_UNITS = 1.6; // testnet SaucerSwap: 1 USDC buys about 0.625 HBAR
+const EXIT_PRICE_UNITS = 0.5 * HBAR_IN_UNITS;
 const CATALOG = [
   { name: "stress-a.teraan.eth", service: "stress_test", price: "0.3 HBAR", etaSec: 20, scenarios: ["fixed_shock"] },
   { name: "stress-b.teraan.eth", service: "stress_test", price: "0.6 HBAR", etaSec: 40, scenarios: ["fixed_shock", "path_replay"] },
@@ -69,9 +69,9 @@ async function decideTeraan(s: Snapshot, m: Mandate, seed: number): Promise<Outc
       fees += Number(chosen.price.split(" ")[0]); bought.push(chosen.name);
     }
   }
-  let plan = bestPlan(s, m, peak, peakLp).best;
+  let plan = bestPlan(s, m, peak, peakLp, publicUniCap(s, m, peakLp)).best;
   if (unitsToReduce(peak, m) > 0) {
-    const q2 = exitQuestion(s, m, peak, peakLp);
+    const q2 = exitQuestion(s, m, peak, peakLp, EXIT_PRICE_UNITS);
     if (q2.material) {
       const { chosen } = chooseSeller(CATALOG, "exit_plan", m, fees);
       if (chosen) {
@@ -105,9 +105,9 @@ async function decideTeraanAi(s: Snapshot, m: Mandate, seed: number): Promise<Ou
       fees += Number(pick.price.split(" ")[0]); bought.push(pick.name);
     }
   }
-  let { best: plan, candidates } = bestPlan(s, m, peak, peakLp);
+  let { best: plan, candidates } = bestPlan(s, m, peak, peakLp, publicUniCap(s, m, peakLp));
   if (unitsToReduce(peak, m) > 0) {
-    const q2 = exitQuestion(s, m, peak, peakLp);
+    const q2 = exitQuestion(s, m, peak, peakLp, EXIT_PRICE_UNITS);
     const { chosen, verdicts } = chooseSeller(CATALOG, "exit_plan", m, fees);
     const g = acceptBuy(await proposeBuy({ question: q2, mandate: m, offers: verdicts, spentHbar: fees }), verdicts, { material: q2.material, chosen: chosen?.name ?? null });
     ai.push({ step: "buy_exit_plan", overridden: g.overridden, note: g.note });
@@ -131,7 +131,8 @@ async function decideTeraanAi(s: Snapshot, m: Mandate, seed: number): Promise<Ou
 // The fixed seller was picked on the dev split only (see `pick-fixed` below and docs/EVALUATION.md).
 async function decideFixed(s: Snapshot, m: Mandate, seed: number, label = "stress-a"): Promise<Outcome> {
   const r = await seller(label, stressInput(s, m, seed)) as { peakTotal: number; scenarios: { lpUsdc: number }[] };
-  const plan = bestPlan(s, m, r.peakTotal, Math.max(...r.scenarios.map((x) => x.lpUsdc))).best;
+  const fixedPeakLp = Math.max(...r.scenarios.map((x) => x.lpUsdc));
+  const plan = bestPlan(s, m, r.peakTotal, fixedPeakLp, publicUniCap(s, m, fixedPeakLp)).best;
   const price = Number(CATALOG.find((c) => c.name === `${label}.teraan.eth`)!.price.replace(" HBAR", ""));
   return { mode: "fixed_purchase", plan, feesHbar: price, bought: [`${label}.teraan.eth`] };
 }

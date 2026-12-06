@@ -6,7 +6,7 @@ import { paymentStatus, purchase } from "../buyer/purchase";
 import { logDecision } from "../hedera/hcs";
 import type { ResolvedListing } from "../ens/read";
 import { chooseSeller, hbarOf, resolveMarket } from "./market";
-import { bestPlan, buildPlan, exitInput, exitQuestion, round, scopeSnapshot, stressInput, stressQuestion, unitsToReduce } from "./policy";
+import { bestPlan, buildPlan, exitInput, exitQuestion, HBAR_IN_UNITS, publicUniCap, round, scopeSnapshot, stressInput, stressQuestion, unitsToReduce } from "./policy";
 import { explain } from "./reasoner";
 import { acceptBuy, acceptPlan, proposeBuy, proposePlan } from "./proposer";
 import { takeSnapshot } from "./snapshot";
@@ -141,11 +141,16 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   }
   if (!stressKnown) emit("fallback", `No verified stress test. Using the conservative public bound of ${round(peak)} units.`);
 
-  let plan: Plan = bestPlan(s, m, peak, peakLp).best;
+  // The wallet plans inside the Uniswap sizes it was quoted, until a verified exit plan says more.
+  const uniCap = publicUniCap(s, m, peakLp);
+  let plan: Plan = bestPlan(s, m, peak, peakLp, uniCap).best;
+  emit("plan", `Plan before any exit plan: ${plan.label} (est. cost ${plan.estCostUnits} units)`, plan);
 
   // ---- question 2: exit plan, only when there is something to reduce ----
   if (unitsToReduce(peak, m) > 0) {
-    const q2 = exitQuestion(s, m, peak, peakLp);
+    if (!market.length) market = await resolveMarket();
+    const exitPrices = market.filter((l) => l.service === "exit_plan" && l.status === "active").map((l) => hbarOf(l.price));
+    const q2 = exitQuestion(s, m, peak, peakLp, (exitPrices.length ? Math.min(...exitPrices) : 0) * HBAR_IN_UNITS);
     questions.push(q2);
     emit("decide_buy", q2.material ? `Policy view: worth asking (${q2.why}). Question: ${q2.text}` : `Policy view: no exit-plan purchase needed (${q2.why}).`);
     {
@@ -170,7 +175,7 @@ export async function decide(opts: DecideOptions): Promise<Decision> {
   }
 
   if (mode === "ai" && unitsToReduce(peak, m) > 0) {
-    const { best, candidates } = bestPlan(s, m, peak, peakLp);
+    const { best, candidates } = bestPlan(s, m, peak, peakLp, uniCap);
     if (plan.label.startsWith("seller split")) candidates.push(plan);
     const policyBest = plan.feasible && plan.estCostUnits <= best.estCostUnits ? plan : best;
     const prop = await proposePlan({ candidates, mandate: m, peak });

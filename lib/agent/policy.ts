@@ -6,7 +6,15 @@
 // or price-path replay (stress-b). That method difference, not hidden data, is the reason to buy.
 import type { Ladder, Mandate, Plan, Question, Snapshot, Step } from "./types";
 
-export const GAS_UNITS = { unichain: 0.05, hedera: 0.02 };
+// Network cost per leg in units (testnet USDC), measured on real receipts on 6 Dec 2026:
+//  - Unichain remove-liquidity + swap: 2 txs, about 318,600 gas at 0.0015 gwei plus L1 data fee
+//    = 0.015 units.
+//  - SaucerSwap USDC -> HBAR through the Hashio relay: 910,915 gas used (HTS precompile transfers),
+//    limit from the relay estimate + 20%, charged 1.448 HBAR (tx 0.0.7314364-1796519902-555832273)
+//    = 2.32 units at 1.6 units per HBAR. Before the estimate-based limit it was about 1.67 to
+//    1.9 HBAR, because Hedera bills at least 80% of the limit.
+export const GAS_UNITS = { unichain: 0.015, hedera: 2.32 };
+export const HBAR_IN_UNITS = 1.6; // testnet SaucerSwap: 1 USDC buys about 0.625 HBAR
 
 // ---------- exposure ----------
 export function lpUsdcExact(lp: Snapshot["unichain"]["lp"], price: number) {
@@ -93,9 +101,21 @@ export function buildPlan(label: string, s: Snapshot, m: Mandate, peak: number, 
   return { label, steps, peakExposure: round(peak), residualExposure: round(residual), estCostUnits: round(cost, 4), feasible, reason: reasons.join("; ") || undefined };
 }
 
+// Public Uniswap capacity: the largest QUOTED size that passes the slippage limit, scaled to
+// exposure units at the peak. The wallet's own (public) planner trusts only sizes it was quoted,
+// the same way it uses a linear LP estimate instead of exact math. Sizes between and beyond the
+// quotes are what an exit-plan seller works out with its own method. Without a purchase the
+// wallet stays inside this cap, so it may route more through Hedera than it needs to.
+export function publicUniCap(s: Snapshot, m: Mandate, peakLp: number) {
+  const passing = s.unichain.usdcToWeth.filter((q) => (slippage(s.unichain.usdcToWeth, q.in)?.bps ?? 1e9) <= m.limits.maxSlippageBps).map((q) => q.in);
+  const scale = s.unichain.lpUsdc > 0 ? peakLp / s.unichain.lpUsdc : 1;
+  return Math.min(peakLp, (passing.length ? Math.max(...passing) : 0) * scale);
+}
+
 // Candidates: hold, Hedera only, Uniswap only, and splits on a 1-unit grid. Pick the cheapest
-// feasible; ties go to fewer units sold, then fewer transactions.
-export function bestPlan(s: Snapshot, m: Mandate, peak: number, peakLp: number): { best: Plan; candidates: Plan[] } {
+// feasible; ties go to fewer units sold, then fewer transactions. uniCap limits the Uniswap part
+// to what the wallet knows (publicUniCap) unless a verified exit plan said more.
+export function bestPlan(s: Snapshot, m: Mandate, peak: number, peakLp: number, uniCap = Infinity): { best: Plan; candidates: Plan[] } {
   const R = unitsToReduce(peak, m);
   const candidates: Plan[] = [];
   if (R <= 0) {
@@ -105,6 +125,14 @@ export function bestPlan(s: Snapshot, m: Mandate, peak: number, peakLp: number):
   candidates.push(buildPlan("hedera only", s, m, peak, peakLp, 0, R));
   candidates.push(buildPlan("uniswap only", s, m, peak, peakLp, R, 0));
   for (let h = 1; h < R; h += 1) candidates.push(buildPlan(`split ${round(R - h)} uniswap + ${h} hedera`, s, m, peak, peakLp, R - h, h));
+  if (uniCap < Infinity && uniCap < R) {
+    const u = Math.max(0, uniCap);
+    candidates.push(buildPlan(`split ${round(u)} uniswap + ${round(R - u)} hedera`, s, m, peak, peakLp, u, R - u));
+    for (const c of candidates) {
+      const uni = c.steps.find((x) => x.chain === "unichain")?.reduceUnits ?? 0;
+      if (uni > uniCap + 0.01 && c.feasible) { c.feasible = false; c.reason = `Uniswap part ${uni.toFixed(2)} is beyond the largest quoted size that passes slippage (${uniCap.toFixed(2)} units)`; }
+    }
+  }
   const ok = candidates.filter((c) => c.feasible).sort((a, b) => a.estCostUnits - b.estCostUnits || a.steps.length - b.steps.length);
   if (ok.length) return { best: ok[0], candidates };
   const infeasible: Plan = { label: "escalate", steps: [], peakExposure: round(peak), residualExposure: round(peak), estCostUnits: 0, feasible: false, reason: candidates.map((c) => `${c.label}: ${c.reason}`).slice(0, 3).join(" | ") };
@@ -134,8 +162,8 @@ export function materiality(a: Plan, b: Plan, m: Mandate) {
 // Question 1: how much must be reduced? (stress test)
 export function stressQuestion(s: Snapshot, m: Mandate): Question {
   const b = publicExposureBounds(s, m);
-  const lo = bestPlan(s, m, b.lo, publicPeakLp(s, b.lo)).best;
-  const hi = bestPlan(s, m, b.hi, publicPeakLp(s, b.hi)).best;
+  const lo = bestPlan(s, m, b.lo, publicPeakLp(s, b.lo), publicUniCap(s, m, publicPeakLp(s, b.lo))).best;
+  const hi = bestPlan(s, m, b.hi, publicPeakLp(s, b.hi), publicUniCap(s, m, publicPeakLp(s, b.hi))).best;
   const mat = materiality(lo, hi, m);
   return {
     kind: "stress_test",
@@ -147,26 +175,25 @@ export function stressQuestion(s: Snapshot, m: Mandate): Question {
 }
 
 // Question 2: given R, how much can Uniswap take within slippage? Public bounds: the largest
-// quoted size that passes slippage (lo) vs the whole LP at the peak (hi).
-export function exitQuestion(s: Snapshot, m: Mandate, peak: number, peakLp: number): Question {
-  const maxBps = m.limits.maxSlippageBps;
-  const passing = s.unichain.usdcToWeth.filter((q) => (slippage(s.unichain.usdcToWeth, q.in)?.bps ?? 1e9) <= maxBps).map((q) => q.in);
+// quoted size that passes slippage (lo) vs the whole LP at the peak (hi). Worth buying only if the
+// answer can change the plan AND the plan it could unlock saves more than the answer costs
+// (value of information). priceUnits is the cheapest eligible exit-plan offer in units.
+export function exitQuestion(s: Snapshot, m: Mandate, peak: number, peakLp: number, priceUnits = 0): Question {
   const scale = s.unichain.lpUsdc > 0 ? peakLp / s.unichain.lpUsdc : 1;
-  const capLo = Math.min(peakLp, (passing.length ? Math.max(...passing) : 0) * scale);
+  const capLo = publicUniCap(s, m, peakLp);
   const capHi = peakLp;
   const R = unitsToReduce(peak, m);
-  const planFor = (cap: number) => {
-    const u = Math.min(cap, R);
-    const split = buildPlan(`split ${round(u)} uniswap + ${round(R - u)} hedera`, s, m, peak, peakLp, u, R - u);
-    const hed = buildPlan("hedera only", s, m, peak, peakLp, 0, R);
-    return [split, hed].filter((p) => p.feasible).sort((a, b) => a.estCostUnits - b.estCostUnits)[0] ?? split;
-  };
-  const lo = planFor(capLo), hi = planFor(capHi);
-  // If the cut is larger than the mandate lets the agent sell, no split can make it feasible: the
-  // agent escalates either way, so an exit answer cannot change the action. (Found on dev episodes.)
-  const mat = R > m.limits.maxSellUnits + m.limits.sizeToleranceUnits
-    ? { material: false, why: `cut ${round(R)} exceeds the ${m.limits.maxSellUnits}-unit sell limit, so the agent escalates whatever the split` }
-    : materiality(lo, hi, m);
+  const lo = bestPlan(s, m, peak, peakLp, capLo).best, hi = bestPlan(s, m, peak, peakLp, capHi).best;
+  const saving = lo.feasible && hi.feasible ? lo.estCostUnits - hi.estCostUnits : 0;
+  let mat: { material: boolean; why: string };
+  if (R > m.limits.maxSellUnits + m.limits.sizeToleranceUnits) mat = { material: false, why: `cut ${round(R)} exceeds the ${m.limits.maxSellUnits}-unit sell limit, so the agent escalates whatever the split` };
+  else {
+    const d = materiality(lo, hi, m);
+    if (!d.material) mat = d;
+    else if (!lo.feasible && hi.feasible) mat = { material: true, why: `${d.why}; without the answer the agent must hand the plan back` };
+    else if (saving > priceUnits) mat = { material: true, why: `${d.why}; the answer could save ${round(saving, 2)} units, price ${round(priceUnits, 2)}` };
+    else mat = { material: false, why: `${d.why}, but the best saving ${round(saving, 2)} units does not cover the price ${round(priceUnits, 2)}` };
+  }
   return {
     kind: "exit_plan",
     text: `How should ${round(R)} units be split between Uniswap and SaucerSwap, and in what order, given quotes at several sizes?`,
@@ -180,10 +207,12 @@ export function exitQuestion(s: Snapshot, m: Mandate, peak: number, peakLp: numb
 export function stressInput(s: Snapshot, m: Mandate, seed: number) {
   return { limitUnits: m.goal.maxUnits, shocksPct: m.goal.stressShocksPct, hedera: { usdc: otherUsdc(s) }, lp: s.unichain.lp, horizonHours: m.goal.horizonHours, horizonSteps: 24, seed };
 }
+// reduceUnits is rounded UP to the cent: rounding down left the seller's split 0.003 units over
+// the cap (found on the first live two-service run, dec-mxb5q8l2-ebde).
 export function exitInput(s: Snapshot, m: Mandate, R: number, peakLp: number) {
   const scale = s.unichain.lpUsdc > 0 ? peakLp / s.unichain.lpUsdc : 1;
   return {
-    reduceUnits: round(R, 2), maxSlippageBps: m.limits.maxSlippageBps, step: 0.5,
+    reduceUnits: Math.ceil(R * 100 - 1e-9) / 100, maxSlippageBps: m.limits.maxSlippageBps, step: 0.5,
     hedera: { availableUsdc: s.hedera.usdc, gasUsd: GAS_UNITS.hedera, ladder: s.hedera.usdcToHbar },
     uniswap: { availableUsdc: peakLp, gasUsd: GAS_UNITS.unichain, ladder: s.unichain.usdcToWeth.map((q) => ({ in: q.in * scale, out: q.out })) },
   };

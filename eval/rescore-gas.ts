@@ -8,7 +8,8 @@
 //     1,000,000 gas limit) = 2.67 units at the eval's 1.6 units per HBAR.
 // Usage: npx tsx eval/rescore-gas.ts eval/results/v2-5b17ee2-test.json
 import { readFileSync, writeFileSync } from "node:fs";
-import { GAS_UNITS } from "../lib/agent/policy";
+// The v2 test run used these assumed constants (lib/agent/policy.ts before 6 Dec 2026 08:30 WIB).
+const GAS_UNITS = { unichain: 0.05, hedera: 0.02 };
 
 const MEASURED = { unichain: 0.015, hederaHbar: 1.667 };
 type R = { mode: string; plan: string; totalCostUnits: number; violation: boolean; oversold: number };

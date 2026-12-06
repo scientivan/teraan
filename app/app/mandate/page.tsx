@@ -72,7 +72,7 @@ export default function MandatePage() {
   const [qStep, setQStep] = useState(0);
   const onBreach = cur.goal.onBreach ?? "plan";
   const scope = cur.goal.scope ?? "all";
-  const preset = (k: keyof typeof DEMO_PRESETS) => setM({ ...structuredClone(DEFAULT_MANDATE), goal: { ...DEFAULT_MANDATE.goal, maxUnits: DEMO_PRESETS[k].maxUnits }, revision: saved.revision + 1 });
+  const preset = (k: keyof typeof DEMO_PRESETS) => setM({ ...structuredClone(DEFAULT_MANDATE), goal: { ...DEFAULT_MANDATE.goal, maxUnits: DEMO_PRESETS[k].maxUnits }, limits: { ...DEFAULT_MANDATE.limits, maxSlippageBps: DEMO_PRESETS[k].maxSlippageBps }, revision: saved.revision + 1 });
   const endSession = () => { setSaved({ ...structuredClone(saved), approvedAt: undefined, revision: saved.revision + 1 }); setM(null); };
   const up = Math.max(...cur.goal.stressShocksPct);
 
@@ -92,9 +92,9 @@ export default function MandatePage() {
             </div>
             {err && <div className="mt-2"><Note icon={Gauge} title="Draft failed" tone="amber">{err}</Note></div>}
           </div>
-          <div className="panel mx-1 mb-1 grid gap-2 p-2 md:grid-cols-2">
+          <div className="panel mx-1 mb-1 grid gap-2 p-2 md:grid-cols-3">
             {(Object.keys(DEMO_PRESETS) as (keyof typeof DEMO_PRESETS)[]).map((k) => (
-              <Choice key={k} picked={m !== null && cur.goal.maxUnits === DEMO_PRESETS[k].maxUnits} onPick={() => preset(k)} icon={k === "easy" ? BadgeCheck : Target} title={DEMO_PRESETS[k].label} text={DEMO_PRESETS[k].text} />
+              <Choice key={k} picked={m !== null && cur.goal.maxUnits === DEMO_PRESETS[k].maxUnits && cur.limits.maxSlippageBps === DEMO_PRESETS[k].maxSlippageBps} onPick={() => preset(k)} icon={k === "easy" ? BadgeCheck : k === "chain" ? Layers : Target} title={DEMO_PRESETS[k].label} text={DEMO_PRESETS[k].text} />
             ))}
           </div>
           <CardHead icon={Sparkles} title="Start from a sentence" text="The draft only changes fields the sentence mentions. Nothing is active until you confirm." />
