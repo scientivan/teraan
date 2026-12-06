@@ -77,7 +77,7 @@ function AiCard({ steps }: { steps: AiStep[] }) {
           </div>
         ))}
       </div>
-      <CardHead icon={brandIcon("gemini")} title="Gemini proposes, the wallet checks" text="The model decides whether to buy, from whom, and which plan to take. Wallet code recomputes every number and overrides anything outside the mandate." />
+      <CardHead icon={brandIcon("gemini")} title="Gemini Proposes, the Wallet Checks" text="The model decides whether to buy, from whom, and which plan to take. Wallet code recomputes every number and overrides anything outside the mandate." />
     </Card>
   );
 }
@@ -86,10 +86,10 @@ function QuestionCard({ q }: { q: Question }) {
   return (
     <Card>
       <div className="m-1 flex flex-col gap-2 md:flex-row">
-        <PlanBox plan={q.planIfLo} title={`If ${q.unknown} is ${fmt(q.bounds.lo)}`} />
-        <PlanBox plan={q.planIfHi} title={`If ${q.unknown} is ${fmt(q.bounds.hi)}`} />
+        <PlanBox plan={q.planIfLo} title={`Lower Estimate · ${fmt(q.bounds.lo)}`} />
+        <PlanBox plan={q.planIfHi} title={`Upper Estimate · ${fmt(q.bounds.hi)}`} />
       </div>
-      <CardHead icon={q.material ? HelpCircle : BadgeCheck} title={q.material ? "Worth paying for an answer" : "Public data is enough"}
+      <CardHead icon={q.material ? HelpCircle : BadgeCheck} title={q.material ? "Worth Paying for an Answer" : "Public Data Is Enough"}
         text={<>{q.text} <span className="font-semibold text-ink">{q.material ? "The two cases lead to different actions." : "Both cases lead to the same action."}</span></>}
         right={<Chip tone={q.material ? "blue" : "plain"}>{q.kind === "stress_test" ? "Stress test" : "Exit plan"}</Chip>} />
     </Card>
@@ -109,7 +109,7 @@ function Offers({ v }: { v: OfferVerdict[] }) {
           </div>
         ))}
       </div>
-      <CardHead icon={brandIcon("ens")} title="Choosing a seller on ENS" text="Verified, covers the question, fits the budget. The cheapest such offer wins." />
+      <CardHead icon={brandIcon("ens")} title="Choosing a Seller on ENS" text="Verified, covers the question, fits the budget. The cheapest such offer wins." />
     </Card>
   );
 }
@@ -128,21 +128,21 @@ function PurchaseCard({ p }: { p: Purchase }) {
         <div className="pointer-events-none absolute right-4 top-3" style={{ animationDelay: `${p.checks.length * 140 + 100}ms` }}>
           {p.accepted ? (
             <div className="anim-stamp grid size-24 place-items-center rounded-full border-[3px] border-blue bg-card/90 text-blue" style={{ animationDelay: `${p.checks.length * 140 + 100}ms` }}>
-              <div className="flex flex-col items-center text-center leading-tight"><Stamp size={22} aria-hidden /><span className="text-[11px] font-extrabold uppercase tracking-wide">Settled</span><span className="text-[11px] font-bold tnum">{p.priceHbar} HBAR</span></div>
+              <div className="flex flex-col items-center text-center leading-tight"><Stamp size={22} aria-hidden /><span className="text-xs font-extrabold uppercase tracking-wide">Settled</span><span className="text-xs font-bold tnum">{p.priceHbar} HBAR</span></div>
             </div>
           ) : (
             <div className="grid size-24 place-items-center rounded-full border-[3px] border-dashed border-red bg-card/90 text-red">
-              <div className="flex flex-col items-center text-center leading-tight"><Ban size={22} aria-hidden /><span className="text-[11px] font-extrabold uppercase tracking-wide">No fee</span><span className="text-[11px] font-bold">refused</span></div>
+              <div className="flex flex-col items-center text-center leading-tight"><Ban size={22} aria-hidden /><span className="text-xs font-extrabold uppercase tracking-wide">No fee</span><span className="text-xs font-bold">refused</span></div>
             </div>
           )}
         </div>
       </div>
-      <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "accepted and paid" : "refused before payment"}`}
+      <CardHead icon={Scale} title={`${p.listing}, ${p.accepted ? "Accepted and Paid" : "Refused Before Payment"}`}
         text={p.accepted
           ? <>All {p.checks.length} checks passed, so the x402 payment settled.<Explain term="x402">The payment protocol lets the agent pay for an individual answer after it verifies the seller’s proof.</Explain> {p.settlementTx && <ExtLink href={`https://hashscan.io/testnet/transaction/${p.settlementTx}`}>See it on HashScan</ExtLink>}</>
           : p.status === "ambiguous" ? <>The response was lost after payment was signed. The agent checked Hedera and retried once with the same signed transfer, so it cannot be paid twice.</>
           : <>A check failed, so the signed payment was never submitted. The buyer keeps its HBAR.</>} />
-      {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller's answer, explained by its model">{p.explanation}</Note></div>}
+      {p.explanation && <div className="px-3 pb-3"><Note icon={Brain} title="Seller’s Answer, Explained by Its Model">{p.explanation}</Note></div>}
     </Card>
   );
 }
@@ -162,7 +162,7 @@ function BudgetCard({ b }: { b: Budget }) {
           ))}
         </div>
       </div>
-      <CardHead icon={brandIcon("hbar")} title="Budget for expertise" text="A price is reserved before the payment is signed. It counts as paid only after settlement, and is released if the seller is refused." />
+      <CardHead icon={brandIcon("hbar")} title="Budget for Expertise" text="A price is reserved before the payment is signed. It counts as paid only after settlement, and is released if the seller is refused." />
     </Card>
   );
 }
@@ -279,7 +279,7 @@ function ExposureAgent({ step, onStatus }: RunView) {
           text={`The agent will work within revision ${mandate.revision} of your mandate and buy an answer only if it could change the plan.`}
           right={<Button icon={state === "deciding" ? Loader2 : Play} onClick={start} disabled={state === "deciding" || state === "executing"}>{state === "deciding" ? "Working" : d ? "Run again" : "Run the agent"}</Button>} />
       </Card>}
-      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something Failed" tone="amber">{err}</Note></div>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
@@ -291,7 +291,7 @@ function ExposureAgent({ step, onStatus }: RunView) {
           {budget && <BudgetCard b={budget} />}
           {q1 && <QuestionCard q={q1} />}
           {aiSteps.length > 0 && <AiCard steps={aiSteps} />}
-          {d?.outcome === "notify" && <Note icon={Bell} title="Notify only">Your mandate says to tell you and not to prepare trades. The plan above is what the agent would do. You can change that choice in Advanced Settings.</Note>}
+          {d?.outcome === "notify" && <Note icon={Bell} title="Notify Only">Your mandate asks for a notification when the cap is at risk. Review the suggested plan in the next step. You can change the notification setting in Advanced Settings.</Note>}
           {offers[0] && <Offers v={offers[0]} />}
           {purchases.filter((p) => p.service === "stress_test").map((p, i) => <PurchaseCard key={`s${i}`} p={p} />)}
           {d && d.questions[1] && <QuestionCard q={d.questions[1]} />}
@@ -301,10 +301,10 @@ function ExposureAgent({ step, onStatus }: RunView) {
           {step === 5 && d && (
             <Card>
               <div className="m-1 flex flex-col gap-2 md:flex-row">
-                <PlanBox plan={d.planBefore} title="Before buying, safe on public data" />
-                <PlanBox plan={d.planAfter} title="After verified answers" />
+                <PlanBox plan={d.planBefore} title="Plan from Public Data" />
+                <PlanBox plan={d.planAfter} title="Plan After Verified Answers" />
               </div>
-              <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan ready for your approval" : d.outcome === "hold" ? "No trade needed" : d.outcome === "notify" ? "The cap is at risk, as you asked to be told" : "Needs a human decision"}
+              <CardHead icon={FileSearch} title={d.outcome === "act" ? "Plan Ready for Your Approval" : d.outcome === "hold" ? "No Trade Needed" : d.outcome === "notify" ? "The Cap Is at Risk" : "Needs a Human Decision"}
                 text={<>Fees paid {d.feesPaidHbar} HBAR. {d.narrative}</>} />
               {d.outcome === "act" && !exec && d.mandate.revision !== mandate.revision && (
                 <div className="mx-3 mb-3" role="status"><StalePlan /></div>
@@ -340,7 +340,7 @@ function ExposureAgent({ step, onStatus }: RunView) {
                 ))}
               </div>
               <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
-              <CardHead icon={ArrowLeftRight} title="Executed in stages" text={<>Projected peak after trades {exec.residualAfter ?? "unknown"} units. <Link className="font-semibold text-blue-ink underline" href="/app/receipts">All receipts</Link></>} />
+              <CardHead icon={ArrowLeftRight} title="Executed in Stages" text={<>Projected peak after trades {exec.residualAfter ?? "unknown"} units. <Link className="font-semibold text-blue-ink underline" href="/app/receipts">All receipts</Link></>} />
             </Card>
           )}
         </div>
@@ -367,7 +367,7 @@ function LiveLog({ events, busy }: { events: AgentEvent[]; busy: boolean }) {
         })}
         {busy && <div className="flex items-center gap-2 px-3 py-2 text-[12.5px] text-ink-2"><Loader2 size={14} className="animate-spin" aria-hidden />working</div>}
       </div>
-      <CardHead icon={brandIcon("hedera")} title="Live log" text="Every verdict also goes to a public Hedera topic, without any private input." />
+      <CardHead icon={brandIcon("hedera")} title="Live Log" text="Every verdict also goes to a public Hedera topic, without any private input." />
     </Card>
   );
 }
@@ -434,7 +434,7 @@ function LpRangeAgent({ step, onStatus }: RunView) {
     <>
       {step === 4 && <Card><CardHead icon={brandIcon("uniswap")} title="Check the Uniswap Position" text="The agent checks whether a new range can reduce the USDC held in your liquidity position."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the range"}</Button>} /></Card>}
-      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something Failed" tone="amber">{err}</Note></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
           {step === 4 && purchaseEv && <PurchaseCard p={purchaseEv} />}
@@ -444,7 +444,7 @@ function LpRangeAgent({ step, onStatus }: RunView) {
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Now, #{p.tokenId}</p><p className="text-[17px] font-extrabold tnum">{fmt(p.current.pa, 0)} to {fmt(p.current.pb, 0)}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{fmt(p.current.worstUsdc)}</b></p></div>
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Suggested by the seller</p><p className="text-[17px] font-extrabold tnum">{p.recommended ? `${fmt(p.recommended.priceLower, 0)} to ${fmt(p.recommended.priceUpper, 0)}` : "No answer"}</p><p className="text-[13px] text-ink-2">Worst-case USDC <b className="text-ink tnum">{p.worstNewUsdc !== undefined ? fmt(p.worstNewUsdc) : "unknown"}</b></p></div>
               </div>
-              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range ready for your approval" : "The wallet keeps the current range"} text={<>Wallet check: {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
+              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Range Ready for Your Approval" : "The Wallet Keeps the Current Range"} text={<>Wallet check. {p.reason}. Price now {fmt(p.current.p, 0)} USDC per WETH.</>} />
               {p.verdict === "approve" && !result && p.mandateRevision !== mandate.revision && <div className="mx-3 mb-3" role="status"><StalePlan /></div>}
               {p.verdict === "approve" && !result && mandate.approvedAt && p.mandateRevision === mandate.revision && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
@@ -464,7 +464,7 @@ function LpRangeAgent({ step, onStatus }: RunView) {
                 ))}
               </div>
               <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
-              <CardHead icon={brandIcon("uniswap")} title={`New position #${result.newTokenId}`} text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+              <CardHead icon={brandIcon("uniswap")} title={`New Position #${result.newTokenId}`} text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
             </Card>
           )}
         </div>
@@ -536,7 +536,7 @@ function RepayAgent({ step, onStatus }: RunView) {
     <>
       {step === 4 && <Card><CardHead icon={brandIcon("morpho")} title="Check the Morpho Loan" text="The agent reads the balance on chain and plans to swap only what is needed to repay the loan."
         right={<Button icon={state === "planning" ? Loader2 : Play} onClick={plan} disabled={state === "planning" || state === "executing"}>{state === "planning" ? "Working" : p ? "Plan again" : "Plan the repayment"}</Button>} /></Card>}
-      {err && <div className="mb-4"><Note icon={Gauge} title="Something failed" tone="amber">{err}</Note></div>}
+      {err && <div className="mb-4"><Note icon={Gauge} title="Something Failed" tone="amber">{err}</Note></div>}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-4">
           {step === 4 && <Card>
@@ -554,7 +554,7 @@ function RepayAgent({ step, onStatus }: RunView) {
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Seller says swap at most</p><p className="text-[17px] font-extrabold tnum">{p.answer?.swap ? `${fmt(p.answer.swap.amountInMax, 6)} WETH` : "Nothing"}</p></div>
                 <div className="panel p-3"><p className="text-[12.5px] font-semibold text-ink-2">Uniswap quote for that WETH</p><p className="text-[17px] font-extrabold tnum">{p.walletOutUsdc !== undefined ? `${fmt(p.walletOutUsdc, 4)} USDC` : "Unknown"}</p></div>
               </div>
-              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment ready for your approval" : "Nothing to execute"} text={<>Wallet check: {p.reason}.</>} />
+              <CardHead icon={FileSearch} title={p.verdict === "approve" ? "Repayment Ready for Your Approval" : "Nothing to Execute"} text={<>Wallet check. {p.reason}.</>} />
               {p.verdict === "approve" && !result && p.mandateRevision !== mandate.revision && <div className="mx-3 mb-3" role="status"><StalePlan /></div>}
               {p.verdict === "approve" && !result && mandate.approvedAt && p.mandateRevision === mandate.revision && (
                 <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
@@ -579,7 +579,7 @@ function RepayAgent({ step, onStatus }: RunView) {
                 ))}
               </div>
               <div className="px-3"><Chip tone="blue">Testnet execution</Chip></div>
-              <CardHead icon={brandIcon("morpho")} title="Repayment steps" text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
+              <CardHead icon={brandIcon("morpho")} title="Repayment Steps" text={<>Logged on Hedera{result.hcsSeq ? `, topic message ${result.hcsSeq}` : ""}.</>} />
             </Card>
           )}
         </div>

@@ -92,7 +92,7 @@ export default function Portfolio() {
 
   return (
     <>
-      {error && <div className="mb-3"><Note icon={Gauge} title="Could not read the chains" tone="amber">{error}. The page tries again when you come back to it.</Note></div>}
+      {error && <div className="mb-3"><Note icon={Gauge} title="Could Not Read the Chains" tone="amber">{error}. The page tries again when you come back to it.</Note></div>}
 
       <FlowGuide title="How to Buy Answers" steps={[
         { label: "Connect Wallet", done: w.connected },
@@ -104,7 +104,7 @@ export default function Portfolio() {
         <section className="glass-tile pf-exposure" aria-labelledby="exposure-title">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 id="exposure-title" className="flex items-center gap-2 text-[16px] font-semibold"><BrandMark id="usdc" size={20} />Stablecoin exposure</h2>
+              <h2 id="exposure-title" className="flex items-center gap-2 text-[16px] font-semibold"><BrandMark id="usdc" size={20} />Stablecoin Exposure</h2>
               <p className="text-[12.5px] text-ink-3">Wallet balances and Uniswap LP</p>
             </div>
             <Explain term="Exposure">USDC held across your wallets and your liquidity position. The mandate cap applies to the combined amount.</Explain>
@@ -130,7 +130,7 @@ export default function Portfolio() {
         </section>
 
         <button type="button" className="glass-tile liquidity-tile pf-tile" aria-haspopup="dialog" onClick={() => setDetail("liquidity")}>
-          <span className="flex items-center gap-2 text-[15px] font-semibold"><BrandMark id="uniswap" size={20} />Uniswap liquidity</span>
+          <span className="flex items-center gap-2 text-[15px] font-semibold"><BrandMark id="uniswap" size={20} />Uniswap Liquidity</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-2"><BrandMark id="unichain" size={13} />WETH / USDC on Unichain</span>
           <span className="widget-art widget-art-liquidity pf-art my-auto" aria-hidden />
           <span className="mt-auto text-[24px] font-semibold leading-none tracking-tight tnum">{s ? fmt(s.unichain.lpUsdc) : "…"}<span className="ml-1.5 text-[12px] text-ink-2">USDC in LP</span></span>
@@ -138,7 +138,7 @@ export default function Portfolio() {
         </button>
 
         <button type="button" className="glass-tile pf-tile pf-loan" aria-haspopup="dialog" onClick={() => setDetail("loan")}>
-          <span className="flex items-center gap-2 text-[15px] font-semibold"><BrandMark id="morpho" size={20} />Morpho Blue loan</span>
+          <span className="flex items-center gap-2 text-[15px] font-semibold"><BrandMark id="morpho" size={20} />Morpho Blue Loan</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-3"><BrandMark id="unichain" size={13} />USDC debt on Unichain</span>
           <span className="widget-art widget-art-vault pf-art my-auto" aria-hidden />
           <span className="mt-auto text-[24px] font-semibold leading-none tracking-tight tnum">{data?.loan ? fmt(data.loan.debtUsdc, 2) : data ? "No loan" : "…"}{data?.loan && <span className="ml-1.5 text-[12px] text-ink-2">{data.loan.debtUsdc > 0 ? "USDC owed" : "USDC owed, repaid"}</span>}</span>
@@ -147,9 +147,9 @@ export default function Portfolio() {
 
         <nav aria-label="Agent goals" className="pf-goals md:grid-cols-3">
           {[
-            { href: "/app/agent?goal=exposure", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
-            { href: "/app/agent?goal=lp", icon: brandIcon("uniswap"), label: "Reset the LP range", text: "Ask an expert for a new range" },
-            { href: "/app/agent?goal=repay", icon: brandIcon("morpho"), label: "Repay the loan", text: data?.loan && data.loan.debtUsdc > 0 ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Nothing owed on Morpho" },
+            { href: "/app/agent?goal=exposure", icon: SlidersHorizontal as typeof ShieldCheck, label: "Limit Exposure", text: `Keep USDC under ${fmt(limit, 0)}` },
+            { href: "/app/agent?goal=lp", icon: brandIcon("uniswap"), label: "Reset the LP Range", text: "Ask an expert for a new range" },
+            { href: "/app/agent?goal=repay", icon: brandIcon("morpho"), label: "Repay the Loan", text: data?.loan && data.loan.debtUsdc > 0 ? `Clear ${fmt(data.loan.debtUsdc, 2)} USDC on Morpho` : "Nothing owed on Morpho" },
           ].map(({ href, icon: Icon, label, text }, i) => (
             <Link key={href} href={href} className={`panel group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-white/10 ${i === 0 ? "goal-primary" : ""}`}>
               <Icon size={18} className="shrink-0" aria-hidden />
@@ -160,8 +160,8 @@ export default function Portfolio() {
         </nav>
 
         {[
-          { key: "saucer", title: "SaucerSwap quotes", brand: "saucerswap" as const, chain: "hedera" as const, sub: "Hedera testnet, USDC to HBAR", ladder: s?.hedera.usdcToHbar, unit: "HBAR", d: 3 },
-          { key: "uni", title: "Uniswap quotes", brand: "uniswap" as const, chain: "unichain" as const, sub: "Unichain Sepolia, USDC to WETH", ladder: s?.unichain.usdcToWeth, unit: "WETH", d: 6 },
+          { key: "saucer", title: "SaucerSwap Quotes", brand: "saucerswap" as const, chain: "hedera" as const, sub: "Hedera testnet, USDC to HBAR", ladder: s?.hedera.usdcToHbar, unit: "HBAR", d: 3 },
+          { key: "uni", title: "Uniswap Quotes", brand: "uniswap" as const, chain: "unichain" as const, sub: "Unichain Sepolia, USDC to WETH", ladder: s?.unichain.usdcToWeth, unit: "WETH", d: 6 },
         ].map((qt) => (
           <section key={qt.key} className={`glass-tile p-3 ${qt.key === "saucer" ? "pf-q1" : "pf-q2"}`} aria-label={qt.title}>
             <div className="flex items-center gap-2 px-1">
@@ -183,7 +183,7 @@ export default function Portfolio() {
       </div>
 
       {detail === "liquidity" && (
-        <DetailSheet title="Uniswap liquidity" subtitle="WETH / USDC on Unichain Sepolia" onClose={() => setDetail(undefined)} art={<div className="widget-art widget-art-liquidity" aria-hidden />}>
+        <DetailSheet title="Uniswap Liquidity" subtitle="WETH / USDC on Unichain Sepolia" onClose={() => setDetail(undefined)} art={<div className="widget-art widget-art-liquidity" aria-hidden />}>
           <div className="panel p-2">
             <Row icon={brandIcon("usdc")} label="USDC in position" value={s ? fmt(s.unichain.lpUsdc) : "…"} />
             {lp && rangePosition && (
@@ -203,7 +203,7 @@ export default function Portfolio() {
         </DetailSheet>
       )}
       {detail === "loan" && (
-        <DetailSheet title="Morpho Blue loan" subtitle="USDC debt on Unichain Sepolia" onClose={() => setDetail(undefined)} art={<div className="widget-art widget-art-vault" aria-hidden />}>
+        <DetailSheet title="Morpho Blue Loan" subtitle="USDC debt on Unichain Sepolia" onClose={() => setDetail(undefined)} art={<div className="widget-art widget-art-vault" aria-hidden />}>
           <div className="panel p-2">
             <Row icon={brandIcon("usdc")} label="Debt" value={data?.loan ? `${fmt(data.loan.debtUsdc, 4)} USDC` : data ? "No loan" : "…"} />
             <Row icon={brandIcon("ethereum")} label="Collateral" value={data?.loan ? `${fmt(data.loan.collateralWeth, 4)} WETH` : "…"} />

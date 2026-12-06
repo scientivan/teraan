@@ -47,7 +47,7 @@ export function HeroDemo() {
     <section className="glass-tile proof-tile flex min-w-0 flex-col" aria-labelledby="purchase-demo-title">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 id="purchase-demo-title" className="text-[19px] font-semibold tracking-tight">Purchase verification</h2>
+          <h2 id="purchase-demo-title" className="text-[19px] font-semibold tracking-tight">Purchase Verification</h2>
           <p className="text-[13px] text-ink-3">Interactive illustration of a testnet purchase</p>
         </div>
         {!reducedMotion && (

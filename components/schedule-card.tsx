@@ -63,7 +63,7 @@ export function ScheduleCard({ mandate }: { mandate: Mandate }) {
           </div>
         ))}
       </div>
-      <CardHead icon={CalendarClock} title="Check automatically over the horizon" text={<>The agent runs on a schedule until the horizon ends, waits for your trigger, and buys answers only inside the budget. It never trades on its own. When a check finds the cap at risk, open this page and run it to get a fresh plan to approve.<Explain term="How the schedule runs">A cron job calls the app every 15 minutes and runs the checks that are due. Schedules are stored encrypted on a private Hedera topic. GitHub can delay scheduled jobs by several minutes.</Explain></>} />
+      <CardHead icon={CalendarClock} title="Scheduled Checks" text={<>The agent runs on a schedule until the time limit ends, waits for your trigger, and buys answers only inside the budget. It never trades on its own. When a check finds the cap at risk, open this page and run it to get a fresh plan to approve.<Explain term="How the Schedule Runs">A cron job calls the app every 15 minutes and runs the checks that are due. Schedules are stored encrypted on a private Hedera topic. GitHub can delay scheduled jobs by several minutes.</Explain></>} />
       {err && <p className="px-3 text-[12.5px] font-semibold text-red">{err}</p>}
       <div className="flex flex-wrap items-center gap-2 px-3 pb-3">
         {active ? <Button kind="ghost" icon={Square} onClick={() => stop(active.id)}>Stop the schedule</Button> : <>
@@ -73,7 +73,7 @@ export function ScheduleCard({ mandate }: { mandate: Mandate }) {
           </select>
           <Button icon={busy ? Loader2 : Play} onClick={start} disabled={busy || !mandate.approvedAt}>{busy ? "Starting" : "Start checking"}</Button>
           {!feeAuth && <><label htmlFor="sch-pass" className="sr-only">Operator passcode</label><input id="sch-pass" type="password" autoComplete="off" placeholder="Operator passcode" value={passcode} onChange={(e) => setPasscode(e.target.value)} className="h-[38px] w-36 rounded-[10px] border border-line bg-card px-3 text-[14px] font-semibold outline-none focus:border-blue" /></>}
-          <span className="text-[12.5px] text-ink-2">{feeAuth ? "Paid from your fee account." : "Teraan's testnet accounts pay, so the operator passcode is needed. Open a fee account on the Mandate page to pay yourself."}</span>
+          <span className="text-[12.5px] text-ink-2">{feeAuth ? "Paid from your fee account." : "Teraan's testnet accounts pay, so the operator passcode is needed. Open a fee account in Advanced Settings to pay yourself."}</span>
         </>}
       </div>
     </Card>

@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 
 const SECTIONS = [
   { href: "#home", label: "Home", icon: Home },
-  { href: "#how", label: "How it works", icon: Calculator },
+  { href: "#how", label: "How It Works", icon: Calculator },
   { href: "#market", label: "Market", icon: Store },
   { href: "#cheat", label: "Proof", icon: ShieldCheck },
   { href: "#partners", label: "Partners", icon: Globe },

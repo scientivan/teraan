@@ -5,9 +5,9 @@ import { Card, CardHead, Chip, Note, PageHead, Row } from "@/components/ui";
 
 type M = { episodes: number; violations: number; escalations: number; oversoldUnits: number; undersoldUnits: number; answerMissedRequiredScenario: number; totalCostUnits: number; feesHbar: number; purchases: number };
 const MODES = [
-  { key: "standalone", title: "Public data only", text: "Never buys. Plans for the worst case it can estimate from public data." },
-  { key: "fixed_purchase", title: "Always buy one seller", text: "Buys the cheapest stress test every time, whatever the mandate asks." },
-  { key: "teraan", title: "Teraan rules only", text: "Buys when its formula says the answer could change the plan, from the cheapest verified seller that covers the mandate." },
+  { key: "standalone", title: "Public Data Only", text: "Never buys. Plans for the worst case it can estimate from public data." },
+  { key: "fixed_purchase", title: "Always Buy from One Seller", text: "Buys the cheapest stress test every time, whatever the mandate asks." },
+  { key: "teraan", title: "Teraan Rules Only", text: "Buys when its formula says the answer could change the plan, from the cheapest verified seller that covers the mandate." },
   { key: "teraan_ai", title: "Teraan with Gemini", text: "Gemini decides whether to buy, from whom, and which plan to take. Wallet code checks every proposal against the mandate." },
 ] as const;
 
@@ -36,8 +36,8 @@ export default function Eval() {
         })}
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Note icon={ShieldCheck} title="Buying answers cut hand-backs from 20 to 6.">Public data alone handed 20 of 40 episodes back to you and sold 923 units more than the mandate needed, because its risk estimate is too loose to act on. With a verified stress answer the agent handed back 6 and sold only what the mandate needed.</Note>
-        <Note icon={AlertTriangle} title="Teraan still costs 1.39 units more than always buying one seller." tone="amber">Its trades were cheaper (6.49 against 8.78 units), because it skipped one purchase and bought one exit plan that moved the trade to Uniswap. Its fees were higher, because in 7 episodes the mandate required the path test, which always buying one seller skips.</Note>
+        <Note icon={ShieldCheck} title="Fewer Decisions Sent Back to the User">Public data alone handed 20 of 40 episodes back to you and sold 923 units more than the mandate needed, because its risk estimate is too loose to act on. With a verified stress answer the agent handed back 6 and sold only what the mandate needed.</Note>
+        <Note icon={AlertTriangle} title="Higher Total Cost Than Buying from One Seller" tone="amber">Its trades were cheaper (6.49 against 8.78 units), because it skipped one purchase and bought one exit plan that moved the trade to Uniswap. Its fees were higher, because in 7 episodes the mandate required the path test, which always buying one seller skips.</Note>
       </div>
       <div className="mt-4">
         <Card>
@@ -45,7 +45,7 @@ export default function Eval() {
             <Row icon={Hash} label="Frozen test manifest" value={<span className="font-mono text-[12.5px]">{manifest.sha256.slice(0, 16)}…</span>} />
             <Row icon={FlaskConical} label="Run at commit" value={results.commit} />
           </div>
-          <CardHead title="How the run was kept honest" text="Price paths are real ETH-USD hourly closes from Coinbase. Dev episodes use the first half of the year and test episodes the second half. This test list was committed before the gas-aware policy was tuned, and it ran once. Seller answers come from the real sealed seller code." />
+          <CardHead title="Replay Method" text="Price paths are real ETH-USD hourly closes from Coinbase. Dev episodes use the first half of the year and test episodes the second half. This test list was committed before the gas-aware policy was tuned, and it ran once. Seller answers come from the real sealed seller code." />
         </Card>
       </div>
     </>

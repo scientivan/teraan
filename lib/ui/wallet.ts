@@ -49,7 +49,7 @@ export function useWallet() {
   const connect = async () => {
     setErr(null);
     const p = eth();
-    if (!p) { setErr("No browser wallet found. Install MetaMask, or keep using the demo wallets."); return; }
+    if (!p) { setErr("No browser wallet found. Install MetaMask, or continue with Teraan’s testnet accounts."); return; }
     try {
       const a = (await p.request({ method: "eth_requestAccounts" })) as string[];
       localStorage.setItem(KEY, "on"); await load(a); window.dispatchEvent(new Event("teraan-wallet"));

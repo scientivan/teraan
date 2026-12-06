@@ -630,7 +630,7 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
 
 /* Table: small uppercase headers, tall rows, the chosen row lifted. */
 .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; color: var(--ink-2); }
-.data-table th { padding: 8px 12px; border-bottom: 1px solid #ffffff14; color: var(--ink-3); font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.data-table th { padding: 8px 12px; border-bottom: 1px solid #ffffff14; color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
 .data-table td { padding: 9px 12px; vertical-align: middle; }
 .data-table tbody tr { cursor: pointer; transition: background-color 160ms ease; }
 .data-table tbody tr td:first-child { border-radius: 14px 0 0 14px; }
@@ -646,7 +646,7 @@ html:has(.detail-sheet[open]) { overflow: hidden; }
 .action-tile-primary:hover { background: var(--blue-hover); }
 .detail-swap { animation: detail-swap 380ms cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes detail-swap { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-.receipt-paper { display: flex; flex-direction: column; min-height: 380px; padding: 18px; border-radius: 20px; background: #f6f3ef; color: #2a2521; box-shadow: 0 18px 40px -20px #000a; }
+.receipt-paper { display: flex; flex-direction: column; min-height: 380px; padding: 18px; border-radius: 20px; background: var(--tile); color: var(--ink); box-shadow: 0 18px 40px -20px #000a; }
 .data-table th.text-right { text-align: right; }
 
 /* Portfolio fits one screen: exposure on the left, positions and goals, then two quote tables. */

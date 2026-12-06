@@ -6,7 +6,7 @@ import { Activity, BadgeCheck, Bot, ChevronDown, FileLock2, Fingerprint, Globe, 
 import { catalogDescription, catalogTitle, useMarket } from "@/lib/ui/market";
 import type { CatalogListing as ResolvedListing } from "@/lib/ens/read";
 import { LISTING_LABELS } from "@/lib/agent/market-labels";
-import { Button, ButtonLink, Chip, Note, short } from "@/components/ui";
+import { Button, ButtonLink, Card, Chip, Note, PageHead, short } from "@/components/ui";
 import { BrandMark, brandIcon } from "@/components/brand";
 
 const SERVICE: Record<string, string> = { stress_test: "Stress test", exit_plan: "Exit plan", lp_range: "LP range", debt_repay: "Debt repayment" };
@@ -17,8 +17,8 @@ const AVATAR: Record<string, string> = { stress_test: "#8b5cf6", exit_plan: "#e8
 const ACTORS = [
   { icon: Store, who: "Seller", text: "Writes price, model, method hash, and endpoint under its own ENS name." },
   { icon: ShieldCheck, who: "Verifier", text: "Signs the status and proof of each version with a separate key." },
-  { icon: Bot, who: "Buyer agent", text: "Picks the cheapest verified offer that answers its question, pays over x402." },
-  { icon: UserCheck, who: "Wallet owner", text: "Sets the mandate and signs every trade. Answers are paid only from the HBAR budget in the mandate." },
+  { icon: Bot, who: "Buyer Agent", text: "Picks the cheapest verified offer that answers its question, pays over x402." },
+  { icon: UserCheck, who: "Wallet Owner", text: "Sets the mandate and signs every trade. Answers are paid only from the HBAR budget in the mandate." },
 ];
 
 const label = (l: ResolvedListing) => l.name.replace(".teraan.eth", "");
@@ -80,13 +80,13 @@ function Detail({ l }: { l: ResolvedListing }) {
         </div>
 
         <div className="mt-3 w-full text-left">
-          <p className="mb-1.5 px-1 text-[13px] font-semibold text-ink-2">What it covers</p>
+          <h3 className="mb-1.5 px-1 text-[13px] font-semibold text-ink-2">What It Covers</h3>
           <div className="flex flex-wrap gap-1.5">
             {l.coverage.scenarios.map((s) => <Chip key={s} icon={Activity}>{s.replaceAll("_", " ")}</Chip>)}{l.coverage.chains.map((c) => <Chip key={c} icon={chainIcon(c)}>{c}</Chip>)}{l.coverage.assets.map((a) => <Chip key={a} icon={assetIcon(a)}>{a}</Chip>)}
           </div>
         </div>
         <p className="mt-3 w-full rounded-[14px] bg-black/15 px-3 py-2.5 text-left text-[13px] leading-relaxed text-ink-2">
-          {isVerified(l) ? "The verifier's signature matches these records, so a buyer agent may pay this seller after its proof checks pass." : "No valid verifier signature over these records. Buyer agents skip this offer."}
+          {isVerified(l) ? "The verifier's signature matches these records, so a buyer agent may pay this seller after its proof checks pass." : "No valid verifier signature over these records. Buyer Agents skip this offer."}
         </p>
       </div>
     </aside>
@@ -109,13 +109,14 @@ export default function Market() {
 
   return (
     <>
+      <Card className="mb-3"><PageHead title="Market" icon={Store} text="Find expert answers by category, price, and verification status." /></Card>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={brandIcon("ens")} label="Listings on ENS" value={data ? String(listings.length) : "…"} sub={data ? `read ${new Date(data.resolvedAt).toLocaleTimeString()}` : "reading Sepolia"} />
         <Kpi icon={BadgeCheck} label="Verified" value={data ? String(verified) : "…"} sub="proof matches records" tone="green" />
         <Kpi icon={Tag} label="Self-service" value={data ? String(selfService) : "…"} sub="published from /app/sell" tone="blue" />
-        <Kpi icon={brandIcon("hedera")} label="Payout accounts" value={data ? String(payees) : "…"} sub="on Hedera testnet" />
+        <Kpi icon={brandIcon("hedera")} label="Payout Accounts" value={data ? String(payees) : "…"} sub="on Hedera testnet" />
       </div>
-      {err && <div className="mt-3"><Note icon={Globe} title="ENS could not be read" tone="amber">{err}</Note></div>}
+      {err && <div className="mt-3"><Note icon={Globe} title="ENS Is Unavailable" tone="amber">{err}</Note></div>}
 
       <div className="mt-3 grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section aria-label="Offers" className="glass-tile p-3">
@@ -163,12 +164,12 @@ export default function Market() {
       </div>
 
       <details className="glass-tile role-disclosure mt-3">
-        <summary><span>Who does what in this market</span><ChevronDown size={16} aria-hidden /></summary>
+        <summary><span>Who Does What in This Market</span><ChevronDown size={16} aria-hidden /></summary>
         <div className="mt-3 grid gap-2 lg:grid-cols-2">
           {ACTORS.map((a) => <Note key={a.who} icon={a.icon} title={a.who}>{a.text}</Note>)}
-          <Note icon={brandIcon("ens")} title="Verifier permissions">ENSv2 separates seller and verifier permissions for listing records.</Note>
-          <Note icon={FileLock2} title="Sealed methods">Sellers publish a hash. The harness proves it ran the sealed method.</Note>
-          <Note icon={brandIcon("phala")} title="Intel TDX proof">The seller gate, sealed methods, and settlement run in a Phala TDX machine. The buyer verifies the hardware quote.</Note>
+          <Note icon={brandIcon("ens")} title="Verifier Permissions">ENSv2 separates seller and verifier permissions for listing records.</Note>
+          <Note icon={FileLock2} title="Sealed Methods">Sellers publish a hash. The harness proves it ran the sealed method.</Note>
+          <Note icon={brandIcon("phala")} title="Intel TDX Proof">The seller gate, sealed methods, and settlement run in a Phala TDX machine. The buyer verifies the hardware quote.</Note>
         </div>
       </details>
     </>
