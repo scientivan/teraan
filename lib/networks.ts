@@ -8,7 +8,9 @@ export const ENS_SEPOLIA = {
   ethRegistry: "0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4",
   verifiableFactory: "0xda70306c98e97ece36f997a21368e53298572991",
   permissionedResolverImpl: "0x115eb53f0c60696633855f90b138178fb40b2b2c",
-  universalResolver: "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe",
+  // UniversalResolverV2 of the ENSv2 Sepolia set teraan.eth lives in (contracts-v2 deployments/sepolia, 2026-10-01).
+  // The shared proxy 0xeEeE…EeEe now points at a later set, so it no longer finds this registry.
+  universalResolver: "0x24e1d8e068620b647ca097f961a61055f4f42d72",
   mockUsdc: "0x240b0316df57887dbbe58b586508b19e633a14aa",
 } as const;
 
